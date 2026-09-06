@@ -5,7 +5,7 @@
 	"@graph": [
 		{
 			"@type": "Manifest",
-			"@id": "",
+			"@id": "protocol",
 			"label": "LWS Protocol 1.0 Test Suite",
 			"comment": "Tests for Linked Web Storage Protocol 1.0 (https://www.w3.org/TR/lws10-core/). Tests cover container operations, data resource operations, discovery, authentication, and authorization.",
 			"authSuites": [
@@ -14,7 +14,7 @@
 				"https://www.w3.org/TR/lws10-authn-saml/"
 			],
 			"include": [
-				"mnt/user-data/outputs/lws-tests/auth/did-key/manifest.jsonld",
+				"mnt/user-data/outputs/lws-tests/auth/did_key/manifest.jsonld",
 				"mnt/user-data/outputs/lws-tests/auth/oidc/manifest.jsonld",
 				"mnt/user-data/outputs/lws-tests/auth/saml/manifest.jsonld"
 			],
@@ -97,7 +97,7 @@
 								"hrefTemplate": "/alice/description"
 							}
 						],
-						"bodyURL": "resources/storage-description.json"
+						"bodyURL": "resources/storage_description.json"
 					}
 				},
 
@@ -186,8 +186,7 @@
 								"hrefTemplate": "/alice/description"
 							}
 						],
-						"otherHeaders": [],
-						"bodyURL": "containers/alice-notes.json"
+						"bodyURL": "containers/alice_notes.json"
 					}
 				},
 
@@ -274,7 +273,7 @@
 								"href": "https://www.w3.org/ns/lws#Container"
 							}
 						],
-						"bodyURL": "containers/alice-notes.json"
+						"bodyURL": "containers/alice_notes.json"
 					}
 				},
 
@@ -559,7 +558,7 @@
 					"response": {
 						"statusCode": 200,
 						"contentType": "application/linkset+json",
-						"bodyURL": "linksets/alice-notes.meta.json"
+						"bodyURL": "linksets/alice_notes.meta.json"
 					}
 				},
 
@@ -603,7 +602,7 @@
 						"statusCode": 200,
 						"contentType": "application/lws+json",
 						"comment": "The response body MUST include shoppinglist.txt in items.",
-						"bodyURL": "containers/alice-notes.json"
+						"bodyURL": "containers/alice_notes.json"
 					}
 				},
 
@@ -628,7 +627,7 @@
 					"response": {
 						"statusCode": 200,
 						"contentType": "application/json",
-						"bodyURL": "resources/authorization-server-metadata.json"
+						"bodyURL": "resources/authorization_server_metadata.json"
 					}
 				},
 
@@ -641,7 +640,6 @@
 					"comment": "POST AS:/token [grant_type=token-exchange, subject_token_type=id_token, valid subject_token] -> 200 json { access_token }",
 					"source": "https://w3c.github.io/lws-protocol/lws10-core/#authorization",
 					"prereqs": {
-						"hierarchy": [],
 						"authentication": "https://id.example/alice"
 					},
 					"request": {
@@ -653,7 +651,7 @@
 					"response": {
 						"statusCode": 200,
 						"contentType": "application/json",
-						"bodyURL": "resources/token-response-200.json"
+						"bodyURL": "resources/token_response_200.json"
 					}
 				},
 
@@ -673,7 +671,7 @@
 					},
 					"response": {
 						"statusCode": 400,
-						"bodyURL": "resources/token-response-400.json"
+						"bodyURL": "resources/token_response_400.json"
 					}
 				},
 
