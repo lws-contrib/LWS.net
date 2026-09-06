@@ -39,6 +39,8 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
     {
         var request = entry.Request;
         var requestMessage = new HttpRequestMessage(new HttpMethod(request.Method), new Uri(options.BaseUri, request.Url));
+        requestMessage.Headers.UserAgent.Clear();
+        requestMessage.Headers.UserAgent.Add(new ProductInfoHeaderValue("LwsTestSuite", "1.0")); // TODO: Don't hardcode, take param, make configurable
 
         foreach (var header in request.OtherHeaders)
         {
@@ -89,6 +91,28 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
         if (entry.Response.ContentType is { } contentType)
         {
             Assert("content type", contentType, response => response.Content.Headers.ContentType?.MediaType, StringComparer.OrdinalIgnoreCase);
+        }
+
+        if (entry.Response.Body is { } body)
+        {
+            Assert("body", body, response => response.Content.ReadAsStringAsync().Result, StringComparer.OrdinalIgnoreCase);
+        }
+
+        foreach (var header in entry.Response.OtherHeaders)
+        {
+            if (header.HeaderName == "Content-Length")
+            {
+                Assert($"header {header.HeaderName}", header.HeaderValue, response => response.Content.Headers.TryGetValues(header.HeaderName, out var values) ? string.Join(", ", values) : null, StringComparer.OrdinalIgnoreCase);
+            }
+            else
+            {
+                Assert($"header {header.HeaderName}", header.HeaderValue, response => response.Headers.TryGetValues(header.HeaderName, out var values) ? string.Join(", ", values) : null, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        if (entry.Response.AuthenticationChallenge is { } authenticationChallenge)
+        {
+            // TODO: Implement
         }
 
         void Assert<T>(string aspect, T expected, Func<HttpResponseMessage, T> actual, IEqualityComparer<T>? comparer = null)
