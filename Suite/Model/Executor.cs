@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
 using Model.EARL;
-using Model.LWST;
 using Model.TestManifest;
+using System.Net.Http.Headers;
 
 namespace Model;
 
@@ -27,17 +27,43 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
 
             foreach (var entry in manifest.Entries)
             {
-                var response = await Send(entry.Request);
-                Process(response, result, assertor, entry, manifestRequirement);
+                var response = await Send(entry);
+                Process(manifest, response, result, assertor, entry, manifestRequirement);
             }
         }
 
         return result;
     }
 
-    private async Task<HttpResponseMessage?> Send(Request request)
+    private async Task<HttpResponseMessage?> Send(LWST.Entry entry)
     {
+        var request = entry.Request;
         var requestMessage = new HttpRequestMessage(new HttpMethod(request.Method), new Uri(options.BaseUri, request.Url));
+
+        foreach (var header in request.OtherHeaders)
+        {
+            requestMessage.Headers.TryAddWithoutValidation(header.HeaderName, header.HeaderValue);
+        }
+
+        if (request.Body is { } body)
+        {
+            requestMessage.Content = new StringContent(body);
+        }
+
+        if (request.ContentType is { } contentType)
+        {
+            if (requestMessage.Content is null)
+            {
+                throw new InvalidOperationException($"Content-Type [{request.ContentType}] without body in {entry.Name}");
+            }
+
+            requestMessage.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        }
+
+        if (request.Slug is { } slug)
+        {
+            requestMessage.Headers.Add("Slug", slug);
+        }
 
         try
         {
@@ -49,18 +75,18 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
         }
     }
 
-    private static void Process(HttpResponseMessage? response, EarlGraph graph, Assertor assertor, LWST.Entry entry, TestRequirement manifestRequirement)
+    private static void Process(Manifest manifest, HttpResponseMessage? response, EarlGraph graph, Assertor assertor, LWST.Entry entry, TestRequirement manifestRequirement)
     {
         var entryRequirement = TestRequirement.Create(entry.Id!, graph);
         entryRequirement.Title = entry.Name;
         entryRequirement.IsPartOf = manifestRequirement;
 
-        if (entry.Response.StatusCode is var statusCode)
+        if (entry.Response.StatusCode is { } statusCode)
         {
             Assert("status code", statusCode, response => (long)response.StatusCode);
         }
 
-        if (entry.Response.ContentType is var contentType)
+        if (entry.Response.ContentType is { } contentType)
         {
             Assert("content type", contentType, response => response.Content.Headers.ContentType?.MediaType, StringComparer.OrdinalIgnoreCase);
         }
@@ -71,7 +97,7 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
             assertion.AssertedBy = assertor;
 
             var test = assertion.Test = TestCase.Create(graph);
-            test.Title = $"{entry.Name} - {aspect}";
+            test.Title = TestName(manifest, entry, aspect);
             test.IsPartOf = entryRequirement;
 
             var result = assertion.Result = TestResult.Create(graph);
@@ -96,5 +122,10 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
 
             result.Outcome = EARL.Vocabulary.Passed;
         }
+    }
+
+    public static string TestName(Manifest manifest, LWST.Entry entry, string aspect)
+    {
+        return $"{manifest.Label} - {entry.Name} - {aspect}";
     }
 }
