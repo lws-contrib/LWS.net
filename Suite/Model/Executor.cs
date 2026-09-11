@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Meziantou.Framework.Http;
+using Microsoft.Extensions.Options;
 using Model.EARL;
 using Model.TestManifest;
 using System.Net.Http.Headers;
@@ -113,6 +114,16 @@ public sealed class Executor(HttpClient client, IOptions<SuiteOptions> options)
         if (entry.Response.AuthenticationChallenge is { } authenticationChallenge)
         {
             // TODO: Implement
+        }
+
+        foreach (var link in entry.Response.LinkHeaders)
+        {
+            Assert($"link header {link.Rel} exists", true, response => response.Headers.EnumerateLinkHeaders().Any(l => l.Rel == link.Rel));
+
+            if (link.Href is { } href)
+            {
+                Assert($"link header {link.Rel} href", true, response => response.Headers.EnumerateLinkHeaders().Any(l => l.Rel == link.Rel && l.Url == href.ToString()));
+            }
         }
 
         void Assert<T>(string aspect, T expected, Func<HttpResponseMessage, T> actual, IEqualityComparer<T>? comparer = null)
