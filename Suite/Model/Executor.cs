@@ -1,14 +1,21 @@
 ﻿using Model.EARL;
 using Model.NewModel;
+using System.Diagnostics;
 
 namespace Model;
 
 public static class Executor
 {
+    internal static readonly ActivitySource ActivitySource = new(typeof(Executor).FullName!);
+
     public static IEnumerable<NewModel.TestCase> Tests => Resources.Graph.Manifest.Tests;
+
+    public static Activity? StartSuiteActivity() => ActivitySource.StartActivity("Suite");
 
     public static async Task<EarlGraph> Execute(Context context)
     {
+        using var activity = StartSuiteActivity();
+
         var graph = new EarlGraph(new VDS.RDF.Graph());
 
         var assertor = Assertor.Create(graph);
@@ -45,14 +52,16 @@ public static class Executor
         return graph;
     }
 
-    public static async Task<Result> Execute(string name, Context context)
+    public static async Task<Result> Execute(string name, Context context, ActivityContext parentContext = default)
     {
         var test = Tests.Single(test => test.Name == name);
-        return await Execute(test, context);
+        return await Execute(test, context, parentContext);
     }
 
-    private static async Task<Result> Execute(NewModel.TestCase test, Context context)
+    private static async Task<Result> Execute(NewModel.TestCase test, Context context, ActivityContext parentContext = default)
     {
+        using var activity = ActivitySource.StartActivity(test.Name, ActivityKind.Internal, parentContext);
+
         return await test.Execute(context);
     }
 }
