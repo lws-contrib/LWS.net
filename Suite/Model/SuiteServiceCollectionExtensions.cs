@@ -1,5 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Model.NewModel;
 
 namespace Model;
 
@@ -9,6 +10,6 @@ public static class SuiteServiceCollectionExtensions
         services
             .AddSuiteOptions(configuration)
             .Services
-            .AddHttpClient<Executor>()
+            .AddHttpClient<Context>()
             .Services;
 }
