@@ -10,6 +10,11 @@ public abstract partial class Extractor : GraphWrapperNode
 
     internal static Extractor? Choose(GraphWrapperNode node)
     {
+        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.RdfType).WithObject(Vocabulary.BodyExtractor).Any())
+        {
+            return BodyExtractor.Wrap(node);
+        }
+
         if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.Header).Any())
         {
             return HeaderExtractor.Wrap(node);
@@ -20,8 +25,7 @@ public abstract partial class Extractor : GraphWrapperNode
             return JsonPathExtractor.Wrap(node);
         }
 
-        // TODO: Match on something
-        if (true)
+        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.RdfType).WithObject(Vocabulary.StatusCodeExtractor).Any())
         {
             return StatusCodeExtractor.Wrap(node);
         }
