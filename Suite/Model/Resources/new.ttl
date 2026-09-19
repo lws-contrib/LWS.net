@@ -7,6 +7,11 @@
         _:test2
         _:core-containers-getContainer-status
         _:core-data_resources-createDataResource-body
+        _:core-data_resources-data-resource-range-unsatisfiable
+        _:core-containers-createContainer-items-empty
+        _:core-data_resources-data-resource-range-request-first-status
+        _:core-containers-getContainer-containmentIntegrity-initial-items-empty
+        _:core-data_resources-data-resource-range-request-suffix-status
     ) ;
 ] .
 
@@ -52,6 +57,60 @@ _:core-data_resources-createDataResource-body
         _:getTextResourceBody
     ) ;
     :assertion _:shoppingListBody ;
+.
+
+_:core-data_resources-data-resource-range-unsatisfiable
+    :name "Data resource range unsatisfiable" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceBeyondEnd
+    ) ;
+    :assertion _:416 ;
+.
+
+_:core-containers-createContainer-items-empty
+    :name "createContainer-items-empty" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createSubContainer
+        _:getContainerItems
+    ) ;
+    :assertion _:emptyItems ;
+.
+
+_:core-data_resources-data-resource-range-request-first-status
+    :name "data-resource-range-request-first-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceFirstBytes
+    ) ;
+    :assertion _:206 ;
+.
+
+_:core-containers-getContainer-containmentIntegrity-initial-items-empty
+    :name "getContainer-containmentIntegrity-initial-items-empty" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:getContainerItems
+    ) ;
+    :assertion _:emptyItems ;
+.
+
+_:core-data_resources-data-resource-range-request-suffix-status
+    :name "data-resource-range-request-suffix-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceLastBytes
+    ) ;
+    :assertion _:206 ;
 .
 
 _:getStorageRoot
@@ -130,16 +189,14 @@ _:createContainer
         :uri [
             :param "storageRoot" ;
         ] ;
-        :headers (
-            [
-                :header "Link" ;
-                :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
-            ]
-        ) ;
+        :headers [
+            :header "Link" ;
+            :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
+        ] ;
     ] ;
     :extractors (
         [
-            :param "testContainerLocation" ;
+            :param "containerLocation" ;
             :header "Location" ;
         ]
     ) ;
@@ -154,15 +211,13 @@ _:getCreatedContainer
                 :param "storageRoot" ;
             ] ;
             :relative [
-                :param "testContainerLocation" ;
+                :param "containerLocation" ;
             ] ;
         ] ;
-        :headers (
-            [
-                :header "Accept" ;
-                :value "application/lws+json" ;
-            ]
-        ) ;
+        :headers [
+            :header "Accept" ;
+            :value "application/lws+json" ;
+        ] ;
     ] ;
     :extractors (
         [
@@ -199,15 +254,13 @@ _:createTextResource
                 :param "storageRoot" ;
             ] ;
             :relative [
-                :param "testContainerLocation" ;
+                :param "containerLocation" ;
             ] ;
         ] ;
-        :headers (
-            [
-                :header "Content-Type" ;
-                :value "text/plain" ;
-            ]
-        ) ;
+        :headers [
+            :header "Content-Type" ;
+            :value "text/plain" ;
+        ] ;
         :body "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
     ] ;
     :extractors (
@@ -243,4 +296,173 @@ _:shoppingListBody
     :type "EqualityAssertion" ;
     :param "body" ;
     :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
+.
+
+_:createDigitsResource
+    :name "Create ten-byte text resource in test container" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Content-Type" ;
+            :value "text/plain" ;
+        ] ;
+        :body "0123456789" ;
+    ] ;
+    :extractors (
+        [
+            :param "digitsResourceLocation" ;
+            :header "Location" ;
+        ]
+    ) ;
+.
+
+_:getDigitsResourceBeyondEnd
+    :name "Get range beyond end of text resource" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Range" ;
+            :value "bytes=100-200" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :StatusCodeExtractor ;
+            :param "status" ;
+        ]
+    ) ;
+.
+
+_:416
+    :type "EqualityAssertion" ;
+    :param "status" ;
+    :value "416" ;
+.
+
+_:createSubContainer
+    :name "Create sub-container in test container" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Link" ;
+            :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            :param "containerLocation" ;
+            :header "Location" ;
+        ]
+    ) ;
+.
+
+_:emptyItems
+    :type "EqualityAssertion" ;
+    :param "items" ;
+    :value "[]" ;
+.
+
+_:getDigitsResourceFirstBytes
+    :name "Get first four bytes of text resource" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Range" ;
+            :value "bytes=0-3" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :StatusCodeExtractor ;
+            :param "status" ;
+        ]
+    ) ;
+.
+
+_:206
+    :type "EqualityAssertion" ;
+    :param "status" ;
+    :value "206" ;
+.
+
+_:getContainerItems
+    :name "Get items of container" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Accept" ;
+            :value "application/lws+json" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            :param "items" ;
+            :path "$.items" ;
+        ]
+    ) ;
+.
+
+_:getDigitsResourceLastBytes
+    :name "Get last two bytes of text resource" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Range" ;
+            :value "bytes=-2" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :StatusCodeExtractor ;
+            :param "status" ;
+        ]
+    ) ;
 .
