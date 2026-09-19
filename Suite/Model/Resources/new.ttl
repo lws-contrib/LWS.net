@@ -3,188 +3,84 @@
 [
     :name "LWS Test Suite" ;
     :tests (
-        [
-            :name "Test1" ;
-            :steps (
-                [
-                    :request [
-                        :method "GET" ;
-                        :uri [
-                            :base [
-                                :param "baseUri" ;
-                            ] ;
-                            :relative [
-                                :value "/" ;
-                            ] ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            :param "storageRoot" ;
-                            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "POST" ;
-                        :uri [
-                            :param "storageRoot" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            :param "newResource" ;
-                            :header "Location" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "GET" ;
-                        :uri [
-                            :param "newResource" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            a :StatusCodeExtractor ;
-                            :param "status1" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "DELETE" ;
-                        :uri [
-                            :param "newResource" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            a :StatusCodeExtractor ;
-                            :param "status2" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "GET" ;
-                        :uri [
-                            :param "newResource" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            a :StatusCodeExtractor ;
-                            :param "status3" ;
-                        ]
-                    ) ;
-                ]
-            ) ;
-            :assertion [
-                :type "EqualityAssertion" ;
-                :param "status3" ;
-                :value "404" ;
-            ] ;
-        ]
-        [
-            :name "Test2" ;
-            :steps (
-                [
-                    :request [
-                        :method "GET" ;
-                        :uri [
-                            :base [
-                                :param "baseUri" ;
-                            ] ;
-                            :relative [
-                                :value "/" ;
-                            ] ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            :param "storageRoot" ;
-                            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "POST" ;
-                        :uri [
-                            :param "storageRoot" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            :param "newResource" ;
-                            :header "Location" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "GET" ;
-                        :uri [
-                            :param "newResource" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            a :StatusCodeExtractor ;
-                            :param "status1" ;
-                        ]
-                    ) ;
-                ]
-                [
-                    :request [
-                        :method "DELETE" ;
-                        :uri [
-                            :param "newResource" ;
-                        ] ;
-                    ] ;
-                    :extractors (
-                        [
-                            a :StatusCodeExtractor ;
-                            :param "status2" ;
-                        ]
-                    ) ;
-                ]
-            ) ;
-            :assertion [
-                :type "EqualityAssertion" ;
-                :param "status2" ;
-                :value "999" ;
-            ] ;
-        ]
+        _:test1
+        _:test2
         _:core-containers-getContainer-status
     ) ;
 ] .
 
-_:core-containers-getContainer-status
-    :name "getContainer-status" ;
+_:test1
+    :name "Test1" ;
     :steps (
+        _:getStorageRoot
+        _:createResource
+        _:getCreatedResource
         [
             :request [
-                :method "GET" ;
+                :method "DELETE" ;
                 :uri [
-                    :base [
-                        :param "baseUri" ;
-                    ] ;
-                    :relative [
-                        :value "/" ;
-                    ] ;
+                    :param "newResource" ;
                 ] ;
             ] ;
             :extractors (
                 [
-                    :param "storageRoot" ;
-                    :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+                    a :StatusCodeExtractor ;
+                    :param "status2" ;
                 ]
             ) ;
         ]
+        [
+            :request [
+                :method "GET" ;
+                :uri [
+                    :param "newResource" ;
+                ] ;
+            ] ;
+            :extractors (
+                [
+                    a :StatusCodeExtractor ;
+                    :param "status3" ;
+                ]
+            ) ;
+        ]
+    ) ;
+    :assertion [
+        :type "EqualityAssertion" ;
+        :param "status3" ;
+        :value "404" ;
+    ] .
+
+_:test2
+    :name "Test2" ;
+    :steps (
+        _:getStorageRoot
+        _:createResource
+        _:getCreatedResource
+        [
+            :request [
+                :method "DELETE" ;
+                :uri [
+                    :param "newResource" ;
+                ] ;
+            ] ;
+            :extractors (
+                [
+                    a :StatusCodeExtractor ;
+                    :param "status2" ;
+                ]
+            ) ;
+        ]
+    ) ;
+    :assertion [
+        :type "EqualityAssertion" ;
+        :param "status2" ;
+        :value "999" ;
+    ] .
+
+_:core-containers-getContainer-status
+    :name "getContainer-status" ;
+    :steps (
+        _:getStorageRoot
         [
             :request [
                 :method "POST" ;
@@ -236,3 +132,53 @@ _:core-containers-getContainer-status
         :param "status" ;
         :value "200" ;
     ] .
+
+_:getStorageRoot
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "baseUri" ;
+            ] ;
+            :relative [
+                :value "/" ;
+            ] ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            :param "storageRoot" ;
+            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+        ]
+    ) ;
+.
+
+_:createResource
+    :request [
+        :method "POST" ;
+        :uri [
+            :param "storageRoot" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            :param "newResource" ;
+            :header "Location" ;
+        ]
+    ) ;
+.
+
+_:getCreatedResource
+    :request [
+        :method "GET" ;
+        :uri [
+            :param "newResource" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :StatusCodeExtractor ;
+            :param "status" ;
+        ]
+    ) ;
+.
