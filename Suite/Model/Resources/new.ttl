@@ -12,6 +12,11 @@
         _:core-data_resources-data-resource-range-request-first-status
         _:core-containers-getContainer-containmentIntegrity-initial-items-empty
         _:core-data_resources-data-resource-range-request-suffix-status
+        _:core-data_resources-data-resource-head-parity-head-body-empty
+        _:core-containers-container-head-parity-head-body-empty
+        _:core-data_resources-create-server-managed-links-protected-post-status
+        _:core-containers-container-conneg-weighted-status
+        _:core-containers-container-ld-json-lws-profile-status
     ) ;
 ] .
 
@@ -113,6 +118,58 @@ _:core-data_resources-data-resource-range-request-suffix-status
     :assertion _:206 ;
 .
 
+_:core-data_resources-data-resource-head-parity-head-body-empty
+    :name "data-resource-head-parity-head-body-empty" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:headTextResourceBody
+    ) ;
+    :assertion _:emptyBody ;
+.
+
+_:core-containers-container-head-parity-head-body-empty
+    :name "container-head-parity-head-body-empty" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:getCreatedContainer
+        _:headContainerBody
+    ) ;
+    :assertion _:emptyBody ;
+.
+
+_:core-data_resources-create-server-managed-links-protected-post-status
+    :name "create-server-managed-links-protected-post-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+    ) ;
+    :assertion _:201 ;
+.
+
+_:core-containers-container-conneg-weighted-status
+    :name "container-conneg-weighted-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:getContainerWithWeightedAccept
+    ) ;
+    :assertion _:200 ;
+.
+
+_:core-containers-container-ld-json-lws-profile-status
+    :name "container-ld-json-lws-profile-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:getContainerWithLwsProfileAccept
+    ) ;
+    :assertion _:200 ;
+.
+
 _:getStorageRoot
     :name "Get storage root" ;
     :request [
@@ -159,10 +216,7 @@ _:getCreatedResource
         ] ;
     ] ;
     :extractors (
-        [
-            a :StatusCodeExtractor ;
-            :param "status" ;
-        ]
+        _:status
     ) ;
 .
 
@@ -175,10 +229,7 @@ _:deleteCreatedResource
         ] ;
     ] ;
     :extractors (
-        [
-            a :StatusCodeExtractor ;
-            :param "status" ;
-        ]
+        _:status
     ) ;
 .
 
@@ -189,10 +240,7 @@ _:createContainer
         :uri [
             :param "storageRoot" ;
         ] ;
-        :headers [
-            :header "Link" ;
-            :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
-        ] ;
+        :headers _:linkTypeContainer ;
     ] ;
     :extractors (
         [
@@ -214,16 +262,10 @@ _:getCreatedContainer
                 :param "containerLocation" ;
             ] ;
         ] ;
-        :headers [
-            :header "Accept" ;
-            :value "application/lws+json" ;
-        ] ;
+        :headers _:acceptLwsJson ;
     ] ;
     :extractors (
-        [
-            a :StatusCodeExtractor ;
-            :param "status" ;
-        ]
+        _:status
     ) ;
 .
 
@@ -257,10 +299,7 @@ _:createTextResource
                 :param "containerLocation" ;
             ] ;
         ] ;
-        :headers [
-            :header "Content-Type" ;
-            :value "text/plain" ;
-        ] ;
+        :headers _:contentTypeTextPlain ;
         :body "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
     ] ;
     :extractors (
@@ -310,10 +349,7 @@ _:createDigitsResource
                 :param "containerLocation" ;
             ] ;
         ] ;
-        :headers [
-            :header "Content-Type" ;
-            :value "text/plain" ;
-        ] ;
+        :headers _:contentTypeTextPlain ;
         :body "0123456789" ;
     ] ;
     :extractors (
@@ -342,10 +378,7 @@ _:getDigitsResourceBeyondEnd
         ] ;
     ] ;
     :extractors (
-        [
-            a :StatusCodeExtractor ;
-            :param "status" ;
-        ]
+        _:status
     ) ;
 .
 
@@ -367,10 +400,7 @@ _:createSubContainer
                 :param "containerLocation" ;
             ] ;
         ] ;
-        :headers [
-            :header "Link" ;
-            :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
-        ] ;
+        :headers _:linkTypeContainer ;
     ] ;
     :extractors (
         [
@@ -404,10 +434,7 @@ _:getDigitsResourceFirstBytes
         ] ;
     ] ;
     :extractors (
-        [
-            a :StatusCodeExtractor ;
-            :param "status" ;
-        ]
+        _:status
     ) ;
 .
 
@@ -429,10 +456,7 @@ _:getContainerItems
                 :param "containerLocation" ;
             ] ;
         ] ;
-        :headers [
-            :header "Accept" ;
-            :value "application/lws+json" ;
-        ] ;
+        :headers _:acceptLwsJson ;
     ] ;
     :extractors (
         [
@@ -460,9 +484,150 @@ _:getDigitsResourceLastBytes
         ] ;
     ] ;
     :extractors (
+        _:status
+    ) ;
+.
+
+_:headTextResourceBody
+    :name "Head text resource" ;
+    :request [
+        :method "HEAD" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "textResourceLocation" ;
+            ] ;
+        ] ;
+    ] ;
+    :extractors (
         [
-            a :StatusCodeExtractor ;
-            :param "status" ;
+            a :BodyExtractor ;
+            :param "body" ;
         ]
+    ) ;
+.
+
+_:emptyBody
+    :type "EqualityAssertion" ;
+    :param "body" ;
+    :value "" ;
+.
+
+_:headContainerBody
+    :name "Head container" ;
+    :request [
+        :method "HEAD" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers _:acceptLwsJson ;
+    ] ;
+    :extractors (
+        [
+            a :BodyExtractor ;
+            :param "body" ;
+        ]
+    ) ;
+.
+
+_:linkTypeContainer
+    :header "Link" ;
+    :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
+.
+
+_:acceptLwsJson
+    :header "Accept" ;
+    :value "application/lws+json" ;
+.
+
+_:contentTypeTextPlain
+    :header "Content-Type" ;
+    :value "text/plain" ;
+.
+
+_:createResourceWithForgedLinkset
+    :name "Create resource claiming a forged linkset" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers
+            _:textPlainHeader ,
+            [
+                :header "Link" ;
+                :value "<https://linkset.invalid/forged>; rel=\"linkset\"" ;
+            ] ;
+        :body "metadata override attempt" ;
+    ] ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:201
+    :type "EqualityAssertion" ;
+    :param "status" ;
+    :value "201" ;
+.
+
+_:getContainerWithWeightedAccept
+    :name "Get container with weighted Accept" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Accept" ;
+            :value "text/html;q=0.9, application/ld+json;q=0.5" ;
+        ] ;
+    ] ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:status
+    a :StatusCodeExtractor ;
+    :param "status" ;
+.
+
+_:getContainerWithLwsProfileAccept
+    :name "Get container with LWS profile Accept" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Accept" ;
+            :value "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ;
+        ] ;
+    ] ;
+    :extractors (
+        _:status
     ) ;
 .
