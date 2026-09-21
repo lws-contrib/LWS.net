@@ -17,6 +17,11 @@
         _:core-data_resources-create-server-managed-links-protected-post-status
         _:core-containers-container-conneg-weighted-status
         _:core-containers-container-ld-json-lws-profile-status
+        _:core-containers-container-conneg-vary
+        _:core-data_resources-data-resource-accept-ranges
+        _:core-data_resources-data-resource-range-request-suffix-body
+        _:core-data_resources-data-resource-range-request-first-content-range
+        _:core-data_resources-data-resource-range-request-first-body
     ) ;
 ] .
 
@@ -170,6 +175,69 @@ _:core-containers-container-ld-json-lws-profile-status
     :assertion _:200 ;
 .
 
+_:core-containers-container-conneg-vary
+    :name "container-conneg-vary" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:getContainerVary
+    ) ;
+    :assertion _:variesByAccept ;
+.
+
+_:core-data_resources-data-resource-accept-ranges
+    :name "data-resource-accept-ranges" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceAcceptRanges
+    ) ;
+    :assertion _:advertisesBytesRanges ;
+.
+
+_:core-data_resources-data-resource-range-request-suffix-body
+    :name "data-resource-range-request-suffix-body" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceLastBytesBody
+    ) ;
+    :assertion [
+        :param "body" ;
+        :regex "^89$" ;
+    ] ;
+.
+
+_:core-data_resources-data-resource-range-request-first-content-range
+    :name "data-resource-range-request-first-content-range" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceFirstBytesContentRange
+    ) ;
+    :assertion [
+        :param "contentRange" ;
+        :regex "^bytes 0-3/10$" ;
+    ] ;
+.
+
+_:core-data_resources-data-resource-range-request-first-body
+    :name "data-resource-range-request-first-body" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceFirstBytesBody
+    ) ;
+    :assertion [
+        :param "body" ;
+        :regex "^0123$" ;
+    ] ;
+.
+
 _:getStorageRoot
     :name "Get storage root" ;
     :request [
@@ -270,19 +338,16 @@ _:getCreatedContainer
 .
 
 _:404
-    :type "EqualityAssertion" ;
     :param "status" ;
     :value "404" ;
 .
 
 _:200
-    :type "EqualityAssertion" ;
     :param "status" ;
     :value "200" ;
 .
 
 _:999
-    :type "EqualityAssertion" ;
     :param "status" ;
     :value "999" ;
 .
@@ -332,7 +397,6 @@ _:getTextResourceBody
 .
 
 _:shoppingListBody
-    :type "EqualityAssertion" ;
     :param "body" ;
     :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
 .
@@ -383,7 +447,6 @@ _:getDigitsResourceBeyondEnd
 .
 
 _:416
-    :type "EqualityAssertion" ;
     :param "status" ;
     :value "416" ;
 .
@@ -411,7 +474,6 @@ _:createSubContainer
 .
 
 _:emptyItems
-    :type "EqualityAssertion" ;
     :param "items" ;
     :value "[]" ;
 .
@@ -439,7 +501,6 @@ _:getDigitsResourceFirstBytes
 .
 
 _:206
-    :type "EqualityAssertion" ;
     :param "status" ;
     :value "206" ;
 .
@@ -510,7 +571,6 @@ _:headTextResourceBody
 .
 
 _:emptyBody
-    :type "EqualityAssertion" ;
     :param "body" ;
     :value "" ;
 .
@@ -578,7 +638,6 @@ _:createResourceWithForgedLinkset
 .
 
 _:201
-    :type "EqualityAssertion" ;
     :param "status" ;
     :value "201" ;
 .
@@ -629,5 +688,133 @@ _:getContainerWithLwsProfileAccept
     ] ;
     :extractors (
         _:status
+    ) ;
+.
+
+_:getContainerVary
+    :name "Get container Vary header" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers _:acceptLwsJson ;
+    ] ;
+    :extractors (
+        [
+            :param "vary" ;
+            :header "Vary" ;
+        ]
+    ) ;
+.
+
+_:variesByAccept
+    :param "vary" ;
+    :regex "(?i)(^|[\\s,])accept($|[\\s,])" ;
+.
+
+_:getDigitsResourceAcceptRanges
+    :name "Get text resource Accept-Ranges header" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            :param "acceptRanges" ;
+            :header "Accept-Ranges" ;
+        ]
+    ) ;
+.
+
+_:advertisesBytesRanges
+    :param "acceptRanges" ;
+    :regex "(?i)\\bbytes\\b" ;
+.
+
+_:getDigitsResourceLastBytesBody
+    :name "Get last two bytes of text resource body" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Range" ;
+            :value "bytes=-2" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :BodyExtractor ;
+            :param "body" ;
+        ]
+    ) ;
+.
+
+_:getDigitsResourceFirstBytesContentRange
+    :name "Get first four bytes of text resource Content-Range header" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Range" ;
+            :value "bytes=0-3" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            :param "contentRange" ;
+            :header "Content-Range" ;
+        ]
+    ) ;
+.
+
+_:getDigitsResourceFirstBytesBody
+    :name "Get first four bytes of text resource body" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "digitsResourceLocation" ;
+            ] ;
+        ] ;
+        :headers [
+            :header "Range" ;
+            :value "bytes=0-3" ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :BodyExtractor ;
+            :param "body" ;
+        ]
     ) ;
 .
