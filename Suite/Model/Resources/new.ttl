@@ -22,6 +22,12 @@
         _:core-data_resources-data-resource-range-request-suffix-body
         _:core-data_resources-data-resource-range-request-first-content-range
         _:core-data_resources-data-resource-range-request-first-body
+        _:core-data_resources-create-in-missing-container-404
+        _:core-data_resources-create-in-missing-container-rejected-items-empty
+        _:core-data_resources-create-post-twice-distinct-first-body
+        _:core-data_resources-create-post-twice-distinct-second-body
+        _:core-data_resources-post-to-non-container-405-status
+        _:core-data_resources-error-problem-details-status
     ) ;
 ] .
 
@@ -817,4 +823,261 @@ _:getDigitsResourceFirstBytesBody
             :param "body" ;
         ]
     ) ;
+.
+
+_:core-data_resources-create-in-missing-container-404
+    :name "create-in-missing-container-404" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:postToMissingContainer
+    ) ;
+    :assertion _:404 ;
+.
+
+_:postToMissingContainer
+    :name "Create text resource beneath a container that does not exist" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :base [
+                    :param "storageRoot" ;
+                ] ;
+                :relative [
+                    :param "containerLocation" ;
+                ] ;
+            ] ;
+            :relative [
+                :value "missing-container/" ;
+            ] ;
+        ] ;
+        :headers _:contentTypeTextPlain ;
+        :body "lost letter" ;
+    ] ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:core-data_resources-create-in-missing-container-rejected-items-empty
+    :name "create-in-missing-container-rejected-items-empty" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:postToMissingContainer
+        _:getContainerItems
+    ) ;
+    :assertion _:emptyItems ;
+.
+
+_:core-data_resources-create-post-twice-distinct-first-body
+    :name "create-post-twice-distinct-first-body" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createFirstSameBytesResource
+        _:createSecondSameBytesResource
+        _:getFirstSameBytesResourceBody
+    ) ;
+    :assertion _:sameBytesBody ;
+.
+
+_:createFirstSameBytesResource
+    :name "Create first same-bytes resource in test container" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers _:contentTypeTextPlain ;
+        :body "same bytes" ;
+    ] ;
+    :extractors (
+        [
+            :param "firstSameBytesLocation" ;
+            :header "Location" ;
+        ]
+    ) ;
+.
+
+_:createSecondSameBytesResource
+    :name "Create second same-bytes resource in test container" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers _:contentTypeTextPlain ;
+        :body "same bytes" ;
+    ] ;
+    :extractors (
+        [
+            :param "secondSameBytesLocation" ;
+            :header "Location" ;
+        ]
+    ) ;
+.
+
+_:getFirstSameBytesResourceBody
+    :name "Get first same-bytes resource body" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "firstSameBytesLocation" ;
+            ] ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :BodyExtractor ;
+            :param "body" ;
+        ]
+    ) ;
+.
+
+_:sameBytesBody
+    :param "body" ;
+    :regex "^same bytes$" ;
+.
+
+_:core-data_resources-create-post-twice-distinct-second-body
+    :name "create-post-twice-distinct-second-body" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createFirstSameBytesResource
+        _:createSecondSameBytesResource
+        _:getSecondSameBytesResourceBody
+    ) ;
+    :assertion _:sameBytesBody ;
+.
+
+_:getSecondSameBytesResourceBody
+    :name "Get second same-bytes resource body" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "secondSameBytesLocation" ;
+            ] ;
+        ] ;
+    ] ;
+    :extractors (
+        [
+            a :BodyExtractor ;
+            :param "body" ;
+        ]
+    ) ;
+.
+
+_:core-data_resources-post-to-non-container-405-status
+    :name "post-to-non-container-405-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:createNotAContainerResource
+        _:postBeneathDataResource
+    ) ;
+    :assertion _:405 ;
+.
+
+_:createNotAContainerResource
+    :name "Create data resource to post beneath" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :headers _:contentTypeTextPlain ;
+        :body "not a container" ;
+    ] ;
+    :extractors (
+        [
+            :param "notAContainerLocation" ;
+            :header "Location" ;
+        ]
+    ) ;
+.
+
+_:postBeneathDataResource
+    :name "Post beneath data resource" ;
+    :request [
+        :method "POST" ;
+        :uri [
+            :base [
+                :param "storageRoot" ;
+            ] ;
+            :relative [
+                :param "notAContainerLocation" ;
+            ] ;
+        ] ;
+        :headers _:contentTypeTextPlain ;
+        :body "should be refused" ;
+    ] ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:405
+    :param "status" ;
+    :value "405" ;
+.
+
+_:core-data_resources-error-problem-details-status
+    :name "error-problem-details-status" ;
+    :steps (
+        _:getStorageRoot
+        _:createContainer
+        _:getMissingResource
+    ) ;
+    :assertion _:404 ;
+.
+
+_:getMissingResource
+    :name "Get resource that does not exist" ;
+    :request [
+        :method "GET" ;
+        :uri _:missingResource ;
+    ] ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:missingResource
+    :base [
+        :base [
+            :param "storageRoot" ;
+        ] ;
+        :relative [
+            :param "containerLocation" ;
+        ] ;
+    ] ;
+    :relative [
+        :value "missing-resource" ;
+    ] ;
 .
