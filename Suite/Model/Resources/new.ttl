@@ -86,7 +86,10 @@ _:core-data_resources-createDataResource-body
         _:createTextResource
         _:getTextResourceBody
     ) ;
-    :assertion _:shoppingListBody ;
+    :assertion [
+        :param "body" ;
+        :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
+    ] ;
 .
 
 _:core-data_resources-data-resource-range-unsatisfiable
@@ -202,7 +205,10 @@ _:core-containers-container-conneg-vary
         _:createContainer
         _:getContainerVary
     ) ;
-    :assertion _:variesByAccept ;
+    :assertion [
+        :param "vary" ;
+        :regex "(?i)(^|[\\s,])accept($|[\\s,])" ;
+    ] ;
 .
 
 _:core-data_resources-data-resource-accept-ranges
@@ -213,7 +219,10 @@ _:core-data_resources-data-resource-accept-ranges
         _:createDigitsResource
         _:getDigitsResourceAcceptRanges
     ) ;
-    :assertion _:advertisesBytesRanges ;
+    :assertion [
+        :param "acceptRanges" ;
+        :regex "(?i)\\bbytes\\b" ;
+    ] ;
 .
 
 _:core-data_resources-data-resource-range-request-suffix-body
@@ -331,25 +340,20 @@ _:createContainer
         :headers _:linkTypeContainer ;
     ] ;
     :extractors (
-        [
-            :param "containerLocation" ;
-            :header "Location" ;
-        ]
+        _:containerLocation
     ) ;
+.
+
+_:containerLocation
+    :param "containerLocation" ;
+    :header "Location" ;
 .
 
 _:getCreatedContainer
     :name "Get test container" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:acceptLwsJson ;
     ] ;
     :extractors (
@@ -376,14 +380,7 @@ _:createTextResource
     :name "Create text resource in test container" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:contentTypeTextPlain ;
         :body "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
     ] ;
@@ -399,40 +396,23 @@ _:getTextResourceBody
     :name "Get text resource" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "textResourceLocation" ;
-            ] ;
-        ] ;
+        :uri _:textResource ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
-_:shoppingListBody
+_:body
+    a :BodyExtractor ;
     :param "body" ;
-    :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
 .
 
 _:createDigitsResource
     :name "Create ten-byte text resource in test container" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:contentTypeTextPlain ;
         :body "0123456789" ;
     ] ;
@@ -448,14 +428,7 @@ _:getDigitsResourceBeyondEnd
     :name "Get range beyond end of text resource" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
+        :uri _:digitsResource ;
         :headers [
             :header "Range" ;
             :value "bytes=100-200" ;
@@ -464,6 +437,15 @@ _:getDigitsResourceBeyondEnd
     :extractors (
         _:status
     ) ;
+.
+
+_:digitsResource
+    :base [
+        :param "storageRoot" ;
+    ] ;
+    :relative [
+        :param "digitsResourceLocation" ;
+    ] ;
 .
 
 _:416
@@ -475,21 +457,11 @@ _:createSubContainer
     :name "Create sub-container in test container" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:linkTypeContainer ;
     ] ;
     :extractors (
-        [
-            :param "containerLocation" ;
-            :header "Location" ;
-        ]
+        _:containerLocation
     ) ;
 .
 
@@ -502,22 +474,17 @@ _:getDigitsResourceFirstBytes
     :name "Get first four bytes of text resource" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
-        :headers [
-            :header "Range" ;
-            :value "bytes=0-3" ;
-        ] ;
+        :uri _:digitsResource ;
+        :headers _:rangeFirstFourBytes ;
     ] ;
     :extractors (
         _:status
     ) ;
+.
+
+_:rangeFirstFourBytes
+    :header "Range" ;
+    :value "bytes=0-3" ;
 .
 
 _:206
@@ -529,14 +496,7 @@ _:getContainerItems
     :name "Get items of container" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:acceptLwsJson ;
     ] ;
     :extractors (
@@ -551,42 +511,27 @@ _:getDigitsResourceLastBytes
     :name "Get last two bytes of text resource" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
-        :headers [
-            :header "Range" ;
-            :value "bytes=-2" ;
-        ] ;
+        :uri _:digitsResource ;
+        :headers _:rangeLastTwoBytes ;
     ] ;
     :extractors (
         _:status
     ) ;
 .
 
+_:rangeLastTwoBytes
+    :header "Range" ;
+    :value "bytes=-2" ;
+.
+
 _:headTextResourceBody
     :name "Head text resource" ;
     :request [
         :method "HEAD" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "textResourceLocation" ;
-            ] ;
-        ] ;
+        :uri _:textResource ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
@@ -599,21 +544,11 @@ _:headContainerBody
     :name "Head container" ;
     :request [
         :method "HEAD" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:acceptLwsJson ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
@@ -636,14 +571,7 @@ _:createResourceWithForgedLinkset
     :name "Create resource claiming a forged linkset" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers
             _:contentTypeTextPlain ,
             [
@@ -666,14 +594,7 @@ _:getContainerWithWeightedAccept
     :name "Get container with weighted Accept" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers [
             :header "Accept" ;
             :value "text/html;q=0.9, application/ld+json;q=0.5" ;
@@ -693,14 +614,7 @@ _:getContainerWithLwsProfileAccept
     :name "Get container with LWS profile Accept" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers [
             :header "Accept" ;
             :value "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ;
@@ -715,14 +629,7 @@ _:getContainerVary
     :name "Get container Vary header" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:acceptLwsJson ;
     ] ;
     :extractors (
@@ -733,23 +640,11 @@ _:getContainerVary
     ) ;
 .
 
-_:variesByAccept
-    :param "vary" ;
-    :regex "(?i)(^|[\\s,])accept($|[\\s,])" ;
-.
-
 _:getDigitsResourceAcceptRanges
     :name "Get text resource Accept-Ranges header" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
+        :uri _:digitsResource ;
     ] ;
     :extractors (
         [
@@ -759,33 +654,15 @@ _:getDigitsResourceAcceptRanges
     ) ;
 .
 
-_:advertisesBytesRanges
-    :param "acceptRanges" ;
-    :regex "(?i)\\bbytes\\b" ;
-.
-
 _:getDigitsResourceLastBytesBody
     :name "Get last two bytes of text resource body" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
-        :headers [
-            :header "Range" ;
-            :value "bytes=-2" ;
-        ] ;
+        :uri _:digitsResource ;
+        :headers _:rangeLastTwoBytes ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
@@ -793,18 +670,8 @@ _:getDigitsResourceFirstBytesContentRange
     :name "Get first four bytes of text resource Content-Range header" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
-        :headers [
-            :header "Range" ;
-            :value "bytes=0-3" ;
-        ] ;
+        :uri _:digitsResource ;
+        :headers _:rangeFirstFourBytes ;
     ] ;
     :extractors (
         [
@@ -818,24 +685,11 @@ _:getDigitsResourceFirstBytesBody
     :name "Get first four bytes of text resource body" ;
     :request [
         :method "GET" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "digitsResourceLocation" ;
-            ] ;
-        ] ;
-        :headers [
-            :header "Range" ;
-            :value "bytes=0-3" ;
-        ] ;
+        :uri _:digitsResource ;
+        :headers _:rangeFirstFourBytes ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
@@ -854,14 +708,7 @@ _:postToMissingContainer
     :request [
         :method "POST" ;
         :uri [
-            :base [
-                :base [
-                    :param "storageRoot" ;
-                ] ;
-                :relative [
-                    :param "containerLocation" ;
-                ] ;
-            ] ;
+            :base _:container ;
             :relative [
                 :value "missing-container/" ;
             ] ;
@@ -901,14 +748,7 @@ _:createFirstSameBytesResource
     :name "Create first same-bytes resource in test container" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:contentTypeTextPlain ;
         :body "same bytes" ;
     ] ;
@@ -924,14 +764,7 @@ _:createSecondSameBytesResource
     :name "Create second same-bytes resource in test container" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:contentTypeTextPlain ;
         :body "same bytes" ;
     ] ;
@@ -957,10 +790,7 @@ _:getFirstSameBytesResourceBody
         ] ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
@@ -995,10 +825,7 @@ _:getSecondSameBytesResourceBody
         ] ;
     ] ;
     :extractors (
-        [
-            a :BodyExtractor ;
-            :param "body" ;
-        ]
+        _:body
     ) ;
 .
 
@@ -1017,14 +844,7 @@ _:createNotAContainerResource
     :name "Create data resource to post beneath" ;
     :request [
         :method "POST" ;
-        :uri [
-            :base [
-                :param "storageRoot" ;
-            ] ;
-            :relative [
-                :param "containerLocation" ;
-            ] ;
-        ] ;
+        :uri _:container ;
         :headers _:contentTypeTextPlain ;
         :body "not a container" ;
     ] ;
@@ -1083,14 +903,7 @@ _:getMissingResource
 .
 
 _:missingResource
-    :base [
-        :base [
-            :param "storageRoot" ;
-        ] ;
-        :relative [
-            :param "containerLocation" ;
-        ] ;
-    ] ;
+    :base _:container ;
     :relative [
         :value "missing-resource" ;
     ] ;
@@ -1191,7 +1004,10 @@ _:core-data_resources-readDataResource-etag
         _:createTextResource
         _:getTextResourceEtag
     ) ;
-    :assertion _:etagPresent ;
+    :assertion [
+        :param "etag" ;
+        :regex "." ;
+    ] ;
 .
 
 _:getTextResourceEtag
@@ -1201,18 +1017,11 @@ _:getTextResourceEtag
         :uri _:textResource ;
     ] ;
     :extractors (
-        _:etag
+        [
+            :param "etag" ;
+            :header "ETag" ;
+        ]
     ) ;
-.
-
-_:etag
-    :param "etag" ;
-    :header "ETag" ;
-.
-
-_:etagPresent
-    :param "etag" ;
-    :regex "." ;
 .
 
 _:core-data_resources-data-resource-head-parity-head-status
