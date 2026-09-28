@@ -37,6 +37,11 @@
         _:core-containers-createContainer-content-type
         _:core-containers-container-head-parity-head-status
         _:core-containers-container-head-parity-head-content-type
+        _:core-discovery-discovery-storage-description-default-media-type
+        _:core-discovery-discovery-storage-description-status
+        _:core-discovery-discovery-storage-description-content-type
+        _:core-discovery-discovery-storage-description-context-cid
+        _:core-discovery-discovery-storage-description-context-lws
     ) ;
 ] .
 
@@ -1334,5 +1339,135 @@ _:headContainerContentType
     ] ;
     :extractors (
         _:contentType
+    ) ;
+.
+
+_:core-discovery-discovery-storage-description-default-media-type
+    :name "discovery-storage-description-default-media-type" ;
+    :steps (
+        _:getStorageDescriptionContentType
+    ) ;
+    :assertion _:lwsCidContentType ;
+.
+
+_:getStorageDescriptionContentType
+    :name "Get storage description Content-Type" ;
+    :request [
+        :method "GET" ;
+        :uri _:storage ;
+    ] ;
+    :extractors (
+        _:contentType
+    ) ;
+.
+
+_:storage
+    :base [
+        :param "baseUri" ;
+    ] ;
+    :relative [
+        :value "/" ;
+    ] ;
+.
+
+_:lwsCidContentType
+    :param "contentType" ;
+    :regex "(?i)^application/lws\+cid\s*(;|$)" ;
+.
+
+_:core-discovery-discovery-storage-description-status
+    :name "discovery-storage-description-status" ;
+    :steps (
+        _:getStorageDescriptionAsCidStatus
+    ) ;
+    :assertion _:200 ;
+.
+
+_:getStorageDescriptionAsCidStatus
+    :name "Get storage description as CID status" ;
+    :request [
+        :method "GET" ;
+        :uri _:storage ;
+        :headers _:acceptLwsCid ;
+    ] ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:acceptLwsCid
+    :header "Accept" ;
+    :value "application/lws+cid" ;
+.
+
+_:core-discovery-discovery-storage-description-content-type
+    :name "discovery-storage-description-content-type" ;
+    :steps (
+        _:getStorageDescriptionAsCidContentType
+    ) ;
+    :assertion _:lwsCidContentType ;
+.
+
+_:getStorageDescriptionAsCidContentType
+    :name "Get storage description as CID Content-Type" ;
+    :request [
+        :method "GET" ;
+        :uri _:storage ;
+        :headers _:acceptLwsCid ;
+    ] ;
+    :extractors (
+        _:contentType
+    ) ;
+.
+
+_:core-discovery-discovery-storage-description-context-cid
+    :name "discovery-storage-description-context-cid" ;
+    :steps (
+        _:getStorageDescriptionFirstContext
+    ) ;
+    :assertion [
+        :param "context" ;
+        :value "https://www.w3.org/ns/cid/v1" ;
+    ] ;
+.
+
+_:getStorageDescriptionFirstContext
+    :name "Get storage description first context" ;
+    :request [
+        :method "GET" ;
+        :uri _:storage ;
+        :headers _:acceptLwsCid ;
+    ] ;
+    :extractors (
+        [
+            :param "context" ;
+            :path "$['@context'][0]" ;
+        ]
+    ) ;
+.
+
+_:core-discovery-discovery-storage-description-context-lws
+    :name "discovery-storage-description-context-lws" ;
+    :steps (
+        _:getStorageDescriptionSecondContext
+    ) ;
+    :assertion [
+        :param "context" ;
+        :value "https://www.w3.org/ns/lws/v1" ;
+    ] ;
+.
+
+_:getStorageDescriptionSecondContext
+    :name "Get storage description second context" ;
+    :request [
+        :method "GET" ;
+        :uri _:storage ;
+        :headers _:acceptLwsCid ;
+    ] ;
+    :extractors (
+        [
+            :param "context" ;
+            :path "$['@context'][1]" ;
+        ]
     ) ;
 .
