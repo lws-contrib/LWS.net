@@ -51,6 +51,15 @@
         _:containerGetReturnsContainerType
         _:nestedContainerGetReturnsContainerType
         _:createNestedContainerReturns201
+        _:containerGetLinksContainerType
+        _:createNestedContainerLinksContainerType
+        _:createDataResourceLinksDataResourceType
+        _:storageRootGetReturns200
+        _:storageRootGetLinksContainerType
+        _:storageRootGetReturnsContainerType
+        _:dataResourceGetLinksDataResourceType
+        _:dataResourceHeadLinksDataResourceType
+        _:containerHeadLinksContainerType
     ) ;
 ] .
 
@@ -587,6 +596,95 @@ _:createNestedContainerReturns201
     :assertion _:201 ;
 .
 
+_:containerGetLinksContainerType
+    :name "Container GET links Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerTypeLinks
+    ) ;
+    :assertion _:containerTypeLink ;
+.
+
+_:createNestedContainerLinksContainerType
+    :name "Create nested container links Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+    ) ;
+    :assertion _:containerTypeLink ;
+.
+
+_:createDataResourceLinksDataResourceType
+    :name "Create data resource links DataResource type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTypedResource
+    ) ;
+    :assertion _:dataResourceTypeLink ;
+.
+
+_:storageRootGetReturns200
+    :name "Storage root GET returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:getStorageRootStatus
+    ) ;
+    :assertion _:200 ;
+.
+
+_:storageRootGetLinksContainerType
+    :name "Storage root GET links Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:getStorageRootTypeLinks
+    ) ;
+    :assertion _:containerTypeLink ;
+.
+
+_:storageRootGetReturnsContainerType
+    :name "Storage root GET returns Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:getStorageRootType
+    ) ;
+    :assertion _:containerType ;
+.
+
+_:dataResourceGetLinksDataResourceType
+    :name "Data resource GET links DataResource type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceTypeLinks
+    ) ;
+    :assertion _:dataResourceTypeLink ;
+.
+
+_:dataResourceHeadLinksDataResourceType
+    :name "Data resource HEAD links DataResource type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:headTextResourceTypeLinks
+    ) ;
+    :assertion _:dataResourceTypeLink ;
+.
+
+_:containerHeadLinksContainerType
+    :name "Container HEAD links Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:headContainerTypeLinks
+    ) ;
+    :assertion _:containerTypeLink ;
+.
+
 # Steps
 _:discoverStorageRoot
     :name "Discover storage root" ;
@@ -730,6 +828,7 @@ _:createNestedContainer
     :extractors (
         _:containerLocation
         _:status
+        _:typeLinks
     ) ;
 .
 
@@ -1134,10 +1233,76 @@ _:getContainerType
     :name "Get container type" ;
     :request _:getContainer ;
     :extractors (
-        [
-            :param "type" ;
-            :path "$.type" ;
-        ]
+        _:type
+    ) ;
+.
+
+_:getContainerTypeLinks
+    :name "Get container type links" ;
+    :request _:getContainer ;
+    :extractors (
+        _:typeLinks
+    ) ;
+.
+
+_:createTypedResource
+    :name "Create typed resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body "typed on creation" ;
+    ] ;
+    :extractors (
+        _:typeLinks
+    ) ;
+.
+
+_:getStorageRootStatus
+    :name "Get storage root status" ;
+    :request _:getStorageRoot ;
+    :extractors (
+        _:status
+    ) ;
+.
+
+_:getStorageRootTypeLinks
+    :name "Get storage root type links" ;
+    :request _:getStorageRoot ;
+    :extractors (
+        _:typeLinks
+    ) ;
+.
+
+_:getStorageRootType
+    :name "Get storage root type" ;
+    :request _:getStorageRoot ;
+    :extractors (
+        _:type
+    ) ;
+.
+
+_:getTextResourceTypeLinks
+    :name "Get text resource type links" ;
+    :request _:getTextResource ;
+    :extractors (
+        _:typeLinks
+    ) ;
+.
+
+_:headTextResourceTypeLinks
+    :name "Head text resource type links" ;
+    :request _:headTextResource ;
+    :extractors (
+        _:typeLinks
+    ) ;
+.
+
+_:headContainerTypeLinks
+    :name "Head container type links" ;
+    :request _:headContainer ;
+    :extractors (
+        _:typeLinks
     ) ;
 .
 
@@ -1211,6 +1376,12 @@ _:createSameBytesResource
     :uri _:container ;
     :headers _:contentTypeTextPlain ;
     :body "same bytes" ;
+.
+
+_:getStorageRoot
+    :method "GET" ;
+    :uri _:storageRoot ;
+    :headers _:acceptLwsJson ;
 .
 
 # URIs
@@ -1289,6 +1460,16 @@ _:contentType
     :header "Content-Type" ;
 .
 
+_:type
+    :param "type" ;
+    :path "$.type" ;
+.
+
+_:typeLinks
+    :param "typeLinks" ;
+    :link "type" ;
+.
+
 # Assertions
 _:200
     :param "status" ;
@@ -1358,4 +1539,14 @@ _:lwsCidContentType
 _:containerType
     :param "type" ;
     :regex "^Container$|\"Container\"" ;
+.
+
+_:containerTypeLink
+    :param "typeLinks" ;
+    :contains "https://www.w3.org/ns/lws#Container" ;
+.
+
+_:dataResourceTypeLink
+    :param "typeLinks" ;
+    :contains "https://www.w3.org/ns/lws#DataResource" ;
 .

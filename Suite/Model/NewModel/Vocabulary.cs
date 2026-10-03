@@ -40,9 +40,13 @@ internal static class Vocabulary
 
     internal static INode Path { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}path"));
 
+    internal static INode Link { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}link"));
+
     internal static INode Header { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}header"));
 
     internal static INode Assertion { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}assertion"));
+
+    internal static INode Contains { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}contains"));
 
     internal static INode Regex { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}regex"));
 
