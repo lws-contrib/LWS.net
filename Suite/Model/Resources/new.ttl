@@ -42,6 +42,15 @@
         _:storageDescriptionAsCidReturnsCidMediaType
         _:storageDescriptionFirstContextIsCid
         _:storageDescriptionSecondContextIsLws
+        _:containerGetReturnsLwsMediaType
+        _:containerGetReturnsItemsArray
+        _:nestedContainerGetReturns200
+        _:createInMissingContainerReturnsClientError
+        _:storageDescriptionWithoutAcceptReturns200
+        _:containerGetReturnsETag
+        _:containerGetReturnsContainerType
+        _:nestedContainerGetReturnsContainerType
+        _:createNestedContainerReturns201
     ) ;
 ] .
 
@@ -479,6 +488,105 @@ _:storageDescriptionSecondContextIsLws
     ] ;
 .
 
+_:containerGetReturnsLwsMediaType
+    :name "Container GET returns LWS media type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerContentType
+    ) ;
+    :assertion _:lwsJsonContentType ;
+.
+
+_:containerGetReturnsItemsArray
+    :name "Container GET returns items array" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerItems
+    ) ;
+    :assertion [
+        :param "items" ;
+        :regex "^\\[" ;
+    ] ;
+.
+
+_:nestedContainerGetReturns200
+    :name "Nested container GET returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+        _:getContainerStatus
+    ) ;
+    :assertion _:200 ;
+.
+
+_:createInMissingContainerReturnsClientError
+    :name "Create in missing container returns client error" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceInMissingContainer
+    ) ;
+    :assertion [
+        :param "status" ;
+        :regex "^4\\d\\d$" ;
+    ] ;
+.
+
+_:storageDescriptionWithoutAcceptReturns200
+    :name "Storage description without Accept returns 200" ;
+    :steps (
+        _:getStorageDescriptionStatus
+    ) ;
+    :assertion _:200 ;
+.
+
+_:containerGetReturnsETag
+    :name "Container GET returns ETag" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerETag
+    ) ;
+    :assertion [
+        :param "etag" ;
+        :regex "." ;
+    ] ;
+.
+
+_:containerGetReturnsContainerType
+    :name "Container GET returns Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerType
+    ) ;
+    :assertion _:containerType ;
+.
+
+_:nestedContainerGetReturnsContainerType
+    :name "Nested container GET returns Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+        _:getContainerType
+    ) ;
+    :assertion _:containerType ;
+.
+
+_:createNestedContainerReturns201
+    :name "Create nested container returns 201" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+    ) ;
+    :assertion _:201 ;
+.
+
 # Steps
 _:discoverStorageRoot
     :name "Discover storage root" ;
@@ -621,6 +729,7 @@ _:createNestedContainer
     ] ;
     :extractors (
         _:containerLocation
+        _:status
     ) ;
 .
 
@@ -958,12 +1067,17 @@ _:headContainerContentType
 
 _:getStorageDescriptionContentType
     :name "Get storage description Content-Type" ;
-    :request [
-        :method "GET" ;
-        :uri _:storage ;
-    ] ;
+    :request _:getStorageDescription ;
     :extractors (
         _:contentType
+    ) ;
+.
+
+_:getStorageDescriptionStatus
+    :name "Get storage description status" ;
+    :request _:getStorageDescription ;
+    :extractors (
+        _:status
     ) ;
 .
 
@@ -1001,6 +1115,28 @@ _:getStorageDescriptionSecondContext
         [
             :param "context" ;
             :path "$['@context'][1]" ;
+        ]
+    ) ;
+.
+
+_:getContainerETag
+    :name "Get container ETag" ;
+    :request _:getContainer ;
+    :extractors (
+        [
+            :param "etag" ;
+            :header "ETag" ;
+        ]
+    ) ;
+.
+
+_:getContainerType
+    :name "Get container type" ;
+    :request _:getContainer ;
+    :extractors (
+        [
+            :param "type" ;
+            :path "$.type" ;
         ]
     ) ;
 .
@@ -1054,6 +1190,11 @@ _:getMissingResource
             :value "missing-resource" ;
         ] ;
     ] ;
+.
+
+_:getStorageDescription
+    :method "GET" ;
+    :uri _:storage ;
 .
 
 _:getStorageDescriptionAsCid
@@ -1212,4 +1353,9 @@ _:lwsJsonContentType
 _:lwsCidContentType
     :param "contentType" ;
     :regex "(?i)^application/lws\\+cid\\s*(;|$)" ;
+.
+
+_:containerType
+    :param "type" ;
+    :regex "^Container$|\"Container\"" ;
 .
