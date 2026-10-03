@@ -51,7 +51,6 @@ _:deletedResourceReturns404
     :steps (
         _:discoverStorageRoot
         _:createResource
-        _:getResourceStatus
         _:deleteResource
         _:getResourceStatus
     ) ;
@@ -63,7 +62,6 @@ _:deleteReturns999IntentionallyFailing
     :steps (
         _:discoverStorageRoot
         _:createResource
-        _:getResourceStatus
         _:deleteResource
     ) ;
     :assertion _:999 ; # Intentionally bogus
@@ -163,7 +161,6 @@ _:containerHeadReturnsNoBody
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getContainerStatus
         _:headContainerBody
     ) ;
     :assertion _:emptyBody ;
@@ -421,7 +418,6 @@ _:containerHeadReturns200
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getContainerStatus
         _:headContainerStatus
     ) ;
     :assertion _:200 ;
@@ -432,7 +428,6 @@ _:containerHeadReturnsLwsMediaType
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getContainerStatus
         _:headContainerContentType
     ) ;
     :assertion _:lwsJsonContentType ;
@@ -1025,13 +1020,19 @@ _:getTextResource
 _:getDigitsResourceFirstFourBytes
     :method "GET" ;
     :uri _:digitsResource ;
-    :headers _:rangeFirstFourBytes ;
+    :headers [
+        :header "Range" ;
+        :value "bytes=0-3" ;
+    ] ;
 .
 
 _:getDigitsResourceLastTwoBytes
     :method "GET" ;
     :uri _:digitsResource ;
-    :headers _:rangeLastTwoBytes ;
+    :headers [
+        :header "Range" ;
+        :value "bytes=-2" ;
+    ] ;
 .
 
 _:headTextResource
@@ -1047,13 +1048,21 @@ _:headContainer
 
 _:getMissingResource
     :method "GET" ;
-    :uri _:missingResource ;
+    :uri [
+        :base _:container ;
+        :relative [
+            :value "missing-resource" ;
+        ] ;
+    ] ;
 .
 
 _:getStorageDescriptionAsCid
     :method "GET" ;
     :uri _:storage ;
-    :headers _:acceptLwsCid ;
+    :headers [
+        :header "Accept" ;
+        :value "application/lws+cid" ;
+    ] ;
 .
 
 _:createSameBytesResource
@@ -1093,13 +1102,6 @@ _:digitsResource
     ] ;
 .
 
-_:missingResource
-    :base _:container ;
-    :relative [
-        :value "missing-resource" ;
-    ] ;
-.
-
 _:storage
     :base [
         :param "baseUri" ;
@@ -1125,21 +1127,6 @@ _:contentTypeTextPlain
     :value "text/plain" ;
 .
 
-_:rangeFirstFourBytes
-    :header "Range" ;
-    :value "bytes=0-3" ;
-.
-
-_:rangeLastTwoBytes
-    :header "Range" ;
-    :value "bytes=-2" ;
-.
-
-_:acceptLwsCid
-    :header "Accept" ;
-    :value "application/lws+cid" ;
-.
-
 # Extractors
 _:status
     a :StatusCodeExtractor ;
@@ -1162,39 +1149,9 @@ _:contentType
 .
 
 # Assertions
-_:404
-    :param "status" ;
-    :value "404" ;
-.
-
-_:999
-    :param "status" ;
-    :value "999" ;
-.
-
 _:200
     :param "status" ;
     :value "200" ;
-.
-
-_:416
-    :param "status" ;
-    :value "416" ;
-.
-
-_:emptyItems
-    :param "items" ;
-    :value "[]" ;
-.
-
-_:206
-    :param "status" ;
-    :value "206" ;
-.
-
-_:emptyBody
-    :param "body" ;
-    :value "" ;
 .
 
 _:201
@@ -1202,14 +1159,44 @@ _:201
     :value "201" ;
 .
 
-_:sameBytesBody
-    :param "body" ;
-    :regex "^same bytes$" ;
+_:206
+    :param "status" ;
+    :value "206" ;
+.
+
+_:404
+    :param "status" ;
+    :value "404" ;
 .
 
 _:405
     :param "status" ;
     :value "405" ;
+.
+
+_:416
+    :param "status" ;
+    :value "416" ;
+.
+
+_:999
+    :param "status" ;
+    :value "999" ;
+.
+
+_:emptyItems
+    :param "items" ;
+    :value "[]" ;
+.
+
+_:emptyBody
+    :param "body" ;
+    :value "" ;
+.
+
+_:sameBytesBody
+    :param "body" ;
+    :regex "^same bytes$" ;
 .
 
 _:textPlainContentType
