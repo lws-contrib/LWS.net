@@ -73,6 +73,16 @@
         _:storageDescriptionContextIsArray
         _:storageDescriptionServiceIsArray
         _:missingResourceProblemDetailsIsObject
+        _:createContainerReturnsLocation
+        _:createDataResourceReturns201
+        _:createDataResourceReturnsLocation
+        _:secondOfTwoIdenticalCreatesReturns201
+        _:containerGetLinksLinkset
+        _:dataResourceGetLinksLinkset
+        _:containerHeadLinksLinkset
+        _:dataResourceHeadLinksLinkset
+        _:createWithForgedLinksetLinkLinksLinkset
+        _:resourceCreatedWithForgedLinksetLinkGetLinksLinkset
     ) ;
 ] .
 
@@ -890,6 +900,123 @@ _:missingResourceProblemDetailsIsObject
     ] ;
 .
 
+_:createContainerReturnsLocation
+    :name "Create container returns Location" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+    ) ;
+    :assertion [
+        :input [
+            :count [
+                :param "containerLocation" ;
+            ] ;
+        ] ;
+        :greaterThan 0 ;
+    ] ;
+.
+
+_:createDataResourceReturns201
+    :name "Create data resource returns 201" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+    ) ;
+    :assertion _:201 ;
+.
+
+_:createDataResourceReturnsLocation
+    :name "Create data resource returns Location" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+    ) ;
+    :assertion [
+        :input [
+            :count [
+                :param "textResourceLocation" ;
+            ] ;
+        ] ;
+        :greaterThan 0 ;
+    ] ;
+.
+
+_:secondOfTwoIdenticalCreatesReturns201
+    :name "Second of two identical creates returns 201" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createFirstSameBytesResource
+        _:createSecondSameBytesResource
+    ) ;
+    :assertion _:201 ;
+.
+
+_:containerGetLinksLinkset
+    :name "Container GET links linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerLinksetLinks
+    ) ;
+    :assertion _:linksetLink ;
+.
+
+_:dataResourceGetLinksLinkset
+    :name "Data resource GET links linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+    ) ;
+    :assertion _:linksetLink ;
+.
+
+_:containerHeadLinksLinkset
+    :name "Container HEAD links linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:headContainerLinksetLinks
+    ) ;
+    :assertion _:linksetLink ;
+.
+
+_:dataResourceHeadLinksLinkset
+    :name "Data resource HEAD links linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:headTextResourceLinksetLinks
+    ) ;
+    :assertion _:linksetLink ;
+.
+
+_:createWithForgedLinksetLinkLinksLinkset
+    :name "Create with forged linkset Link links linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+    ) ;
+    :assertion _:linksetLink ;
+.
+
+_:resourceCreatedWithForgedLinksetLinkGetLinksLinkset
+    :name "Resource created with forged linkset Link GET links linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+        _:getForgedLinksetResourceLinksetLinks
+    ) ;
+    :assertion _:linksetLink ;
+.
+
 # Steps
 _:discoverStorageRoot
     :name "Discover storage root" ;
@@ -981,6 +1108,7 @@ _:createTextResource
             :param "textResourceLocation" ;
             :header "Location" ;
         ]
+        _:status
     ) ;
 .
 
@@ -1092,6 +1220,11 @@ _:createResourceWithForgedLinkset
     ] ;
     :extractors (
         _:status
+        _:linksetLinks
+        [
+            :param "forgedLinksetLocation" ;
+            :header "Location" ;
+        ]
     ) ;
 .
 
@@ -1200,6 +1333,7 @@ _:createSecondSameBytesResource
             :param "secondSameBytesLocation" ;
             :header "Location" ;
         ]
+        _:status
     ) ;
 .
 
@@ -1601,6 +1735,56 @@ _:getMissingResourceBody
     ) ;
 .
 
+_:getContainerLinksetLinks
+    :name "Get container linkset links" ;
+    :request _:getContainer ;
+    :extractors (
+        _:linksetLinks
+    ) ;
+.
+
+_:getTextResourceLinksetLinks
+    :name "Get text resource linkset links" ;
+    :request _:getTextResource ;
+    :extractors (
+        _:linksetLinks
+    ) ;
+.
+
+_:headContainerLinksetLinks
+    :name "Head container linkset links" ;
+    :request _:headContainer ;
+    :extractors (
+        _:linksetLinks
+    ) ;
+.
+
+_:headTextResourceLinksetLinks
+    :name "Head text resource linkset links" ;
+    :request _:headTextResource ;
+    :extractors (
+        _:linksetLinks
+    ) ;
+.
+
+_:getForgedLinksetResourceLinksetLinks
+    :name "Get forged linkset resource linkset links" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base _:storageRoot ;
+            :relative [
+                :single [
+                    :param "forgedLinksetLocation" ;
+                ] ;
+            ] ;
+        ] ;
+    ] ;
+    :extractors (
+        _:linksetLinks
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -1828,6 +2012,11 @@ _:typeLinks
     :link "type" ;
 .
 
+_:linksetLinks
+    :param "linksetLinks" ;
+    :link "linkset" ;
+.
+
 # Assertions
 _:200
     :input [
@@ -1961,4 +2150,13 @@ _:jsonLdContentType
         ] ;
     ] ;
     :regex "(?i)^application/ld\\+json\\s*(;|$)" ;
+.
+
+_:linksetLink
+    :input [
+        :count [
+            :param "linksetLinks" ;
+        ] ;
+    ] ;
+    :greaterThan 0 ;
 .
