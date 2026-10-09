@@ -2,7 +2,7 @@
 
 [
     :manifestName "Touchstone" ;
-    :tests
+    :test
         _:containerGetReturns200 ,
         _:createdDataResourceReturnsPostedBody ,
         _:rangeBeyondEndReturns416 ,
@@ -93,7 +93,7 @@ _:containerGetReturns200
         _:createContainer
         _:getContainerStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:createdDataResourceReturnsPostedBody
@@ -104,8 +104,8 @@ _:createdDataResourceReturnsPostedBody
         _:createTextResource
         _:getTextResourceBody
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "body" ;
         ] ;
         :equals "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
@@ -120,7 +120,7 @@ _:rangeBeyondEndReturns416
         _:createDigitsResource
         _:getDigitsResourceBeyondEndStatus
     ) ;
-    :assertion _:416 ;
+    :assert _:416 ;
 .
 
 _:newNestedContainerHasNoItems
@@ -131,7 +131,7 @@ _:newNestedContainerHasNoItems
         _:createNestedContainer
         _:getContainerItems
     ) ;
-    :assertion _:emptyItems ;
+    :assert _:emptyItems ;
 .
 
 _:byteRangeReturns206
@@ -142,7 +142,7 @@ _:byteRangeReturns206
         _:createDigitsResource
         _:getDigitsResourceFirstFourBytesStatus
     ) ;
-    :assertion _:206 ;
+    :assert _:206 ;
 .
 
 _:newContainerHasNoItems
@@ -152,7 +152,7 @@ _:newContainerHasNoItems
         _:createContainer
         _:getContainerItems
     ) ;
-    :assertion _:emptyItems ;
+    :assert _:emptyItems ;
 .
 
 _:suffixByteRangeReturns206
@@ -163,7 +163,7 @@ _:suffixByteRangeReturns206
         _:createDigitsResource
         _:getDigitsResourceLastTwoBytesStatus
     ) ;
-    :assertion _:206 ;
+    :assert _:206 ;
 .
 
 _:dataResourceHeadReturnsNoBody
@@ -174,7 +174,7 @@ _:dataResourceHeadReturnsNoBody
         _:createTextResource
         _:headTextResourceBody
     ) ;
-    :assertion _:emptyBody ;
+    :assert _:emptyBody ;
 .
 
 _:containerHeadReturnsNoBody
@@ -184,7 +184,7 @@ _:containerHeadReturnsNoBody
         _:createContainer
         _:headContainerBody
     ) ;
-    :assertion _:emptyBody ;
+    :assert _:emptyBody ;
 .
 
 _:createWithForgedLinksetLinkReturns201
@@ -194,7 +194,7 @@ _:createWithForgedLinksetLinkReturns201
         _:createContainer
         _:createResourceWithForgedLinkset
     ) ;
-    :assertion _:201 ;
+    :assert _:201 ;
 .
 
 _:containerGetWithWeightedAcceptReturns200
@@ -204,7 +204,7 @@ _:containerGetWithWeightedAcceptReturns200
         _:createContainer
         _:getContainerWithWeightedAcceptStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:containerGetAsJsonLdWithLwsProfileReturns200
@@ -214,7 +214,7 @@ _:containerGetAsJsonLdWithLwsProfileReturns200
         _:createContainer
         _:getContainerWithLwsProfileAcceptStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:containerResponseVariesByAccept
@@ -224,13 +224,13 @@ _:containerResponseVariesByAccept
         _:createContainer
         _:getContainerVary
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "vary" ;
             ] ;
         ] ;
-        :regex "(?i)(^|[\\s,])accept($|[\\s,])" ;
+        :matches "(?i)(^|[\\s,])accept($|[\\s,])" ;
     ] ;
 .
 
@@ -242,13 +242,13 @@ _:dataResourceAdvertisesByteRanges
         _:createDigitsResource
         _:getDigitsResourceAcceptRanges
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "acceptRanges" ;
             ] ;
         ] ;
-        :regex "(?i)\\bbytes\\b" ;
+        :matches "(?i)\\bbytes\\b" ;
     ] ;
 .
 
@@ -260,11 +260,11 @@ _:suffixByteRangeReturnsLastBytes
         _:createDigitsResource
         _:getDigitsResourceLastTwoBytesBody
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "body" ;
         ] ;
-        :regex "^89$" ;
+        :matches "^89$" ;
     ] ;
 .
 
@@ -276,13 +276,13 @@ _:byteRangeReturnsContentRange
         _:createDigitsResource
         _:getDigitsResourceFirstFourBytesContentRange
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "contentRange" ;
             ] ;
         ] ;
-        :regex "^bytes 0-3/10$" ;
+        :matches "^bytes 0-3/10$" ;
     ] ;
 .
 
@@ -294,11 +294,11 @@ _:byteRangeReturnsRequestedBytes
         _:createDigitsResource
         _:getDigitsResourceFirstFourBytesBody
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "body" ;
         ] ;
-        :regex "^0123$" ;
+        :matches "^0123$" ;
     ] ;
 .
 
@@ -309,7 +309,7 @@ _:createInMissingContainerReturns404
         _:createContainer
         _:createResourceInMissingContainer
     ) ;
-    :assertion _:404 ;
+    :assert _:404 ;
 .
 
 _:rejectedCreateLeavesContainerEmpty
@@ -320,7 +320,7 @@ _:rejectedCreateLeavesContainerEmpty
         _:createResourceInMissingContainer
         _:getContainerItems
     ) ;
-    :assertion _:emptyItems ;
+    :assert _:emptyItems ;
 .
 
 _:firstOfTwoIdenticalCreatesKeepsItsBody
@@ -332,7 +332,7 @@ _:firstOfTwoIdenticalCreatesKeepsItsBody
         _:createSecondSameBytesResource
         _:getFirstSameBytesResourceBody
     ) ;
-    :assertion _:sameBytesBody ;
+    :assert _:sameBytesBody ;
 .
 
 _:secondOfTwoIdenticalCreatesKeepsItsBody
@@ -344,7 +344,7 @@ _:secondOfTwoIdenticalCreatesKeepsItsBody
         _:createSecondSameBytesResource
         _:getSecondSameBytesResourceBody
     ) ;
-    :assertion _:sameBytesBody ;
+    :assert _:sameBytesBody ;
 .
 
 _:createBeneathDataResourceReturns405
@@ -355,7 +355,7 @@ _:createBeneathDataResourceReturns405
         _:createDataResource
         _:createResourceBeneathDataResourceStatus
     ) ;
-    :assertion _:405 ;
+    :assert _:405 ;
 .
 
 _:missingResourceReturns404
@@ -365,7 +365,7 @@ _:missingResourceReturns404
         _:createContainer
         _:getMissingResourceStatus
     ) ;
-    :assertion _:404 ;
+    :assert _:404 ;
 .
 
 _:missingResourceReturnsProblemDetails
@@ -375,13 +375,13 @@ _:missingResourceReturnsProblemDetails
         _:createContainer
         _:getMissingResourceContentType
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "contentType" ;
             ] ;
         ] ;
-        :regex "(?i)^application/problem\\+json\\s*(;|$)" ;
+        :matches "(?i)^application/problem\\+json\\s*(;|$)" ;
     ] ;
 .
 
@@ -393,7 +393,7 @@ _:dataResourceGetReturns200
         _:createTextResource
         _:getTextResourceStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:dataResourceGetReturnsItsMediaType
@@ -404,7 +404,7 @@ _:dataResourceGetReturnsItsMediaType
         _:createTextResource
         _:getTextResourceContentType
     ) ;
-    :assertion _:textPlainContentType ;
+    :assert _:textPlainContentType ;
 .
 
 _:dataResourceGetReturnsETag
@@ -415,13 +415,13 @@ _:dataResourceGetReturnsETag
         _:createTextResource
         _:getTextResourceETag
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "etag" ;
             ] ;
         ] ;
-        :regex "." ;
+        :matches "." ;
     ] ;
 .
 
@@ -433,7 +433,7 @@ _:dataResourceHeadReturns200
         _:createTextResource
         _:headTextResourceStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:dataResourceHeadReturnsItsMediaType
@@ -444,7 +444,7 @@ _:dataResourceHeadReturnsItsMediaType
         _:createTextResource
         _:headTextResourceContentType
     ) ;
-    :assertion _:textPlainContentType ;
+    :assert _:textPlainContentType ;
 .
 
 _:nestedContainerGetReturnsLwsMediaType
@@ -455,7 +455,7 @@ _:nestedContainerGetReturnsLwsMediaType
         _:createNestedContainer
         _:getContainerContentType
     ) ;
-    :assertion _:lwsJsonContentType ;
+    :assert _:lwsJsonContentType ;
 .
 
 _:containerHeadReturns200
@@ -465,7 +465,7 @@ _:containerHeadReturns200
         _:createContainer
         _:headContainerStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:containerHeadReturnsLwsMediaType
@@ -475,7 +475,7 @@ _:containerHeadReturnsLwsMediaType
         _:createContainer
         _:headContainerContentType
     ) ;
-    :assertion _:lwsJsonContentType ;
+    :assert _:lwsJsonContentType ;
 .
 
 _:storageDescriptionDefaultsToCidMediaType
@@ -483,7 +483,7 @@ _:storageDescriptionDefaultsToCidMediaType
     :steps (
         _:getStorageDescriptionContentType
     ) ;
-    :assertion _:lwsCidContentType ;
+    :assert _:lwsCidContentType ;
 .
 
 _:storageDescriptionAsCidReturns200
@@ -491,7 +491,7 @@ _:storageDescriptionAsCidReturns200
     :steps (
         _:getStorageDescriptionAsCidStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:storageDescriptionAsCidReturnsCidMediaType
@@ -499,7 +499,7 @@ _:storageDescriptionAsCidReturnsCidMediaType
     :steps (
         _:getStorageDescriptionAsCidContentType
     ) ;
-    :assertion _:lwsCidContentType ;
+    :assert _:lwsCidContentType ;
 .
 
 _:storageDescriptionFirstContextIsCid
@@ -507,8 +507,8 @@ _:storageDescriptionFirstContextIsCid
     :steps (
         _:getStorageDescriptionFirstContext
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "context" ;
         ] ;
         :equals "https://www.w3.org/ns/cid/v1" ;
@@ -520,8 +520,8 @@ _:storageDescriptionSecondContextIsLws
     :steps (
         _:getStorageDescriptionSecondContext
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "context" ;
         ] ;
         :equals "https://www.w3.org/ns/lws/v1" ;
@@ -535,7 +535,7 @@ _:containerGetReturnsLwsMediaType
         _:createContainer
         _:getContainerContentType
     ) ;
-    :assertion _:lwsJsonContentType ;
+    :assert _:lwsJsonContentType ;
 .
 
 _:containerGetReturnsItemsArray
@@ -545,7 +545,7 @@ _:containerGetReturnsItemsArray
         _:createContainer
         _:getContainerItems
     ) ;
-    :assertion _:itemsArray ;
+    :assert _:itemsArray ;
 .
 
 _:nestedContainerGetReturns200
@@ -556,7 +556,7 @@ _:nestedContainerGetReturns200
         _:createNestedContainer
         _:getContainerStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:createInMissingContainerReturnsClientError
@@ -566,11 +566,11 @@ _:createInMissingContainerReturnsClientError
         _:createContainer
         _:createResourceInMissingContainer
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "status" ;
         ] ;
-        :regex "^4\\d\\d$" ;
+        :matches "^4\\d\\d$" ;
     ] ;
 .
 
@@ -579,7 +579,7 @@ _:storageDescriptionWithoutAcceptReturns200
     :steps (
         _:getStorageDescriptionStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:containerGetReturnsETag
@@ -589,13 +589,13 @@ _:containerGetReturnsETag
         _:createContainer
         _:getContainerETag
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "etag" ;
             ] ;
         ] ;
-        :regex "." ;
+        :matches "." ;
     ] ;
 .
 
@@ -606,7 +606,7 @@ _:containerGetReturnsContainerType
         _:createContainer
         _:getContainerType
     ) ;
-    :assertion _:containerType ;
+    :assert _:containerType ;
 .
 
 _:nestedContainerGetReturnsContainerType
@@ -617,7 +617,7 @@ _:nestedContainerGetReturnsContainerType
         _:createNestedContainer
         _:getContainerType
     ) ;
-    :assertion _:containerType ;
+    :assert _:containerType ;
 .
 
 _:createNestedContainerReturns201
@@ -627,7 +627,7 @@ _:createNestedContainerReturns201
         _:createContainer
         _:createNestedContainer
     ) ;
-    :assertion _:201 ;
+    :assert _:201 ;
 .
 
 _:containerGetLinksContainerType
@@ -637,7 +637,7 @@ _:containerGetLinksContainerType
         _:createContainer
         _:getContainerTypeLinks
     ) ;
-    :assertion _:containerTypeLink ;
+    :assert _:containerTypeLink ;
 .
 
 _:createNestedContainerLinksContainerType
@@ -647,7 +647,7 @@ _:createNestedContainerLinksContainerType
         _:createContainer
         _:createNestedContainer
     ) ;
-    :assertion _:containerTypeLink ;
+    :assert _:containerTypeLink ;
 .
 
 _:createDataResourceLinksDataResourceType
@@ -657,7 +657,7 @@ _:createDataResourceLinksDataResourceType
         _:createContainer
         _:createTypedResource
     ) ;
-    :assertion _:dataResourceTypeLink ;
+    :assert _:dataResourceTypeLink ;
 .
 
 _:storageRootGetReturns200
@@ -666,7 +666,7 @@ _:storageRootGetReturns200
         _:discoverStorageRoot
         _:getStorageRootStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:storageRootGetLinksContainerType
@@ -675,7 +675,7 @@ _:storageRootGetLinksContainerType
         _:discoverStorageRoot
         _:getStorageRootTypeLinks
     ) ;
-    :assertion _:containerTypeLink ;
+    :assert _:containerTypeLink ;
 .
 
 _:storageRootGetReturnsContainerType
@@ -684,7 +684,7 @@ _:storageRootGetReturnsContainerType
         _:discoverStorageRoot
         _:getStorageRootType
     ) ;
-    :assertion _:containerType ;
+    :assert _:containerType ;
 .
 
 _:dataResourceGetLinksDataResourceType
@@ -695,7 +695,7 @@ _:dataResourceGetLinksDataResourceType
         _:createTextResource
         _:getTextResourceTypeLinks
     ) ;
-    :assertion _:dataResourceTypeLink ;
+    :assert _:dataResourceTypeLink ;
 .
 
 _:dataResourceHeadLinksDataResourceType
@@ -706,7 +706,7 @@ _:dataResourceHeadLinksDataResourceType
         _:createTextResource
         _:headTextResourceTypeLinks
     ) ;
-    :assertion _:dataResourceTypeLink ;
+    :assert _:dataResourceTypeLink ;
 .
 
 _:containerHeadLinksContainerType
@@ -716,7 +716,7 @@ _:containerHeadLinksContainerType
         _:createContainer
         _:headContainerTypeLinks
     ) ;
-    :assertion _:containerTypeLink ;
+    :assert _:containerTypeLink ;
 .
 
 _:createBeneathDataResourceReturnsAllow
@@ -727,8 +727,8 @@ _:createBeneathDataResourceReturnsAllow
         _:createDataResource
         _:createResourceBeneathDataResourceAllow
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :count [
                 :variable "allow" ;
             ] ;
@@ -744,7 +744,7 @@ _:containerGetWithWeightedAcceptReturnsJsonLdMediaType
         _:createContainer
         _:getContainerWithWeightedAcceptContentType
     ) ;
-    :assertion _:jsonLdContentType ;
+    :assert _:jsonLdContentType ;
 .
 
 _:containerGetWithWeightedAcceptReturnsContainerType
@@ -754,7 +754,7 @@ _:containerGetWithWeightedAcceptReturnsContainerType
         _:createContainer
         _:getContainerWithWeightedAcceptType
     ) ;
-    :assertion _:containerType ;
+    :assert _:containerType ;
 .
 
 _:containerGetAsJsonLdWithLwsProfileReturnsContainerType
@@ -764,7 +764,7 @@ _:containerGetAsJsonLdWithLwsProfileReturnsContainerType
         _:createContainer
         _:getContainerWithLwsProfileAcceptType
     ) ;
-    :assertion _:containerType ;
+    :assert _:containerType ;
 .
 
 _:containerGetAsJsonLdWithLwsProfileReturnsItemsArray
@@ -774,7 +774,7 @@ _:containerGetAsJsonLdWithLwsProfileReturnsItemsArray
         _:createContainer
         _:getContainerWithLwsProfileAcceptItems
     ) ;
-    :assertion _:itemsArray ;
+    :assert _:itemsArray ;
 .
 
 _:containerGetAsJsonLdReturns200
@@ -784,7 +784,7 @@ _:containerGetAsJsonLdReturns200
         _:createContainer
         _:getContainerAsJsonLdStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:containerGetAsJsonLdReturnsJsonLdMediaType
@@ -794,7 +794,7 @@ _:containerGetAsJsonLdReturnsJsonLdMediaType
         _:createContainer
         _:getContainerAsJsonLdContentType
     ) ;
-    :assertion _:jsonLdContentType ;
+    :assert _:jsonLdContentType ;
 .
 
 _:containerGetAsJsonReturns200
@@ -804,7 +804,7 @@ _:containerGetAsJsonReturns200
         _:createContainer
         _:getContainerAsJsonStatus
     ) ;
-    :assertion _:200 ;
+    :assert _:200 ;
 .
 
 _:containerGetAsJsonReturnsJsonMediaType
@@ -814,13 +814,13 @@ _:containerGetAsJsonReturnsJsonMediaType
         _:createContainer
         _:getContainerAsJsonContentType
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :single [
                 :variable "contentType" ;
             ] ;
         ] ;
-        :regex "(?i)^application/json\\s*(;|$)" ;
+        :matches "(?i)^application/json\\s*(;|$)" ;
     ] ;
 .
 
@@ -829,11 +829,11 @@ _:storageDescriptionAsCidReturnsStorageType
     :steps (
         _:getStorageDescriptionAsCidType
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "type" ;
         ] ;
-        :regex "^Storage$|\"Storage\"" ;
+        :matches "^Storage$|\"Storage\"" ;
     ] ;
 .
 
@@ -842,11 +842,11 @@ _:storageDescriptionContextIsArray
     :steps (
         _:getStorageDescriptionContext
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "context" ;
         ] ;
-        :regex "^\\[" ;
+        :matches "^\\[" ;
     ] ;
 .
 
@@ -855,11 +855,11 @@ _:storageDescriptionServiceIsArray
     :steps (
         _:getStorageDescriptionService
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "service" ;
         ] ;
-        :regex "^\\[" ;
+        :matches "^\\[" ;
     ] ;
 .
 
@@ -870,11 +870,11 @@ _:missingResourceProblemDetailsIsObject
         _:createContainer
         _:getMissingResourceBody
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :variable "body" ;
         ] ;
-        :regex "^\\s*\\{" ;
+        :matches "^\\s*\\{" ;
     ] ;
 .
 
@@ -884,8 +884,8 @@ _:createContainerReturnsLocation
         _:discoverStorageRoot
         _:createContainer
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :count [
                 :variable "containerLocation" ;
             ] ;
@@ -901,7 +901,7 @@ _:createDataResourceReturns201
         _:createContainer
         _:createTextResource
     ) ;
-    :assertion _:201 ;
+    :assert _:201 ;
 .
 
 _:createDataResourceReturnsLocation
@@ -911,8 +911,8 @@ _:createDataResourceReturnsLocation
         _:createContainer
         _:createTextResource
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :count [
                 :variable "textResourceLocation" ;
             ] ;
@@ -929,7 +929,7 @@ _:secondOfTwoIdenticalCreatesReturns201
         _:createFirstSameBytesResource
         _:createSecondSameBytesResource
     ) ;
-    :assertion _:201 ;
+    :assert _:201 ;
 .
 
 _:containerGetLinksLinkset
@@ -939,7 +939,7 @@ _:containerGetLinksLinkset
         _:createContainer
         _:getContainerLinksetLinks
     ) ;
-    :assertion _:linksetLink ;
+    :assert _:linksetLink ;
 .
 
 _:dataResourceGetLinksLinkset
@@ -950,7 +950,7 @@ _:dataResourceGetLinksLinkset
         _:createTextResource
         _:getTextResourceLinksetLinks
     ) ;
-    :assertion _:linksetLink ;
+    :assert _:linksetLink ;
 .
 
 _:containerHeadLinksLinkset
@@ -960,7 +960,7 @@ _:containerHeadLinksLinkset
         _:createContainer
         _:headContainerLinksetLinks
     ) ;
-    :assertion _:linksetLink ;
+    :assert _:linksetLink ;
 .
 
 _:dataResourceHeadLinksLinkset
@@ -971,7 +971,7 @@ _:dataResourceHeadLinksLinkset
         _:createTextResource
         _:headTextResourceLinksetLinks
     ) ;
-    :assertion _:linksetLink ;
+    :assert _:linksetLink ;
 .
 
 _:createWithForgedLinksetLinkLinksLinkset
@@ -981,7 +981,7 @@ _:createWithForgedLinksetLinkLinksLinkset
         _:createContainer
         _:createResourceWithForgedLinkset
     ) ;
-    :assertion _:linksetLink ;
+    :assert _:linksetLink ;
 .
 
 _:resourceCreatedWithForgedLinksetLinkGetLinksLinkset
@@ -992,7 +992,7 @@ _:resourceCreatedWithForgedLinksetLinkGetLinksLinkset
         _:createResourceWithForgedLinkset
         _:getForgedLinksetResourceLinksetLinks
     ) ;
-    :assertion _:linksetLink ;
+    :assert _:linksetLink ;
 .
 
 _:containerHeadLinksUp
@@ -1002,8 +1002,8 @@ _:containerHeadLinksUp
         _:createContainer
         _:headContainerUpLinks
     ) ;
-    :assertion [
-        :input [
+    :assert [
+        :that [
             :count [
                 :variable "upLinks" ;
             ] ;
@@ -1026,10 +1026,10 @@ _:discoverStorageRoot
             ] ;
         ] ;
     ] ;
-    :extractors (
+    :extract (
         [
-            :to "storageRoot" ;
             :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+            :to "storageRoot" ;
         ]
     ) ;
 .
@@ -1041,7 +1041,7 @@ _:createContainer
         :uri _:storageRoot ;
         :headers _:linkTypeContainer ;
     ] ;
-    :extractors (
+    :extract (
         _:containerLocation
     ) ;
 .
@@ -1049,7 +1049,7 @@ _:createContainer
 _:getContainerStatus
     :stepName "Get container status" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1062,10 +1062,10 @@ _:createTextResource
         :headers _:contentTypeTextPlain ;
         :body "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
     ] ;
-    :extractors (
+    :extract (
         [
-            :to "textResourceLocation" ;
             :header "Location" ;
+            :to "textResourceLocation" ;
         ]
         _:status
     ) ;
@@ -1074,7 +1074,7 @@ _:createTextResource
 _:getTextResourceBody
     :stepName "Get text resource body" ;
     :request _:getTextResource ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1087,10 +1087,10 @@ _:createDigitsResource
         :headers _:contentTypeTextPlain ;
         :body "0123456789" ;
     ] ;
-    :extractors (
+    :extract (
         [
-            :to "digitsResourceLocation" ;
             :header "Location" ;
+            :to "digitsResourceLocation" ;
         ]
     ) ;
 .
@@ -1105,7 +1105,7 @@ _:getDigitsResourceBeyondEndStatus
             :value "bytes=100-200" ;
         ] ;
     ] ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1117,7 +1117,7 @@ _:createNestedContainer
         :uri _:container ;
         :headers _:linkTypeContainer ;
     ] ;
-    :extractors (
+    :extract (
         _:containerLocation
         _:status
         _:typeLinks
@@ -1127,7 +1127,7 @@ _:createNestedContainer
 _:getContainerItems
     :stepName "Get container items" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         _:items
     ) ;
 .
@@ -1135,7 +1135,7 @@ _:getContainerItems
 _:getDigitsResourceFirstFourBytesStatus
     :stepName "Get digits resource first four bytes status" ;
     :request _:getDigitsResourceFirstFourBytes ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1143,7 +1143,7 @@ _:getDigitsResourceFirstFourBytesStatus
 _:getDigitsResourceLastTwoBytesStatus
     :stepName "Get digits resource last two bytes status" ;
     :request _:getDigitsResourceLastTwoBytes ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1151,7 +1151,7 @@ _:getDigitsResourceLastTwoBytesStatus
 _:headTextResourceBody
     :stepName "Head text resource body" ;
     :request _:headTextResource ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1159,7 +1159,7 @@ _:headTextResourceBody
 _:headContainerBody
     :stepName "Head container body" ;
     :request _:headContainer ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1177,12 +1177,12 @@ _:createResourceWithForgedLinkset
             ] ;
         :body "metadata override attempt" ;
     ] ;
-    :extractors (
+    :extract (
         _:status
         _:linksetLinks
         [
-            :to "forgedLinksetLocation" ;
             :header "Location" ;
+            :to "forgedLinksetLocation" ;
         ]
     ) ;
 .
@@ -1190,7 +1190,7 @@ _:createResourceWithForgedLinkset
 _:getContainerWithWeightedAcceptStatus
     :stepName "Get container with weighted Accept status" ;
     :request _:getContainerWithWeightedAccept ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1198,7 +1198,7 @@ _:getContainerWithWeightedAcceptStatus
 _:getContainerWithLwsProfileAcceptStatus
     :stepName "Get container with LWS profile Accept status" ;
     :request _:getContainerWithLwsProfileAccept ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1206,10 +1206,10 @@ _:getContainerWithLwsProfileAcceptStatus
 _:getContainerVary
     :stepName "Get container Vary" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         [
-            :to "vary" ;
             :header "Vary" ;
+            :to "vary" ;
         ]
     ) ;
 .
@@ -1220,10 +1220,10 @@ _:getDigitsResourceAcceptRanges
         :method "GET" ;
         :uri _:digitsResource ;
     ] ;
-    :extractors (
+    :extract (
         [
-            :to "acceptRanges" ;
             :header "Accept-Ranges" ;
+            :to "acceptRanges" ;
         ]
     ) ;
 .
@@ -1231,7 +1231,7 @@ _:getDigitsResourceAcceptRanges
 _:getDigitsResourceLastTwoBytesBody
     :stepName "Get digits resource last two bytes body" ;
     :request _:getDigitsResourceLastTwoBytes ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1239,10 +1239,10 @@ _:getDigitsResourceLastTwoBytesBody
 _:getDigitsResourceFirstFourBytesContentRange
     :stepName "Get digits resource first four bytes Content-Range" ;
     :request _:getDigitsResourceFirstFourBytes ;
-    :extractors (
+    :extract (
         [
-            :to "contentRange" ;
             :header "Content-Range" ;
+            :to "contentRange" ;
         ]
     ) ;
 .
@@ -1250,7 +1250,7 @@ _:getDigitsResourceFirstFourBytesContentRange
 _:getDigitsResourceFirstFourBytesBody
     :stepName "Get digits resource first four bytes body" ;
     :request _:getDigitsResourceFirstFourBytes ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1268,7 +1268,7 @@ _:createResourceInMissingContainer
         :headers _:contentTypeTextPlain ;
         :body "lost letter" ;
     ] ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1276,10 +1276,10 @@ _:createResourceInMissingContainer
 _:createFirstSameBytesResource
     :stepName "Create first same-bytes resource" ;
     :request _:createSameBytesResource ;
-    :extractors (
+    :extract (
         [
-            :to "firstSameBytesLocation" ;
             :header "Location" ;
+            :to "firstSameBytesLocation" ;
         ]
     ) ;
 .
@@ -1287,10 +1287,10 @@ _:createFirstSameBytesResource
 _:createSecondSameBytesResource
     :stepName "Create second same-bytes resource" ;
     :request _:createSameBytesResource ;
-    :extractors (
+    :extract (
         [
-            :to "secondSameBytesLocation" ;
             :header "Location" ;
+            :to "secondSameBytesLocation" ;
         ]
         _:status
     ) ;
@@ -1309,7 +1309,7 @@ _:getFirstSameBytesResourceBody
             ] ;
         ] ;
     ] ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1327,7 +1327,7 @@ _:getSecondSameBytesResourceBody
             ] ;
         ] ;
     ] ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1340,10 +1340,10 @@ _:createDataResource
         :headers _:contentTypeTextPlain ;
         :body "not a container" ;
     ] ;
-    :extractors (
+    :extract (
         [
-            :to "notAContainerLocation" ;
             :header "Location" ;
+            :to "notAContainerLocation" ;
         ]
     ) ;
 .
@@ -1351,7 +1351,7 @@ _:createDataResource
 _:createResourceBeneathDataResourceStatus
     :stepName "Create resource beneath data resource status" ;
     :request _:createResourceBeneathDataResource ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1359,7 +1359,7 @@ _:createResourceBeneathDataResourceStatus
 _:getMissingResourceStatus
     :stepName "Get missing resource status" ;
     :request _:getMissingResource ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1367,7 +1367,7 @@ _:getMissingResourceStatus
 _:getMissingResourceContentType
     :stepName "Get missing resource Content-Type" ;
     :request _:getMissingResource ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1375,7 +1375,7 @@ _:getMissingResourceContentType
 _:getTextResourceStatus
     :stepName "Get text resource status" ;
     :request _:getTextResource ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1383,7 +1383,7 @@ _:getTextResourceStatus
 _:getTextResourceContentType
     :stepName "Get text resource Content-Type" ;
     :request _:getTextResource ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1391,10 +1391,10 @@ _:getTextResourceContentType
 _:getTextResourceETag
     :stepName "Get text resource ETag" ;
     :request _:getTextResource ;
-    :extractors (
+    :extract (
         [
-            :to "etag" ;
             :header "ETag" ;
+            :to "etag" ;
         ]
     ) ;
 .
@@ -1402,7 +1402,7 @@ _:getTextResourceETag
 _:headTextResourceStatus
     :stepName "Head text resource status" ;
     :request _:headTextResource ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1410,7 +1410,7 @@ _:headTextResourceStatus
 _:headTextResourceContentType
     :stepName "Head text resource Content-Type" ;
     :request _:headTextResource ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1418,7 +1418,7 @@ _:headTextResourceContentType
 _:getContainerContentType
     :stepName "Get container Content-Type" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1426,7 +1426,7 @@ _:getContainerContentType
 _:headContainerStatus
     :stepName "Head container status" ;
     :request _:headContainer ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1434,7 +1434,7 @@ _:headContainerStatus
 _:headContainerContentType
     :stepName "Head container Content-Type" ;
     :request _:headContainer ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1442,7 +1442,7 @@ _:headContainerContentType
 _:getStorageDescriptionContentType
     :stepName "Get storage description Content-Type" ;
     :request _:getStorageDescription ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1450,7 +1450,7 @@ _:getStorageDescriptionContentType
 _:getStorageDescriptionStatus
     :stepName "Get storage description status" ;
     :request _:getStorageDescription ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1458,7 +1458,7 @@ _:getStorageDescriptionStatus
 _:getStorageDescriptionAsCidStatus
     :stepName "Get storage description as CID status" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1466,7 +1466,7 @@ _:getStorageDescriptionAsCidStatus
 _:getStorageDescriptionAsCidContentType
     :stepName "Get storage description as CID Content-Type" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1474,10 +1474,10 @@ _:getStorageDescriptionAsCidContentType
 _:getStorageDescriptionFirstContext
     :stepName "Get storage description first context" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         [
-            :to "context" ;
             :path "$['@context'][0]" ;
+            :to "context" ;
         ]
     ) ;
 .
@@ -1485,10 +1485,10 @@ _:getStorageDescriptionFirstContext
 _:getStorageDescriptionSecondContext
     :stepName "Get storage description second context" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         [
-            :to "context" ;
             :path "$['@context'][1]" ;
+            :to "context" ;
         ]
     ) ;
 .
@@ -1496,10 +1496,10 @@ _:getStorageDescriptionSecondContext
 _:getContainerETag
     :stepName "Get container ETag" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         [
-            :to "etag" ;
             :header "ETag" ;
+            :to "etag" ;
         ]
     ) ;
 .
@@ -1507,7 +1507,7 @@ _:getContainerETag
 _:getContainerType
     :stepName "Get container type" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         _:type
     ) ;
 .
@@ -1515,7 +1515,7 @@ _:getContainerType
 _:getContainerTypeLinks
     :stepName "Get container type links" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         _:typeLinks
     ) ;
 .
@@ -1528,7 +1528,7 @@ _:createTypedResource
         :headers _:contentTypeTextPlain ;
         :body "typed on creation" ;
     ] ;
-    :extractors (
+    :extract (
         _:typeLinks
     ) ;
 .
@@ -1536,7 +1536,7 @@ _:createTypedResource
 _:getStorageRootStatus
     :stepName "Get storage root status" ;
     :request _:getStorageRoot ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1544,7 +1544,7 @@ _:getStorageRootStatus
 _:getStorageRootTypeLinks
     :stepName "Get storage root type links" ;
     :request _:getStorageRoot ;
-    :extractors (
+    :extract (
         _:typeLinks
     ) ;
 .
@@ -1552,7 +1552,7 @@ _:getStorageRootTypeLinks
 _:getStorageRootType
     :stepName "Get storage root type" ;
     :request _:getStorageRoot ;
-    :extractors (
+    :extract (
         _:type
     ) ;
 .
@@ -1560,7 +1560,7 @@ _:getStorageRootType
 _:getTextResourceTypeLinks
     :stepName "Get text resource type links" ;
     :request _:getTextResource ;
-    :extractors (
+    :extract (
         _:typeLinks
     ) ;
 .
@@ -1568,7 +1568,7 @@ _:getTextResourceTypeLinks
 _:headTextResourceTypeLinks
     :stepName "Head text resource type links" ;
     :request _:headTextResource ;
-    :extractors (
+    :extract (
         _:typeLinks
     ) ;
 .
@@ -1576,7 +1576,7 @@ _:headTextResourceTypeLinks
 _:headContainerTypeLinks
     :stepName "Head container type links" ;
     :request _:headContainer ;
-    :extractors (
+    :extract (
         _:typeLinks
     ) ;
 .
@@ -1584,10 +1584,10 @@ _:headContainerTypeLinks
 _:createResourceBeneathDataResourceAllow
     :stepName "Create resource beneath data resource Allow" ;
     :request _:createResourceBeneathDataResource ;
-    :extractors (
+    :extract (
         [
-            :to "allow" ;
             :header "Allow" ;
+            :to "allow" ;
         ]
     ) ;
 .
@@ -1595,7 +1595,7 @@ _:createResourceBeneathDataResourceAllow
 _:getContainerWithWeightedAcceptContentType
     :stepName "Get container with weighted Accept Content-Type" ;
     :request _:getContainerWithWeightedAccept ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1603,7 +1603,7 @@ _:getContainerWithWeightedAcceptContentType
 _:getContainerWithWeightedAcceptType
     :stepName "Get container with weighted Accept type" ;
     :request _:getContainerWithWeightedAccept ;
-    :extractors (
+    :extract (
         _:type
     ) ;
 .
@@ -1611,7 +1611,7 @@ _:getContainerWithWeightedAcceptType
 _:getContainerWithLwsProfileAcceptType
     :stepName "Get container with LWS profile Accept type" ;
     :request _:getContainerWithLwsProfileAccept ;
-    :extractors (
+    :extract (
         _:type
     ) ;
 .
@@ -1619,7 +1619,7 @@ _:getContainerWithLwsProfileAcceptType
 _:getContainerWithLwsProfileAcceptItems
     :stepName "Get container with LWS profile Accept items" ;
     :request _:getContainerWithLwsProfileAccept ;
-    :extractors (
+    :extract (
         _:items
     ) ;
 .
@@ -1627,7 +1627,7 @@ _:getContainerWithLwsProfileAcceptItems
 _:getContainerAsJsonLdStatus
     :stepName "Get container as JSON-LD status" ;
     :request _:getContainerAsJsonLd ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1635,7 +1635,7 @@ _:getContainerAsJsonLdStatus
 _:getContainerAsJsonLdContentType
     :stepName "Get container as JSON-LD Content-Type" ;
     :request _:getContainerAsJsonLd ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1643,7 +1643,7 @@ _:getContainerAsJsonLdContentType
 _:getContainerAsJsonStatus
     :stepName "Get container as JSON status" ;
     :request _:getContainerAsJson ;
-    :extractors (
+    :extract (
         _:status
     ) ;
 .
@@ -1651,7 +1651,7 @@ _:getContainerAsJsonStatus
 _:getContainerAsJsonContentType
     :stepName "Get container as JSON Content-Type" ;
     :request _:getContainerAsJson ;
-    :extractors (
+    :extract (
         _:contentType
     ) ;
 .
@@ -1659,7 +1659,7 @@ _:getContainerAsJsonContentType
 _:getStorageDescriptionAsCidType
     :stepName "Get storage description as CID type" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         _:type
     ) ;
 .
@@ -1667,10 +1667,10 @@ _:getStorageDescriptionAsCidType
 _:getStorageDescriptionContext
     :stepName "Get storage description context" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         [
-            :to "context" ;
             :path "$['@context']" ;
+            :to "context" ;
         ]
     ) ;
 .
@@ -1678,10 +1678,10 @@ _:getStorageDescriptionContext
 _:getStorageDescriptionService
     :stepName "Get storage description service" ;
     :request _:getStorageDescriptionAsCid ;
-    :extractors (
+    :extract (
         [
-            :to "service" ;
             :path "$.service" ;
+            :to "service" ;
         ]
     ) ;
 .
@@ -1689,7 +1689,7 @@ _:getStorageDescriptionService
 _:getMissingResourceBody
     :stepName "Get missing resource body" ;
     :request _:getMissingResource ;
-    :extractors (
+    :extract (
         _:body
     ) ;
 .
@@ -1697,7 +1697,7 @@ _:getMissingResourceBody
 _:getContainerLinksetLinks
     :stepName "Get container linkset links" ;
     :request _:getContainer ;
-    :extractors (
+    :extract (
         _:linksetLinks
     ) ;
 .
@@ -1705,7 +1705,7 @@ _:getContainerLinksetLinks
 _:getTextResourceLinksetLinks
     :stepName "Get text resource linkset links" ;
     :request _:getTextResource ;
-    :extractors (
+    :extract (
         _:linksetLinks
     ) ;
 .
@@ -1713,7 +1713,7 @@ _:getTextResourceLinksetLinks
 _:headContainerLinksetLinks
     :stepName "Head container linkset links" ;
     :request _:headContainer ;
-    :extractors (
+    :extract (
         _:linksetLinks
     ) ;
 .
@@ -1721,7 +1721,7 @@ _:headContainerLinksetLinks
 _:headTextResourceLinksetLinks
     :stepName "Head text resource linkset links" ;
     :request _:headTextResource ;
-    :extractors (
+    :extract (
         _:linksetLinks
     ) ;
 .
@@ -1739,7 +1739,7 @@ _:getForgedLinksetResourceLinksetLinks
             ] ;
         ] ;
     ] ;
-    :extractors (
+    :extract (
         _:linksetLinks
     ) ;
 .
@@ -1747,10 +1747,10 @@ _:getForgedLinksetResourceLinksetLinks
 _:headContainerUpLinks
     :stepName "Head container up links" ;
     :request _:headContainer ;
-    :extractors (
+    :extract (
         [
-            :to "upLinks" ;
             :link "up" ;
+            :to "upLinks" ;
         ]
     ) ;
 .
@@ -1947,8 +1947,8 @@ _:status
 .
 
 _:containerLocation
-    :to "containerLocation" ;
     :header "Location" ;
+    :to "containerLocation" ;
 .
 
 _:body
@@ -1957,160 +1957,160 @@ _:body
 .
 
 _:contentType
-    :to "contentType" ;
     :header "Content-Type" ;
+    :to "contentType" ;
 .
 
 _:type
-    :to "type" ;
     :path "$.type" ;
+    :to "type" ;
 .
 
 _:items
-    :to "items" ;
     :path "$.items" ;
+    :to "items" ;
 .
 
 _:typeLinks
-    :to "typeLinks" ;
     :link "type" ;
+    :to "typeLinks" ;
 .
 
 _:linksetLinks
-    :to "linksetLinks" ;
     :link "linkset" ;
+    :to "linksetLinks" ;
 .
 
 # Assertions
 _:200
-    :input [
+    :that [
         :variable "status" ;
     ] ;
     :equals "200" ;
 .
 
 _:201
-    :input [
+    :that [
         :variable "status" ;
     ] ;
     :equals "201" ;
 .
 
 _:206
-    :input [
+    :that [
         :variable "status" ;
     ] ;
     :equals "206" ;
 .
 
 _:404
-    :input [
+    :that [
         :variable "status" ;
     ] ;
     :equals "404" ;
 .
 
 _:405
-    :input [
+    :that [
         :variable "status" ;
     ] ;
     :equals "405" ;
 .
 
 _:416
-    :input [
+    :that [
         :variable "status" ;
     ] ;
     :equals "416" ;
 .
 
 _:emptyItems
-    :input [
+    :that [
         :variable "items" ;
     ] ;
     :equals "[]" ;
 .
 
 _:emptyBody
-    :input [
+    :that [
         :variable "body" ;
     ] ;
     :equals "" ;
 .
 
 _:sameBytesBody
-    :input [
+    :that [
         :variable "body" ;
     ] ;
-    :regex "^same bytes$" ;
+    :matches "^same bytes$" ;
 .
 
 _:textPlainContentType
-    :input [
+    :that [
         :single [
             :variable "contentType" ;
         ] ;
     ] ;
-    :regex "(?i)^text/plain\\s*(;|$)" ;
+    :matches "(?i)^text/plain\\s*(;|$)" ;
 .
 
 _:lwsJsonContentType
-    :input [
+    :that [
         :single [
             :variable "contentType" ;
         ] ;
     ] ;
-    :regex "(?i)^application/lws\\+json\\s*(;|$)" ;
+    :matches "(?i)^application/lws\\+json\\s*(;|$)" ;
 .
 
 _:lwsCidContentType
-    :input [
+    :that [
         :single [
             :variable "contentType" ;
         ] ;
     ] ;
-    :regex "(?i)^application/lws\\+cid\\s*(;|$)" ;
+    :matches "(?i)^application/lws\\+cid\\s*(;|$)" ;
 .
 
 _:containerType
-    :input [
+    :that [
         :variable "type" ;
     ] ;
-    :regex "^Container$|\"Container\"" ;
+    :matches "^Container$|\"Container\"" ;
 .
 
 _:containerTypeLink
-    :input [
+    :that [
         :variable "typeLinks" ;
     ] ;
     :contains "https://www.w3.org/ns/lws#Container" ;
 .
 
 _:dataResourceTypeLink
-    :input [
+    :that [
         :variable "typeLinks" ;
     ] ;
     :contains "https://www.w3.org/ns/lws#DataResource" ;
 .
 
 _:itemsArray
-    :input [
+    :that [
         :variable "items" ;
     ] ;
-    :regex "^\\[" ;
+    :matches "^\\[" ;
 .
 
 _:jsonLdContentType
-    :input [
+    :that [
         :single [
             :variable "contentType" ;
         ] ;
     ] ;
-    :regex "(?i)^application/ld\\+json\\s*(;|$)" ;
+    :matches "(?i)^application/ld\\+json\\s*(;|$)" ;
 .
 
 _:linksetLink
-    :input [
+    :that [
         :count [
             :variable "linksetLinks" ;
         ] ;

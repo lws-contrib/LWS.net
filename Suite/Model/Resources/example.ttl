@@ -2,7 +2,7 @@
 
 [
     :manifestName "Example" ;
-    :tests [
+    :test [
         :testName "Delete returns 999 (intentionally failing)" ;
         :steps (
             [
@@ -18,10 +18,10 @@
                         ] ;
                     ] ;
                 ] ;
-                :extractors (
+                :extract (
                     [
-                        :to "storageRoot" ;
                         :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+                        :to "storageRoot" ;
                     ]
                 ) ;
             ]
@@ -33,10 +33,10 @@
                         :variable "storageRoot" ;
                     ] ;
                 ] ;
-                :extractors (
+                :extract (
                     [
-                        :to "newResource" ;
                         :header "Location" ;
+                        :to "newResource" ;
                     ]
                 ) ;
             ]
@@ -50,7 +50,7 @@
                         ] ;
                     ] ;
                 ] ;
-                :extractors (
+                :extract (
                     [
                         a :StatusCodeExtractor ;
                         :to "status" ;
@@ -58,8 +58,8 @@
                 ) ;
             ]
         ) ;
-        :assertion [
-            :input [
+        :assert [
+            :that [
                 :variable "status" ;
             ] ;
             :equals "999" ;

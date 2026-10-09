@@ -8,7 +8,7 @@ internal static class Vocabulary
 
     internal static string NS => "http://example.com/";
 
-    internal static INode Tests { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}tests"));
+    internal static INode Test { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}test"));
 
     internal static INode Include { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}include"));
 
@@ -44,7 +44,7 @@ internal static class Vocabulary
 
     internal static INode Constant { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}constant"));
 
-    internal static INode Extractors { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}extractors"));
+    internal static INode Extract { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}extract"));
 
     internal static INode To { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}to"));
 
@@ -58,15 +58,15 @@ internal static class Vocabulary
 
     internal static INode Key { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}key"));
 
-    internal static INode Assertion { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}assertion"));
+    internal static INode Assert { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}assert"));
 
     internal static INode Contains { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}contains"));
 
-    internal static INode Regex { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}regex"));
+    internal static INode Matches { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}matches"));
 
     internal static INode StatusCodeExtractor { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}StatusCodeExtractor"));
 
-    internal static INode Input { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}input"));
+    internal static INode That { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}that"));
 
     internal static INode Single { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}single"));
 
