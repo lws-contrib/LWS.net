@@ -8,12 +8,12 @@ public abstract partial class Expression : GraphWrapperNode
 
     internal static Expression? Choose(GraphWrapperNode node)
     {
-        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.Value).Any())
+        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.Constant).Any())
         {
             return ConstantExpression.Wrap(node);
         }
 
-        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.Param).Any())
+        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.Variable).Any())
         {
             return ParamRefExpression.Wrap(node);
         }

@@ -36,15 +36,23 @@ internal static class Vocabulary
 
     internal static INode Value { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}value"));
 
+    internal static INode EqualsValue { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}equals"));
+
+    internal static INode Constant { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}constant"));
+
     internal static INode Extractors { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}extractors"));
 
-    internal static INode Param { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}param"));
+    internal static INode To { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}to"));
+
+    internal static INode Variable { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}variable"));
 
     internal static INode Path { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}path"));
 
     internal static INode Link { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}link"));
 
     internal static INode Header { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}header"));
+
+    internal static INode Key { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}key"));
 
     internal static INode Assertion { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}assertion"));
 
