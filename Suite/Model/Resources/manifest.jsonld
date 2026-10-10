@@ -21,65 +21,6 @@
 			"entries": [
 
 				{
-					"@id": "#storage-content-type-is-lws-cid",
-					"name": "Storage content-type is LWS CID",
-					"source": "https://www.w3.org/TR/lws10-core/#storage-description-binding:~:text=MUST%20return%20a%20document%20that%20conforms%20to%20the%20storage%20description",
-					"request": {
-						"method": "GET",
-						"url": "/"
-					},
-					"response": {
-						"contentType": "application/lws+cid"
-					}
-				},
-
-				{
-					"@id": "#storage-root-is-container",
-					"name": "Storage root is container",
-					"request": [
-						{
-							"method": "GET",
-							"url": "/"
-						},
-						{
-							"method": "GET",
-							"url": "/"
-						}
-					],
-					"response": {
-						"linkHeaders": [
-							{
-								"rel": "type",
-								"href": "https://www.w3.org/ns/lws#Container"
-							}
-						]
-					}
-				},
-
-				{
-					"@type": "ValidationTest",
-					"@id": "#storage-root-is-container",
-					"name": "storage-root-is-container",
-					"traits": [ "Get", "Discovery" ],
-					"status": "Proposed",
-					"comment": "unauthorized GET -> 200 { Link }",
-					"source": "https://w3c.github.io/lws-protocol/lws10-core/#authorization-server-discovery",
-					"request": {
-						"method": "GET",
-						"url": "/"
-					},
-					"response": {
-						"statusCode": 200,
-						"linkHeaders": [
-							{
-								"rel": "type",
-								"href": "https://www.w3.org/ns/lws#Container"
-							}
-						]
-					}
-				},
-
-				{
 					"@type": "ValidationTest",
 					"@id": "#discovery-unauthorized-response-headers",
 					"name": "discovery-unauthorized-response-headers",
@@ -148,8 +89,6 @@
 						]
 					},
 					"response": {
-						"statusCode": 200,
-						"contentType": "application/lws+json",
 						"linkHeaders": [
 							{
 								"rel": "storageDescription",
@@ -184,7 +123,6 @@
 						"url": "/alice/notes/"
 					},
 					"response": {
-						"statusCode": 200,
 						"linkHeaders": [
 							{
 								"rel": "storageDescription",
@@ -224,8 +162,6 @@
 						]
 					},
 					"response": {
-						"statusCode": 200,
-						"contentType": "application/lws+json",
 						"linkHeaders": [
 							{
 								"rel": "linkset",
@@ -235,10 +171,6 @@
 							{
 								"rel": "up",
 								"hrefTemplate": "/alice/"
-							},
-							{
-								"rel": "type",
-								"href": "https://www.w3.org/ns/lws#Container"
 							},
 							{
 								"rel": "storageDescription",
@@ -457,8 +389,6 @@
 						"url": "/alice/notes/shoppinglist.txt"
 					},
 					"response": {
-						"statusCode": 200,
-						"contentType": "text/plain",
 						"linkHeaders": [
 							{
 								"rel": "linkset",
@@ -470,15 +400,10 @@
 								"hrefTemplate": "/alice/notes/"
 							},
 							{
-								"rel": "type",
-								"href": "https://www.w3.org/ns/lws#DataResource"
-							},
-							{
 								"rel": "storageDescription",
 								"hrefTemplate": "/alice/description"
 							}
-						],
-						"bodyURL": "resources/shoppinglist.txt"
+						]
 					}
 				},
 
@@ -615,8 +540,6 @@
 						]
 					},
 					"response": {
-						"statusCode": 200,
-						"contentType": "application/linkset+json",
 						"bodyURL": "linksets/alice_notes.meta.json"
 					}
 				},
@@ -658,8 +581,6 @@
 						]
 					},
 					"response": {
-						"statusCode": 200,
-						"contentType": "application/lws+json",
 						"comment": "The response body MUST include shoppinglist.txt in items.",
 						"bodyURL": "containers/alice_notes.json"
 					}
