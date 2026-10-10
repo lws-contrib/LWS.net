@@ -1,7 +1,8 @@
 ﻿@prefix : <http://example.com/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 [
-    :manifestName "LWS Protocol 1.0 Test Suite" ;
+    :manifestName "Ported from manifest.jsonld: LWS Protocol 1.0 Test Suite" ;
     :test
         _:storageContentTypeIsLwsCid ,
         _:storageRootIsContainer ,
@@ -20,7 +21,11 @@
         _:getLinksetReturns200 ,
         _:getLinksetReturnsLinksetJsonMediaType ,
         _:containerWithMemberReturns200 ,
-        _:containerWithMemberReturnsLwsJsonMediaType ;
+        _:containerWithMemberReturnsLwsJsonMediaType ,
+        _:authorizationServerMetadataReturns200 ,
+        _:authorizationServerMetadataReturnsJsonMediaType ,
+        _:tokenExchangeForUnknownResourceReturns400 ;
+    :include "oldmanifest/did_key.ttl"^^xsd:anyURI ;
 ] .
 
 # Tests
@@ -214,6 +219,45 @@ _:containerWithMemberReturnsLwsJsonMediaType
     :assert _:lwsJsonContentType ;
 .
 
+_:authorizationServerMetadataReturns200
+    :testName "authz-server-metadata-well-known-status" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:authorizationServerMetadataReturnsJsonMediaType
+    :testName "authz-server-metadata-well-known-content-type" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataContentType
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "contentType" ;
+            ] ;
+        ] ;
+        :matches "(?i)^application/json\\s*(;|$)" ;
+    ] ;
+.
+
+_:tokenExchangeForUnknownResourceReturns400
+    :testName "authz-token-exchange-invalid-resource-status" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:exchangeTokenForUnknownResourceStatus
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :equals "400" ;
+    ] ;
+.
+
 # Steps
 
 _:getStorageFirst
@@ -395,6 +439,46 @@ _:getLinksetContentType
     ) ;
 .
 
+_:discoverAuthorizationServer
+    :stepName "Discover authorization server" ;
+    :request _:getStorage ;
+    :extract (
+        [
+            :path "$.service[?@.type == 'AuthorizationServer'].serviceEndpoint" ;
+            :to "authorizationServer" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataStatus
+    :stepName "Get authorization server metadata status" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getAuthorizationServerMetadataContentType
+    :stepName "Get authorization server metadata Content-Type" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:exchangeTokenForUnknownResourceStatus
+    :stepName "Exchange token for unknown resource status" ;
+    :request [
+        :method "POST" ;
+        :uri _:tokenEndpoint ;
+        :headers _:contentTypeFormUrlEncoded ;
+        :body "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange&resource=https%3A%2F%2Funknown.example%2F&subject_token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aid_token&subject_token=<subject-token>" ;
+    ] ;
+    :extract (
+        _:status
+    ) ;
+.
+
 # Requests
 
 _:getStorage
@@ -437,6 +521,20 @@ _:getLinkset
     ] ;
 .
 
+_:getAuthorizationServerMetadata
+    :method "GET" ;
+    :uri [
+        :base _:authorizationServer ;
+        :relative [
+            :constant "/.well-known/lws-configuration" ;
+        ] ;
+    ] ;
+    :headers [
+        :key "Accept" ;
+        :value "application/json" ;
+    ] ;
+.
+
 # URIs
 
 _:storage
@@ -470,6 +568,17 @@ _:shoppingList
     ] ;
 .
 
+_:authorizationServer
+    :variable "authorizationServer" ;
+.
+
+_:tokenEndpoint
+    :base _:authorizationServer ;
+    :relative [
+        :constant "/token" ;
+    ] ;
+.
+
 # Headers
 
 _:acceptLwsJson
@@ -485,6 +594,11 @@ _:linkTypeContainer
 _:contentTypeTextPlain
     :key "Content-Type" ;
     :value "text/plain" ;
+.
+
+_:contentTypeFormUrlEncoded
+    :key "Content-Type" ;
+    :value "application/x-www-form-urlencoded" ;
 .
 
 # Extractors
