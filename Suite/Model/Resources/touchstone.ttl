@@ -14,7 +14,6 @@
         _:containerHeadReturnsNoBody ,
         _:createWithForgedLinksetLinkReturns201 ,
         _:containerGetWithWeightedAcceptReturns200 ,
-        _:containerGetAsJsonLdWithLwsProfileReturns200 ,
         _:containerResponseVariesByAccept ,
         _:dataResourceAdvertisesByteRanges ,
         _:suffixByteRangeReturnsLastBytes ,
@@ -59,14 +58,8 @@
         _:dataResourceHeadLinksDataResourceType ,
         _:containerHeadLinksContainerType ,
         _:createBeneathDataResourceReturnsAllow ,
-        _:containerGetWithWeightedAcceptReturnsJsonLdMediaType ,
+        _:containerGetWithWeightedAcceptReturnsLwsMediaType ,
         _:containerGetWithWeightedAcceptReturnsContainerType ,
-        _:containerGetAsJsonLdWithLwsProfileReturnsContainerType ,
-        _:containerGetAsJsonLdWithLwsProfileReturnsItemsArray ,
-        _:containerGetAsJsonLdReturns200 ,
-        _:containerGetAsJsonLdReturnsJsonLdMediaType ,
-        _:containerGetAsJsonReturns200 ,
-        _:containerGetAsJsonReturnsJsonMediaType ,
         _:storageDescriptionAsCidReturnsStorageType ,
         _:storageDescriptionContextIsArray ,
         _:storageDescriptionServiceIsArray ,
@@ -203,16 +196,6 @@ _:containerGetWithWeightedAcceptReturns200
         _:discoverStorageRoot
         _:createContainer
         _:getContainerWithWeightedAcceptStatus
-    ) ;
-    :assert _:200 ;
-.
-
-_:containerGetAsJsonLdWithLwsProfileReturns200
-    :testName "Container GET as JSON-LD with LWS profile returns 200" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerWithLwsProfileAcceptStatus
     ) ;
     :assert _:200 ;
 .
@@ -741,14 +724,14 @@ _:createBeneathDataResourceReturnsAllow
     ] ;
 .
 
-_:containerGetWithWeightedAcceptReturnsJsonLdMediaType
-    :testName "Container GET with weighted Accept returns JSON-LD media type" ;
+_:containerGetWithWeightedAcceptReturnsLwsMediaType
+    :testName "Container GET with weighted Accept returns LWS media type" ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
         _:getContainerWithWeightedAcceptContentType
     ) ;
-    :assert _:jsonLdContentType ;
+    :assert _:lwsJsonContentType ;
 .
 
 _:containerGetWithWeightedAcceptReturnsContainerType
@@ -759,73 +742,6 @@ _:containerGetWithWeightedAcceptReturnsContainerType
         _:getContainerWithWeightedAcceptType
     ) ;
     :assert _:containerType ;
-.
-
-_:containerGetAsJsonLdWithLwsProfileReturnsContainerType
-    :testName "Container GET as JSON-LD with LWS profile returns Container type" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerWithLwsProfileAcceptType
-    ) ;
-    :assert _:containerType ;
-.
-
-_:containerGetAsJsonLdWithLwsProfileReturnsItemsArray
-    :testName "Container GET as JSON-LD with LWS profile returns items array" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerWithLwsProfileAcceptItems
-    ) ;
-    :assert _:itemsArray ;
-.
-
-_:containerGetAsJsonLdReturns200
-    :testName "Container GET as JSON-LD returns 200" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerAsJsonLdStatus
-    ) ;
-    :assert _:200 ;
-.
-
-_:containerGetAsJsonLdReturnsJsonLdMediaType
-    :testName "Container GET as JSON-LD returns JSON-LD media type" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerAsJsonLdContentType
-    ) ;
-    :assert _:jsonLdContentType ;
-.
-
-_:containerGetAsJsonReturns200
-    :testName "Container GET as JSON returns 200" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerAsJsonStatus
-    ) ;
-    :assert _:200 ;
-.
-
-_:containerGetAsJsonReturnsJsonMediaType
-    :testName "Container GET as JSON returns JSON media type" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerAsJsonContentType
-    ) ;
-    :assert [
-        :that [
-            :single [
-                :variable "contentType" ;
-            ] ;
-        ] ;
-        :matches "(?i)^application/json\\s*(;|$)" ;
-    ] ;
 .
 
 _:storageDescriptionAsCidReturnsStorageType
@@ -1112,7 +1028,7 @@ _:getDigitsResourceBeyondEndStatus
         :uri _:digitsResource ;
         :headers [
             :key "Range" ;
-            :value "bytes=100-200" ;
+            :value [ :constant "bytes=100-200" ] ;
         ] ;
     ] ;
     :extract (
@@ -1183,7 +1099,7 @@ _:createResourceWithForgedLinkset
             _:contentTypeTextPlain ,
             [
                 :key "Link" ;
-                :value "<https://linkset.invalid/forged>; rel=\"linkset\"" ;
+                :value [ :constant "<https://linkset.invalid/forged>; rel=\"linkset\"" ] ;
             ] ;
         :body "metadata override attempt" ;
     ] ;
@@ -1200,14 +1116,6 @@ _:createResourceWithForgedLinkset
 _:getContainerWithWeightedAcceptStatus
     :stepName "Get container with weighted Accept status" ;
     :request _:getContainerWithWeightedAccept ;
-    :extract (
-        _:status
-    ) ;
-.
-
-_:getContainerWithLwsProfileAcceptStatus
-    :stepName "Get container with LWS profile Accept status" ;
-    :request _:getContainerWithLwsProfileAccept ;
     :extract (
         _:status
     ) ;
@@ -1618,54 +1526,6 @@ _:getContainerWithWeightedAcceptType
     ) ;
 .
 
-_:getContainerWithLwsProfileAcceptType
-    :stepName "Get container with LWS profile Accept type" ;
-    :request _:getContainerWithLwsProfileAccept ;
-    :extract (
-        _:type
-    ) ;
-.
-
-_:getContainerWithLwsProfileAcceptItems
-    :stepName "Get container with LWS profile Accept items" ;
-    :request _:getContainerWithLwsProfileAccept ;
-    :extract (
-        _:items
-    ) ;
-.
-
-_:getContainerAsJsonLdStatus
-    :stepName "Get container as JSON-LD status" ;
-    :request _:getContainerAsJsonLd ;
-    :extract (
-        _:status
-    ) ;
-.
-
-_:getContainerAsJsonLdContentType
-    :stepName "Get container as JSON-LD Content-Type" ;
-    :request _:getContainerAsJsonLd ;
-    :extract (
-        _:contentType
-    ) ;
-.
-
-_:getContainerAsJsonStatus
-    :stepName "Get container as JSON status" ;
-    :request _:getContainerAsJson ;
-    :extract (
-        _:status
-    ) ;
-.
-
-_:getContainerAsJsonContentType
-    :stepName "Get container as JSON Content-Type" ;
-    :request _:getContainerAsJson ;
-    :extract (
-        _:contentType
-    ) ;
-.
-
 _:getStorageDescriptionAsCidType
     :stepName "Get storage description as CID type" ;
     :request _:getStorageDescriptionAsCid ;
@@ -1782,7 +1642,7 @@ _:getDigitsResourceFirstFourBytes
     :uri _:digitsResource ;
     :headers [
         :key "Range" ;
-        :value "bytes=0-3" ;
+        :value [ :constant "bytes=0-3" ] ;
     ] ;
 .
 
@@ -1791,7 +1651,7 @@ _:getDigitsResourceLastTwoBytes
     :uri _:digitsResource ;
     :headers [
         :key "Range" ;
-        :value "bytes=-2" ;
+        :value [ :constant "bytes=-2" ] ;
     ] ;
 .
 
@@ -1826,7 +1686,7 @@ _:getStorageDescriptionAsCid
     :uri _:storage ;
     :headers [
         :key "Accept" ;
-        :value "application/lws+cid" ;
+        :value [ :constant "application/lws+cid" ] ;
     ] ;
 .
 
@@ -1862,34 +1722,7 @@ _:getContainerWithWeightedAccept
     :uri _:container ;
     :headers [
         :key "Accept" ;
-        :value "text/html;q=0.9, application/ld+json;q=0.5" ;
-    ] ;
-.
-
-_:getContainerWithLwsProfileAccept
-    :method "GET" ;
-    :uri _:container ;
-    :headers [
-        :key "Accept" ;
-        :value "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ;
-    ] ;
-.
-
-_:getContainerAsJsonLd
-    :method "GET" ;
-    :uri _:container ;
-    :headers [
-        :key "Accept" ;
-        :value "application/ld+json" ;
-    ] ;
-.
-
-_:getContainerAsJson
-    :method "GET" ;
-    :uri _:container ;
-    :headers [
-        :key "Accept" ;
-        :value "application/json" ;
+        :value [ :constant "application/x-touchstone-unservable;q=0.9, application/lws+json;q=0.5" ] ;
     ] ;
 .
 
@@ -1939,17 +1772,17 @@ _:storage
 # Headers
 _:linkTypeContainer
     :key "Link" ;
-    :value "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ;
+    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
 _:acceptLwsJson
     :key "Accept" ;
-    :value "application/lws+json" ;
+    :value [ :constant "application/lws+json" ] ;
 .
 
 _:contentTypeTextPlain
     :key "Content-Type" ;
-    :value "text/plain" ;
+    :value [ :constant "text/plain" ] ;
 .
 
 # Extractors
@@ -2116,15 +1949,6 @@ _:itemsArray
         ] ;
     ] ;
     :matches "^\\[" ;
-.
-
-_:jsonLdContentType
-    :that [
-        :single [
-            :variable "contentType" ;
-        ] ;
-    ] ;
-    :matches "(?i)^application/ld\\+json\\s*(;|$)" ;
 .
 
 _:linksetLink
