@@ -37,6 +37,14 @@
     rdfs:range xsd:string ;
 .
 
+:specification
+    a rdf:Property ;
+    rdfs:label "specification"@en ;
+    rdfs:comment "Part of a specification that the test case checks, such as a section of a W3C recommendation identified by its fragment. A test case may check several. Not used when running the test case."@en ;
+    rdfs:domain :TestCase ;
+    rdfs:range xsd:anyURI ;
+.
+
 :steps
     a rdf:Property ;
     rdfs:label "steps"@en ;
@@ -160,9 +168,9 @@
 :constant
     a rdf:Property ;
     rdfs:label "constant"@en ;
-    rdfs:comment "String the constant expression evaluates to."@en ;
+    rdfs:comment "Literal the constant expression evaluates to. A typed literal evaluates to its value, for example an xsd:integer literal to an integer, and a plain literal to a string."@en ;
     rdfs:domain :ConstantExpression ;
-    rdfs:range xsd:string ;
+    rdfs:range rdfs:Literal ;
 .
 
 :variable
@@ -216,33 +224,33 @@
 :equals
     a rdf:Property ;
     rdfs:label "equals"@en ;
-    rdfs:comment "String the value must equal exactly. The value must be a string."@en ;
+    rdfs:comment "Expression evaluating to the value the value must equal exactly. Values of different types, such as the string \"0\" and the integer 0, are not equal."@en ;
     rdfs:domain :EqualityAssertion ;
-    rdfs:range xsd:string ;
+    rdfs:range :Expression ;
 .
 
 :matches
     a rdf:Property ;
     rdfs:label "matches"@en ;
-    rdfs:comment ".NET regular expression the value must match. The value must be a string. The match is case-sensitive and may occur anywhere in the value unless the expression says otherwise, for example with (?i), ^ or $."@en ;
+    rdfs:comment "Expression evaluating to the .NET regular expression the value must match. The result of the expression and the value must be strings. The match is case-sensitive and may occur anywhere in the value unless the expression says otherwise, for example with (?i), ^ or $."@en ;
     rdfs:domain :RegexAssertion ;
-    rdfs:range xsd:string ;
+    rdfs:range :Expression ;
 .
 
 :contains
     a rdf:Property ;
     rdfs:label "contains"@en ;
-    rdfs:comment "String one of the items of the value must equal exactly. The value must be a list of strings."@en ;
+    rdfs:comment "Expression evaluating to the string one of the items of the value must equal exactly. The result of the expression must be a string and the value must be a list of strings."@en ;
     rdfs:domain :ContainsAssertion ;
-    rdfs:range xsd:string ;
+    rdfs:range :Expression ;
 .
 
 :greaterThan
     a rdf:Property ;
     rdfs:label "greater than"@en ;
-    rdfs:comment "Integer the value must be greater than. The value must be an integer, such as the result of a count expression."@en ;
+    rdfs:comment "Expression evaluating to the integer the value must be greater than. The result of the expression must be an integer. The value must be an integer, such as the result of a count expression."@en ;
     rdfs:domain :GreaterThanAssertion ;
-    rdfs:range xsd:integer ;
+    rdfs:range :Expression ;
 .
 
 # Classes
@@ -321,14 +329,14 @@
 :Expression
     a rdfs:Class ;
     rdfs:label "Expression"@en ;
-    rdfs:comment "Evaluates to a string, a list of strings or an integer."@en ;
+    rdfs:comment "Evaluates to a value, such as a string, a list of strings or an integer."@en ;
 .
 
 :ConstantExpression
     a rdfs:Class ;
     rdfs:subClassOf :Expression ;
     rdfs:label "Constant expression"@en ;
-    rdfs:comment "Evaluates to a constant string."@en ;
+    rdfs:comment "Evaluates to a constant, such as an integer or a string."@en ;
 .
 
 :VariableExpression
@@ -369,7 +377,7 @@
     a rdfs:Class ;
     rdfs:subClassOf :Assertion ;
     rdfs:label "Equality assertion"@en ;
-    rdfs:comment "Passes when the value equals a string."@en ;
+    rdfs:comment "Passes when the value equals another value."@en ;
 .
 
 :RegexAssertion
