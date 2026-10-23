@@ -23,7 +23,17 @@
         _:storageDescriptionContextStartsWithCidAndLws ,
         _:headStorageDescriptionLinksStorage ,
         _:getStorageRootContainerLinksStorage ,
-        _:headStorageRootContainerLinksStorage ;
+        _:headStorageRootContainerLinksStorage ,
+        _:getNonRootDataResourceLinksParentContainerAsUp ,
+        _:getNonRootContainerLinksParentContainerAsUp ,
+        _:headNonRootDataResourceLinksParentContainerAsUp ,
+        _:headNonRootContainerLinksParentContainerAsUp ,
+        _:createdResourceIsAddedToContainerItems ,
+        _:deletedResourceIsRemovedFromParentContainerItems ,
+        _:containerRepresentationIncludesAllContainedResources ,
+        _:deletingNonEmptyContainerReturns409 ,
+        _:createdContainerIsAddedToParentContainerItems ,
+        _:getNestedContainerLinksParentContainerAsUp ;
 ] .
 
 # Tests
@@ -288,6 +298,196 @@ _:headStorageRootContainerLinksStorage
     :assert _:storageLinkTargetsStorage ;
 .
 
+_:getNonRootDataResourceLinksParentContainerAsUp
+    :testName "GET non-root data resource links parent container as up" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:container ;
+    ] ;
+.
+
+_:getNonRootContainerLinksParentContainerAsUp
+    :testName "GET non-root container links parent container as up" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:storageRoot ;
+    ] ;
+.
+
+_:headNonRootDataResourceLinksParentContainerAsUp
+    :testName "HEAD non-root data resource links parent container as up" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:headTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:container ;
+    ] ;
+.
+
+_:headNonRootContainerLinksParentContainerAsUp
+    :testName "HEAD non-root container links parent container as up" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:headContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:storageRoot ;
+    ] ;
+.
+
+_:createdResourceIsAddedToContainerItems
+    :testName "Created resource is added to container items" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment-integrity"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:textResource ;
+    ] ;
+.
+
+_:deletedResourceIsRemovedFromParentContainerItems
+    :testName "Deleted resource is removed from parent container items" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment-integrity"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#delete-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:createSecondTextResource
+        _:deleteTextResource
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:secondTextResource ;
+    ] ;
+.
+
+_:containerRepresentationIncludesAllContainedResources
+    :testName "Container representation includes identifiers of all contained resources" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-membership-and-authorization"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:createSecondTextResource
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "itemIds" ;
+            ] ;
+        ] ;
+        :equals [ :constant 2 ] ;
+    ] ;
+.
+
+_:deletingNonEmptyContainerReturns409
+    :testName "Deleting non-empty container returns 409" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment-integrity"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#delete-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:deleteContainer
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :equals [ :constant "409" ] ;
+    ] ;
+.
+
+_:createdContainerIsAddedToParentContainerItems
+    :testName "Created container is added to parent container items" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment-integrity"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:nestedContainer ;
+    ] ;
+.
+
+_:getNestedContainerLinksParentContainerAsUp
+    :testName "GET nested container links parent container as up" ;
+    :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+        _:getNestedContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:container ;
+    ] ;
+.
+
 # Steps
 _:getStorageDescriptionId
     :stepName "Get storage description id" ;
@@ -468,6 +668,104 @@ _:headStorageRootStorageLinks
     ) ;
 .
 
+_:getTextResourceUpLinks
+    :stepName "Get text resource up links" ;
+    :request _:getTextResource ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getContainerUpLinks
+    :stepName "Get container up links" ;
+    :request _:getContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:headTextResourceUpLinks
+    :stepName "Head text resource up links" ;
+    :request _:headTextResource ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:headContainerUpLinks
+    :stepName "Head container up links" ;
+    :request _:headContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getContainerItemIds
+    :stepName "Get container item ids" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.items[*].id" ;
+            :to "itemIds" ;
+        ]
+    ) ;
+.
+
+_:createSecondTextResource
+    :stepName "Create second text resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
+    ] ;
+    :extract (
+        _:secondTextResourceLocation
+    ) ;
+.
+
+_:deleteTextResource
+    :stepName "Delete text resource" ;
+    :request [
+        :method "DELETE" ;
+        :uri _:textResource ;
+    ] ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:deleteContainer
+    :stepName "Delete container" ;
+    :request [
+        :method "DELETE" ;
+        :uri _:container ;
+    ] ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:createNestedContainer
+    :stepName "Create nested container" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        _:nestedContainerLocation
+    ) ;
+.
+
+_:getNestedContainerUpLinks
+    :stepName "Get nested container up links" ;
+    :request _:getNestedContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
 # Requests
 _:getStorageDescription
     :method "GET" ;
@@ -522,6 +820,12 @@ _:headStorageRoot
     :headers _:acceptLwsJson ;
 .
 
+_:getNestedContainer
+    :method "GET" ;
+    :uri _:nestedContainer ;
+    :headers _:acceptLwsJson ;
+.
+
 # URIs
 _:storage
     :variable "baseUri" ;
@@ -550,6 +854,24 @@ _:textResource
     :relative [
         :single [
             :variable "textResourceLocation" ;
+        ] ;
+    ] ;
+.
+
+_:secondTextResource
+    :base _:container ;
+    :relative [
+        :single [
+            :variable "secondTextResourceLocation" ;
+        ] ;
+    ] ;
+.
+
+_:nestedContainer
+    :base _:container ;
+    :relative [
+        :single [
+            :variable "nestedContainerLocation" ;
         ] ;
     ] ;
 .
@@ -594,6 +916,21 @@ _:status
 _:contentType
     :header "Content-Type" ;
     :to "contentType" ;
+.
+
+_:upLinks
+    :link "up" ;
+    :to "upLinks" ;
+.
+
+_:secondTextResourceLocation
+    :header "Location" ;
+    :to "secondTextResourceLocation" ;
+.
+
+_:nestedContainerLocation
+    :header "Location" ;
+    :to "nestedContainerLocation" ;
 .
 
 # Assertions
