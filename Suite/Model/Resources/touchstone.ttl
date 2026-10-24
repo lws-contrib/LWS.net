@@ -91,13 +91,20 @@
         _:linksetAdvertisesGet ,
         _:linksetAdvertisesPatch ,
         _:linksetAdvertisesJsonPatch ,
+        _:linksetPatchWithStaleValidatorReturns412 ,
+        _:linksetNamedByCreateReturns200 ,
+        _:linksetNamedByCreateReturnsLinksetMediaType ,
+        _:linksetNamedByCreateHasLinksetArray ,
         _:containerHeadLinksUp ,
         _:leafUpLinkNamesInnerContainer ,
         _:innerContainerListsLeaf ,
         _:innerContainerUpLinkNamesOuterContainer ,
         _:outerContainerListsInnerContainer ,
         _:outerContainerUpLinkNamesTestContainer ,
-        _:testContainerListsOuterContainer ;
+        _:testContainerListsOuterContainer ,
+        _:nonEmptyContainerDeleteReturns409 ,
+        _:nonEmptyContainerDeleteKeepsMember ,
+        _:nonEmptyContainerDeleteKeepsContainer ;
 ] .
 
 # Tests
@@ -1186,6 +1193,51 @@ _:linksetAdvertisesJsonPatch
     ] ;
 .
 
+_:linksetPatchWithStaleValidatorReturns412
+    :testName "Linkset PATCH with a stale validator returns 412" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:patchLinksetStaleIfMatchStatus
+    ) ;
+    :assert _:412 ;
+.
+
+_:linksetNamedByCreateReturns200
+    :testName "Linkset named by create returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:linksetNamedByCreateReturnsLinksetMediaType
+    :testName "Linkset named by create returns linkset media type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetContentType
+    ) ;
+    :assert _:linksetJsonContentType ;
+.
+
+_:linksetNamedByCreateHasLinksetArray
+    :testName "Linkset named by create has linkset array" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetMembers
+    ) ;
+    :assert _:linksetArray ;
+.
+
 _:containerHeadLinksUp
     :testName "Container HEAD links up" ;
     :steps (
@@ -1332,6 +1384,50 @@ _:testContainerListsOuterContainer
     ] ;
 .
 
+_:nonEmptyContainerDeleteReturns409
+    :testName "Non-empty container DELETE returns 409" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getInnerContainerETag
+        _:deleteInnerContainerStatus
+    ) ;
+    :assert _:409 ;
+.
+
+_:nonEmptyContainerDeleteKeepsMember
+    :testName "Non-empty container DELETE keeps its member" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getInnerContainerETag
+        _:deleteInnerContainerStatus
+        _:getLeafStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:nonEmptyContainerDeleteKeepsContainer
+    :testName "Non-empty container DELETE keeps the container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getInnerContainerETag
+        _:deleteInnerContainerStatus
+        _:getInnerContainerStatus
+    ) ;
+    :assert _:200 ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -1388,6 +1484,7 @@ _:createTextResource
             :to "textResourceLocation" ;
         ]
         _:status
+        _:linksetLinks
     ) ;
 .
 
@@ -2145,6 +2242,30 @@ _:getLinksetAcceptPatch
     ) ;
 .
 
+_:patchLinksetStaleIfMatchStatus
+    :stepName "Patch linkset stale If-Match status" ;
+    :request _:patchLinksetStaleIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getLinksetContentType
+    :stepName "Get linkset Content-Type" ;
+    :request _:getLinkset ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:getLinksetMembers
+    :stepName "Get linkset members" ;
+    :request _:getLinkset ;
+    :extract (
+        _:linksetMembers
+    ) ;
+.
+
 _:headContainerUpLinks
     :stepName "Head container up links" ;
     :request _:headContainer ;
@@ -2250,6 +2371,41 @@ _:getContainerItemIds
     ) ;
 .
 
+_:getInnerContainerETag
+    :stepName "Get inner container ETag" ;
+    :request _:getInnerContainer ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "etag" ;
+        ]
+    ) ;
+.
+
+_:deleteInnerContainerStatus
+    :stepName "Delete inner container status" ;
+    :request _:deleteInnerContainer ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getLeafStatus
+    :stepName "Get leaf status" ;
+    :request _:getLeaf ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getInnerContainerStatus
+    :stepName "Get inner container status" ;
+    :request _:getInnerContainer ;
+    :extract (
+        _:status
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -2275,6 +2431,17 @@ _:getLinkset
     :method "GET" ;
     :uri _:linkset ;
     :headers _:acceptLinksetJson ;
+.
+
+_:patchLinksetStaleIfMatch
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers [
+        :key "If-Match" ;
+        :value [ :constant "\"touchstone-stale-etag\"" ] ;
+    ] ;
+    :body "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ;
 .
 
 _:getTextResource
@@ -2445,6 +2612,24 @@ _:getOuterContainer
     :headers _:acceptLwsJson ;
 .
 
+_:deleteInnerContainer
+    :method "DELETE" ;
+    :uri _:inner ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+.
+
+_:getLeaf
+    :method "GET" ;
+    :uri _:leaf ;
+.
+
 # URIs
 _:storageRoot
     :single [
@@ -2542,6 +2727,11 @@ _:contentTypeTextPlain
     :value [ :constant "text/plain" ] ;
 .
 
+_:contentTypeJsonPatch
+    :key "Content-Type" ;
+    :value [ :constant "application/json-patch+json" ] ;
+.
+
 # Extractors
 _:status
     a :StatusCodeExtractor ;
@@ -2586,6 +2776,11 @@ _:storageLinks
 _:linksetLinks
     :link "linkset" ;
     :to "linksetLinks" ;
+.
+
+_:linksetMembers
+    :path "$.linkset" ;
+    :to "linksetMembers" ;
 .
 
 _:itemIds
@@ -2648,6 +2843,13 @@ _:405
     :equals [ :constant "405" ] ;
 .
 
+_:409
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "409" ] ;
+.
+
 _:416
     :that [
         :variable "status" ;
@@ -2703,6 +2905,24 @@ _:lwsCidContentType
         ] ;
     ] ;
     :matches [ :constant "(?i)^application/lws\\+cid\\s*(;|$)" ] ;
+.
+
+_:linksetJsonContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :matches [ :constant "(?i)^application/linkset\\+json\\s*(;|$)" ] ;
+.
+
+_:linksetArray
+    :that [
+        :single [
+            :variable "linksetMembers" ;
+        ] ;
+    ] ;
+    :matches [ :constant "^\\[" ] ;
 .
 
 _:containerType
