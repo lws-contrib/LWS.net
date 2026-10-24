@@ -74,6 +74,8 @@
         _:storageDescriptionAsCidReturnsStorageType ,
         _:storageDescriptionContextIsArray ,
         _:storageDescriptionServiceIsArray ,
+        _:dataResourceGetLinksStorage ,
+        _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
         _:createContainerReturnsLocation ,
         _:createDataResourceReturns201 ,
@@ -89,7 +91,13 @@
         _:linksetAdvertisesGet ,
         _:linksetAdvertisesPatch ,
         _:linksetAdvertisesJsonPatch ,
-        _:containerHeadLinksUp ;
+        _:containerHeadLinksUp ,
+        _:leafUpLinkNamesInnerContainer ,
+        _:innerContainerListsLeaf ,
+        _:innerContainerUpLinkNamesOuterContainer ,
+        _:outerContainerListsInnerContainer ,
+        _:outerContainerUpLinkNamesTestContainer ,
+        _:testContainerListsOuterContainer ;
 ] .
 
 # Tests
@@ -945,6 +953,42 @@ _:storageDescriptionServiceIsArray
     ] ;
 .
 
+_:dataResourceGetLinksStorage
+    :testName "Data resource GET links storage" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceStorageLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "storageLinks" ;
+            ] ;
+        ] ;
+        :equals _:storage ;
+    ] ;
+.
+
+_:dataResourceHeadLinksStorage
+    :testName "Data resource HEAD links storage" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:headTextResourceStorageLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "storageLinks" ;
+            ] ;
+        ] ;
+        :equals _:storage ;
+    ] ;
+.
+
 _:missingResourceProblemDetailsIsObject
     :testName "Missing resource problem details is object" ;
     :steps (
@@ -1156,6 +1200,135 @@ _:containerHeadLinksUp
             ] ;
         ] ;
         :greaterThan [ :constant 0 ] ;
+    ] ;
+.
+
+_:leafUpLinkNamesInnerContainer
+    :testName "Leaf up link names inner container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:headLeafUpLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:inner ;
+    ] ;
+.
+
+_:innerContainerListsLeaf
+    :testName "Inner container lists leaf" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getInnerContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:inner ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:leaf ;
+    ] ;
+.
+
+_:innerContainerUpLinkNamesOuterContainer
+    :testName "Inner container up link names outer container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getInnerContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:outer ;
+    ] ;
+.
+
+_:outerContainerListsInnerContainer
+    :testName "Outer container lists inner container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getOuterContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:outer ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:inner ;
+    ] ;
+.
+
+_:outerContainerUpLinkNamesTestContainer
+    :testName "Outer container up link names test container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getOuterContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:container ;
+    ] ;
+.
+
+_:testContainerListsOuterContainer
+    :testName "Test container lists outer container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:createLeafResource
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:outer ;
     ] ;
 .
 
@@ -1803,6 +1976,22 @@ _:headTextResourceTypeLinks
     ) ;
 .
 
+_:getTextResourceStorageLinks
+    :stepName "Get text resource storage links" ;
+    :request _:getTextResource ;
+    :extract (
+        _:storageLinks
+    ) ;
+.
+
+_:headTextResourceStorageLinks
+    :stepName "Head text resource storage links" ;
+    :request _:headTextResource ;
+    :extract (
+        _:storageLinks
+    ) ;
+.
+
 _:headContainerTypeLinks
     :stepName "Head container type links" ;
     :request _:headContainer ;
@@ -1964,6 +2153,100 @@ _:headContainerUpLinks
             :link "up" ;
             :to "upLinks" ;
         ]
+    ) ;
+.
+
+_:createOuterContainer
+    :stepName "Create outer container" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "outerLocation" ;
+        ]
+    ) ;
+.
+
+_:createInnerContainer
+    :stepName "Create inner container" ;
+    :request [
+        :method "POST" ;
+        :uri _:outer ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "innerLocation" ;
+        ]
+    ) ;
+.
+
+_:createLeafResource
+    :stepName "Create leaf resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:inner ;
+        :headers _:contentTypeTextPlain ;
+        :body "two containers deep" ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "leafLocation" ;
+        ]
+    ) ;
+.
+
+_:headLeafUpLinks
+    :stepName "Head leaf up links" ;
+    :request _:headLeaf ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getInnerContainerItemIds
+    :stepName "Get inner container item ids" ;
+    :request _:getInnerContainer ;
+    :extract (
+        _:itemIds
+    ) ;
+.
+
+_:getInnerContainerUpLinks
+    :stepName "Get inner container up links" ;
+    :request _:getInnerContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getOuterContainerItemIds
+    :stepName "Get outer container item ids" ;
+    :request _:getOuterContainer ;
+    :extract (
+        _:itemIds
+    ) ;
+.
+
+_:getOuterContainerUpLinks
+    :stepName "Get outer container up links" ;
+    :request _:getOuterContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getContainerItemIds
+    :stepName "Get container item ids" ;
+    :request _:getContainer ;
+    :extract (
+        _:itemIds
     ) ;
 .
 
@@ -2145,6 +2428,23 @@ _:getContainerWithWeightedAccept
     ] ;
 .
 
+_:headLeaf
+    :method "HEAD" ;
+    :uri _:leaf ;
+.
+
+_:getInnerContainer
+    :method "GET" ;
+    :uri _:inner ;
+    :headers _:acceptLwsJson ;
+.
+
+_:getOuterContainer
+    :method "GET" ;
+    :uri _:outer ;
+    :headers _:acceptLwsJson ;
+.
+
 # URIs
 _:storageRoot
     :single [
@@ -2191,6 +2491,33 @@ _:storage
     ] ;
     :relative [
         :constant "/" ;
+    ] ;
+.
+
+_:outer
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "outerLocation" ;
+        ] ;
+    ] ;
+.
+
+_:inner
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "innerLocation" ;
+        ] ;
+    ] ;
+.
+
+_:leaf
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "leafLocation" ;
+        ] ;
     ] ;
 .
 
@@ -2251,9 +2578,24 @@ _:typeLinks
     :to "typeLinks" ;
 .
 
+_:storageLinks
+    :link "https://www.w3.org/ns/lws#storage" ;
+    :to "storageLinks" ;
+.
+
 _:linksetLinks
     :link "linkset" ;
     :to "linksetLinks" ;
+.
+
+_:itemIds
+    :path "$.items[*].id" ;
+    :to "itemIds" ;
+.
+
+_:upLinks
+    :link "up" ;
+    :to "upLinks" ;
 .
 
 # Assertions
