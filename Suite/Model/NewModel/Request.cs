@@ -11,7 +11,12 @@ public partial class Request
 
         if (Body is { } body)
         {
-            re.Content = new StringContent(body, null as MediaTypeHeaderValue);
+            re.Content = await body.Evaluate(context) switch
+            {
+                string content => new StringContent(content, null as MediaTypeHeaderValue),
+                IEnumerable<KeyValuePair<string, string>> fields => new FormUrlEncodedContent(fields),
+                _ => throw new InvalidOperationException("Body is not a string or form fields.")
+            };
         }
 
         foreach (var header in Headers)
@@ -20,6 +25,7 @@ public partial class Request
 
             if (!re.Headers.TryAddWithoutValidation(header.Key, value))
             {
+                re.Content?.Headers.Remove(header.Key);
                 re.Content?.Headers.TryAddWithoutValidation(header.Key, value);
             }
         }
