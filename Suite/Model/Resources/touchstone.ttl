@@ -38,6 +38,15 @@
         _:ifModifiedSinceEpochReturnsPostedBody ,
         _:ifUnmodifiedSinceLastModifiedReturns200 ,
         _:ifUnmodifiedSinceEpochReturns412 ,
+        _:conditionalPutStaleIfMatchReturns412 ,
+        _:conditionalPutStaleIfMatchKeepsResourceReturns200 ,
+        _:conditionalPutStaleIfMatchLeavesResourceUntouched ,
+        _:conditionalGetNeverMatchingValidatorReturns200 ,
+        _:conditionalGetNeverMatchingValidatorReturnsPostedBody ,
+        _:conditionalGetStaleValidatorReturns200 ,
+        _:conditionalDeleteStaleIfMatchReturns412 ,
+        _:conditionalDeleteStaleIfMatchKeepsResourceReturns200 ,
+        _:conditionalDeleteStaleIfMatchLeavesResourceUntouched ,
         _:dataResourceHeadReturns200 ,
         _:dataResourceHeadReturnsItsMediaType ,
         _:nestedContainerGetReturnsLwsMediaType ,
@@ -107,7 +116,10 @@
         _:nonEmptyContainerDeleteKeepsContainer ,
         _:authorizationServerMetadataReturns200 ,
         _:subjectTokenTypesMetadataIsArray ,
-        _:subjectIdentifierTypesMetadataIsArray ;
+        _:subjectIdentifierTypesMetadataIsArray ,
+        _:tokenExchangeWithoutSubjectTokenReturns400 ,
+        _:tokenExchangeWithoutSubjectTokenReturnsJson ,
+        _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest ;
 ] .
 
 # Tests
@@ -558,6 +570,138 @@ _:ifUnmodifiedSinceEpochReturns412
         _:conditionalGetTextResourceIfUnmodifiedSinceEpochStatus
     ) ;
     :assert _:412 ;
+.
+
+_:conditionalPutStaleIfMatchReturns412
+    :testName "PUT with a stale If-Match returns 412" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchStatus
+        _:conditionalPutTextResourceStaleIfMatchStatus
+    ) ;
+    :assert _:412 ;
+.
+
+_:conditionalPutStaleIfMatchKeepsResourceReturns200
+    :testName "PUT with a stale If-Match keeps the resource readable" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchStatus
+        _:conditionalPutTextResourceStaleIfMatchStatus
+        _:getTextResourceStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:conditionalPutStaleIfMatchLeavesResourceUntouched
+    :testName "PUT with a stale If-Match leaves the resource untouched" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchStatus
+        _:conditionalPutTextResourceStaleIfMatchStatus
+        _:getTextResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :matches [ :constant "^second content$" ] ;
+    ] ;
+.
+
+_:conditionalGetNeverMatchingValidatorReturns200
+    :testName "GET with a never-matching If-None-Match returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:conditionalGetTextResourceNeverMatchingStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:conditionalGetNeverMatchingValidatorReturnsPostedBody
+    :testName "GET with a never-matching If-None-Match returns posted body" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:conditionalGetTextResourceNeverMatchingBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :equals [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    ] ;
+.
+
+_:conditionalGetStaleValidatorReturns200
+    :testName "GET with a stale If-None-Match returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchStatus
+        _:conditionalGetTextResourceStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:conditionalDeleteStaleIfMatchReturns412
+    :testName "DELETE with a stale If-Match returns 412" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchChangedContentStatus
+        _:conditionalDeleteTextResourceStaleIfMatchStatus
+    ) ;
+    :assert _:412 ;
+.
+
+_:conditionalDeleteStaleIfMatchKeepsResourceReturns200
+    :testName "DELETE with a stale If-Match keeps the resource readable" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchChangedContentStatus
+        _:conditionalDeleteTextResourceStaleIfMatchStatus
+        _:getTextResourceStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:conditionalDeleteStaleIfMatchLeavesResourceUntouched
+    :testName "DELETE with a stale If-Match leaves the resource untouched" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchChangedContentStatus
+        _:conditionalDeleteTextResourceStaleIfMatchStatus
+        _:getTextResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :matches [ :constant "^changed content$" ] ;
+    ] ;
 .
 
 _:dataResourceHeadReturns200
@@ -1472,6 +1616,40 @@ _:subjectIdentifierTypesMetadataIsArray
     ] ;
 .
 
+_:tokenExchangeWithoutSubjectTokenReturns400
+    :testName "Token exchange without subject token returns 400" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:exchangeTokenWithoutSubjectTokenStatus
+    ) ;
+    :assert _:400 ;
+.
+
+_:tokenExchangeWithoutSubjectTokenReturnsJson
+    :testName "Token exchange without subject token returns JSON" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:exchangeTokenWithoutSubjectTokenContentType
+    ) ;
+    :assert _:jsonContentType ;
+.
+
+_:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest
+    :testName "Token exchange without subject token returns invalid_request" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:exchangeTokenWithoutSubjectTokenError
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "error" ;
+            ] ;
+        ] ;
+        :equals [ :constant "invalid_request" ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -1922,6 +2100,54 @@ _:conditionalGetTextResourceIfUnmodifiedSinceStatus
 _:conditionalGetTextResourceIfUnmodifiedSinceEpochStatus
     :stepName "Conditional get text resource If-Unmodified-Since epoch status" ;
     :request _:conditionalGetTextResourceIfUnmodifiedSinceEpoch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:conditionalPutTextResourceIfMatchStatus
+    :stepName "Conditional put text resource If-Match status" ;
+    :request _:conditionalPutTextResourceIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:conditionalPutTextResourceStaleIfMatchStatus
+    :stepName "Conditional put text resource stale If-Match status" ;
+    :request _:conditionalPutTextResourceStaleIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:conditionalGetTextResourceNeverMatchingStatus
+    :stepName "Conditional get text resource never-matching If-None-Match status" ;
+    :request _:conditionalGetTextResourceNeverMatching ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:conditionalGetTextResourceNeverMatchingBody
+    :stepName "Conditional get text resource never-matching If-None-Match body" ;
+    :request _:conditionalGetTextResourceNeverMatching ;
+    :extract (
+        _:body
+    ) ;
+.
+
+_:conditionalPutTextResourceIfMatchChangedContentStatus
+    :stepName "Conditional put text resource If-Match changed content status" ;
+    :request _:conditionalPutTextResourceIfMatchChangedContent ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:conditionalDeleteTextResourceStaleIfMatchStatus
+    :stepName "Conditional delete text resource stale If-Match status" ;
+    :request _:conditionalDeleteTextResourceStaleIfMatch ;
     :extract (
         _:status
     ) ;
@@ -2491,6 +2717,33 @@ _:getSubjectIdentifierTypes
     ) ;
 .
 
+_:exchangeTokenWithoutSubjectTokenStatus
+    :stepName "Exchange token without subject token status" ;
+    :request _:exchangeTokenWithoutSubjectToken ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:exchangeTokenWithoutSubjectTokenContentType
+    :stepName "Exchange token without subject token Content-Type" ;
+    :request _:exchangeTokenWithoutSubjectToken ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:exchangeTokenWithoutSubjectTokenError
+    :stepName "Exchange token without subject token error" ;
+    :request _:exchangeTokenWithoutSubjectToken ;
+    :extract (
+        [
+            :path "$.error" ;
+            :to "error" ;
+        ]
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -2588,6 +2841,73 @@ _:conditionalGetTextResourceIfUnmodifiedSinceEpoch
     :headers [
         :key "If-Unmodified-Since" ;
         :value [ :constant "Thu, 01 Jan 1970 00:00:00 GMT" ] ;
+    ] ;
+.
+
+_:conditionalPutTextResourceIfMatch
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "second content" ] ;
+.
+
+_:conditionalPutTextResourceStaleIfMatch
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "third content, must not land" ] ;
+.
+
+_:conditionalGetTextResourceNeverMatching
+    :method "GET" ;
+    :uri _:textResource ;
+    :headers [
+        :key "If-None-Match" ;
+        :value [ :constant "\"touchstone-never-a-real-etag\"" ] ;
+    ] ;
+.
+
+_:conditionalPutTextResourceIfMatchChangedContent
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "changed content" ] ;
+.
+
+_:conditionalDeleteTextResourceStaleIfMatch
+    :method "DELETE" ;
+    :uri _:textResource ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
     ] ;
 .
 
@@ -2724,6 +3044,27 @@ _:getAuthorizationServerMetadata
     ] ;
 .
 
+_:exchangeTokenWithoutSubjectToken
+    :method "POST" ;
+    :uri _:tokenEndpoint ;
+    :body [
+        :form (
+            [
+                :formKey "grant_type" ;
+                :formValue [ :constant "urn:ietf:params:oauth:grant-type:token-exchange" ] ;
+            ]
+            [
+                :formKey "resource" ;
+                :formValue _:storage ;
+            ]
+            [
+                :formKey "subject_token_type" ;
+                :formValue [ :constant "urn:ietf:params:oauth:token-type:jwt" ] ;
+            ]
+        ) ;
+    ] ;
+.
+
 # URIs
 _:storageRoot
     :single [
@@ -2810,6 +3151,13 @@ _:authorizationServerMetadata
     :base _:authorizationServer ;
     :relative [
         :constant "/.well-known/lws-configuration" ;
+    ] ;
+.
+
+_:tokenEndpoint
+    :base _:authorizationServer ;
+    :relative [
+        :constant "/token" ;
     ] ;
 .
 
@@ -2936,6 +3284,13 @@ _:412
     :equals [ :constant "412" ] ;
 .
 
+_:400
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "400" ] ;
+.
+
 _:404
     :that [
         :variable "status" ;
@@ -3021,6 +3376,15 @@ _:linksetJsonContentType
         ] ;
     ] ;
     :matches [ :constant "(?i)^application/linkset\\+json\\s*(;|$)" ] ;
+.
+
+_:jsonContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :matches [ :constant "(?i)^application/json\\s*(;|$)" ] ;
 .
 
 _:linksetArray
