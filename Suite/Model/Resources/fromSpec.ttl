@@ -33,7 +33,18 @@
         _:containerRepresentationIncludesAllContainedResources ,
         _:deletingNonEmptyContainerReturns409 ,
         _:createdContainerIsAddedToParentContainerItems ,
-        _:getNestedContainerLinksParentContainerAsUp ;
+        _:getNestedContainerLinksParentContainerAsUp ,
+        _:containerRepresentationHasIdProperty ,
+        _:containerRepresentationIdIsUriOfContainer ,
+        _:containerRepresentationTypeIsContainer ,
+        _:containerRepresentationTotalItemsIsInteger ,
+        _:containerRepresentationItemsIsArrayOfContainedResourceDescriptions ,
+        _:emptyContainerItemsIsEmptyArray ,
+        _:containedResourceDescriptionHasIdProperty ,
+        _:containedResourceDescriptionIdIsUriOfContainedResource ,
+        _:containedDataResourceDescriptionTypeEqualsOrContainsDataResource ,
+        _:containedContainerDescriptionTypeEqualsOrContainsContainer ,
+        _:containedDataResourceDescriptionFormatIsMediaTypeOfDataResource ;
 ] .
 
 # Tests
@@ -488,6 +499,216 @@ _:getNestedContainerLinksParentContainerAsUp
     ] ;
 .
 
+_:containerRepresentationHasIdProperty
+    :testName "Container representation has id property" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-properties"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerId
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "containerId" ;
+            ] ;
+        ] ;
+        :matches [ :constant ".+" ] ;
+    ] ;
+.
+
+_:containerRepresentationIdIsUriOfContainer
+    :testName "Container representation id is URI of container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-properties"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerId
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "containerId" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:container ;
+    ] ;
+.
+
+_:containerRepresentationTypeIsContainer
+    :testName "Container representation type is Container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-properties"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerType
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "containerType" ;
+            ] ;
+        ] ;
+        :equals [ :constant "Container" ] ;
+    ] ;
+.
+
+_:containerRepresentationTotalItemsIsInteger
+    :testName "Container representation totalItems is integer" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-properties"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerTotalItems
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "totalItems" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\d+$" ] ;
+    ] ;
+.
+
+_:containerRepresentationItemsIsArrayOfContainedResourceDescriptions
+    :testName "Container representation items is an array of contained resource descriptions" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-properties"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemsArray
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemsArray" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\[\\s*\\{" ] ;
+    ] ;
+.
+
+_:emptyContainerItemsIsEmptyArray
+    :testName "Empty container items is an empty array" ;
+    :specification "https://www.w3.org/TR/lws10-core/#container-properties"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerItemsArray
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemsArray" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\[\\s*\\]$" ] ;
+    ] ;
+.
+
+_:containedResourceDescriptionHasIdProperty
+    :testName "Contained resource description has id property" ;
+    :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemIds" ;
+            ] ;
+        ] ;
+        :matches [ :constant ".+" ] ;
+    ] ;
+.
+
+_:containedResourceDescriptionIdIsUriOfContainedResource
+    :testName "Contained resource description id is URI of contained resource" ;
+    :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "itemIds" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:textResource ;
+    ] ;
+.
+
+_:containedDataResourceDescriptionTypeEqualsOrContainsDataResource
+    :testName "Contained data resource description type equals or contains DataResource" ;
+    :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemTypes
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemTypes" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^DataResource$|\"DataResource\"" ] ;
+    ] ;
+.
+
+_:containedContainerDescriptionTypeEqualsOrContainsContainer
+    :testName "Contained container description type equals or contains Container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createNestedContainer
+        _:getContainerItemTypes
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemTypes" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^Container$|\"Container\"" ] ;
+    ] ;
+.
+
+_:containedDataResourceDescriptionFormatIsMediaTypeOfDataResource
+    :testName "Contained data resource description format is media type of data resource" ;
+    :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemFormats
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemFormats" ;
+            ] ;
+        ] ;
+        :matches [ :constant "(?i)^text/plain\\s*(;|$)" ] ;
+    ] ;
+.
+
 # Steps
 _:getStorageDescriptionId
     :stepName "Get storage description id" ;
@@ -763,6 +984,72 @@ _:getNestedContainerUpLinks
     :request _:getNestedContainer ;
     :extract (
         _:upLinks
+    ) ;
+.
+
+_:getContainerId
+    :stepName "Get container id" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.id" ;
+            :to "containerId" ;
+        ]
+    ) ;
+.
+
+_:getContainerType
+    :stepName "Get container type" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.type" ;
+            :to "containerType" ;
+        ]
+    ) ;
+.
+
+_:getContainerTotalItems
+    :stepName "Get container totalItems" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.totalItems" ;
+            :to "totalItems" ;
+        ]
+    ) ;
+.
+
+_:getContainerItemsArray
+    :stepName "Get container items array" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.items" ;
+            :to "itemsArray" ;
+        ]
+    ) ;
+.
+
+_:getContainerItemTypes
+    :stepName "Get container item types" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.items[*].type" ;
+            :to "itemTypes" ;
+        ]
+    ) ;
+.
+
+_:getContainerItemFormats
+    :stepName "Get container item formats" ;
+    :request _:getContainer ;
+    :extract (
+        [
+            :path "$.items[*].format" ;
+            :to "itemFormats" ;
+        ]
     ) ;
 .
 
