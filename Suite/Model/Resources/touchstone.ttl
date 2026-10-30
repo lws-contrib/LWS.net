@@ -49,9 +49,11 @@
         _:conditionalDeleteStaleIfMatchLeavesResourceUntouched ,
         _:dataResourceHeadReturns200 ,
         _:dataResourceHeadReturnsItsMediaType ,
+        _:dataResourceHeadReturnsGetETag ,
         _:nestedContainerGetReturnsLwsMediaType ,
         _:containerHeadReturns200 ,
         _:containerHeadReturnsLwsMediaType ,
+        _:containerHeadReturnsGetETag ,
         _:storageDescriptionDefaultsToCidMediaType ,
         _:storageDescriptionAsCidReturns200 ,
         _:storageDescriptionAsCidReturnsCidMediaType ,
@@ -59,6 +61,10 @@
         _:storageDescriptionSecondContextIsLws ,
         _:containerGetReturnsLwsMediaType ,
         _:containerGetReturnsItemsArray ,
+        _:containerGetReturnsItsUri ,
+        _:containerGetReturnsTotalItems ,
+        _:containerGetLinksUp ,
+        _:containerGetLinksStorage ,
         _:nestedContainerGetReturns200 ,
         _:createInMissingContainerReturnsClientError ,
         _:storageDescriptionWithoutAcceptReturns200 ,
@@ -87,8 +93,10 @@
         _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
         _:createContainerReturnsLocation ,
+        _:createContainerLinksUp ,
         _:createDataResourceReturns201 ,
         _:createDataResourceReturnsLocation ,
+        _:createDataResourceLinksUp ,
         _:secondOfTwoIdenticalCreatesReturns201 ,
         _:containerGetLinksLinkset ,
         _:dataResourceGetLinksLinkset ,
@@ -104,6 +112,10 @@
         _:linksetNamedByCreateReturns200 ,
         _:linksetNamedByCreateReturnsLinksetMediaType ,
         _:linksetNamedByCreateHasLinksetArray ,
+        _:linksetNamedByCreateReturnsETag ,
+        _:containerLinksetReturns200 ,
+        _:containerLinksetReturnsLinksetMediaType ,
+        _:containerLinksetHasLinksetArray ,
         _:containerHeadLinksUp ,
         _:leafUpLinkNamesInnerContainer ,
         _:innerContainerListsLeaf ,
@@ -726,6 +738,29 @@ _:dataResourceHeadReturnsItsMediaType
     :assert _:textPlainContentType ;
 .
 
+_:dataResourceHeadReturnsGetETag
+    :testName "Data resource HEAD returns the GET ETag" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:headTextResourceETag
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "headEtag" ;
+            ] ;
+        ] ;
+        :equals [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+.
+
 _:nestedContainerGetReturnsLwsMediaType
     :testName "Nested container GET returns LWS media type" ;
     :steps (
@@ -755,6 +790,28 @@ _:containerHeadReturnsLwsMediaType
         _:headContainerContentType
     ) ;
     :assert _:lwsJsonContentType ;
+.
+
+_:containerHeadReturnsGetETag
+    :testName "Container HEAD returns the GET ETag" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerETag
+        _:headContainerETag
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "headEtag" ;
+            ] ;
+        ] ;
+        :equals [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
 .
 
 _:storageDescriptionDefaultsToCidMediaType
@@ -829,6 +886,77 @@ _:containerGetReturnsItemsArray
         _:getContainerItems
     ) ;
     :assert _:itemsArray ;
+.
+
+_:containerGetReturnsItsUri
+    :testName "Container GET returns its URI" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerId
+    ) ;
+    :assert [
+        :that [
+            :base _:container ;
+            :relative [
+                :single [
+                    :variable "id" ;
+                ] ;
+            ] ;
+        ] ;
+        :equals _:container ;
+    ] ;
+.
+
+_:containerGetReturnsTotalItems
+    :testName "Container GET returns totalItems" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerTotalItems
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "totalItems" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^[0-9]+$" ] ;
+    ] ;
+.
+
+_:containerGetLinksUp
+    :testName "Container GET links up" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:storageRoot ;
+    ] ;
+.
+
+_:containerGetLinksStorage
+    :testName "Container GET links storage" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerStorageLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "storageLinks" ;
+            ] ;
+        ] ;
+        :equals _:storage ;
+    ] ;
 .
 
 _:nestedContainerGetReturns200
@@ -1174,6 +1302,22 @@ _:createContainerReturnsLocation
     ] ;
 .
 
+_:createContainerLinksUp
+    :testName "Create container links up" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:storageRoot ;
+    ] ;
+.
+
 _:createDataResourceReturns201
     :testName "Create data resource returns 201" ;
     :steps (
@@ -1198,6 +1342,23 @@ _:createDataResourceReturnsLocation
             ] ;
         ] ;
         :greaterThan [ :constant 0 ] ;
+    ] ;
+.
+
+_:createDataResourceLinksUp
+    :testName "Create data resource links up" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:container ;
     ] ;
 .
 
@@ -1380,6 +1541,57 @@ _:linksetNamedByCreateHasLinksetArray
         _:discoverStorageRoot
         _:createContainer
         _:createTextResource
+        _:getLinksetMembers
+    ) ;
+    :assert _:linksetArray ;
+.
+
+_:linksetNamedByCreateReturnsETag
+    :testName "Linkset named by create returns ETag" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+        :matches [ :constant "." ] ;
+    ] ;
+.
+
+_:containerLinksetReturns200
+    :testName "Container linkset returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerLinksetLinks
+        _:getLinksetStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:containerLinksetReturnsLinksetMediaType
+    :testName "Container linkset returns linkset media type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerLinksetLinks
+        _:getLinksetContentType
+    ) ;
+    :assert _:linksetJsonContentType ;
+.
+
+_:containerLinksetHasLinksetArray
+    :testName "Container linkset has linkset array" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerLinksetLinks
         _:getLinksetMembers
     ) ;
     :assert _:linksetArray ;
@@ -1681,6 +1893,7 @@ _:createContainer
     ] ;
     :extract (
         _:containerLocation
+        _:upLinks
     ) ;
 .
 
@@ -1707,6 +1920,7 @@ _:createTextResource
         ]
         _:status
         _:linksetLinks
+        _:upLinks
     ) ;
 .
 
@@ -1768,6 +1982,38 @@ _:getContainerItems
     :request _:getContainer ;
     :extract (
         _:items
+    ) ;
+.
+
+_:getContainerId
+    :stepName "Get container id" ;
+    :request _:getContainer ;
+    :extract (
+        _:id
+    ) ;
+.
+
+_:getContainerTotalItems
+    :stepName "Get container total items" ;
+    :request _:getContainer ;
+    :extract (
+        _:totalItems
+    ) ;
+.
+
+_:getContainerUpLinks
+    :stepName "Get container up links" ;
+    :request _:getContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getContainerStorageLinks
+    :stepName "Get container storage links" ;
+    :request _:getContainer ;
+    :extract (
+        _:storageLinks
     ) ;
 .
 
@@ -2169,6 +2415,17 @@ _:headTextResourceContentType
     ) ;
 .
 
+_:headTextResourceETag
+    :stepName "Head text resource ETag" ;
+    :request _:headTextResource ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "headEtag" ;
+        ]
+    ) ;
+.
+
 _:getContainerContentType
     :stepName "Get container Content-Type" ;
     :request _:getContainer ;
@@ -2190,6 +2447,17 @@ _:headContainerContentType
     :request _:headContainer ;
     :extract (
         _:contentType
+    ) ;
+.
+
+_:headContainerETag
+    :stepName "Head container ETag" ;
+    :request _:headContainer ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "headEtag" ;
+        ]
     ) ;
 .
 
@@ -2533,6 +2801,17 @@ _:getLinksetMembers
     :request _:getLinkset ;
     :extract (
         _:linksetMembers
+    ) ;
+.
+
+_:getLinksetETag
+    :stepName "Get linkset ETag" ;
+    :request _:getLinkset ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "etag" ;
+        ]
     ) ;
 .
 
@@ -3216,6 +3495,16 @@ _:type
 _:items
     :path "$.items" ;
     :to "items" ;
+.
+
+_:id
+    :path "$.id" ;
+    :to "id" ;
+.
+
+_:totalItems
+    :path "$.totalItems" ;
+    :to "totalItems" ;
 .
 
 _:typeLinks
