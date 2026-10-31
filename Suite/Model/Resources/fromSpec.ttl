@@ -55,7 +55,10 @@
         _:allowHeaderOfLinksetAdvertisesPatch ,
         _:acceptPatchHeaderOfLinksetAdvertisesJsonPatch ,
         _:linksetGetResponseIncludesEtagHeader ,
-        _:linksetHeadResponseIncludesEtagHeader ;
+        _:linksetHeadResponseIncludesEtagHeader ,
+        _:linksetResourceSupportsPatchUsingApplicationJsonPatchJson ,
+        _:serverPreservesLinksClientIsNotPermittedToModifyWhenApplyingPatch ,
+        _:deletingResourceRemovesItsAssociatedLinksetResource ;
 ] .
 
 # Tests
@@ -892,6 +895,67 @@ _:linksetHeadResponseIncludesEtagHeader
     :assert _:entityTag ;
 .
 
+_:linksetResourceSupportsPatchUsingApplicationJsonPatchJson
+    :testName "Linkset resource supports PATCH using application/json-patch+json" ;
+    :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:getLinksetEtag
+        _:patchLinksetAddingDescribedBy
+        _:getLinksetDescribedByHref
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "describedByHref" ;
+            ] ;
+        ] ;
+        :equals [ :constant "https://example.org/schema" ] ;
+    ] ;
+.
+
+_:serverPreservesLinksClientIsNotPermittedToModifyWhenApplyingPatch
+    :testName "Server preserves links client is not permitted to modify when applying patch" ;
+    :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:getLinksetEtag
+        _:patchLinksetRemovingType
+        _:getLinksetTypeHrefs
+    ) ;
+    :assert [
+        :that [
+            :variable "typeHrefs" ;
+        ] ;
+        :contains [ :constant "https://www.w3.org/ns/lws#DataResource" ] ;
+    ] ;
+.
+
+_:deletingResourceRemovesItsAssociatedLinksetResource
+    :testName "Deleting resource removes its associated linkset resource" ;
+    :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:deleteTextResource
+        _:getLinksetStatus
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :matches [ :constant "^(404|410)$" ] ;
+    ] ;
+.
+
 # Steps
 _:getStorageDescriptionId
     :stepName "Get storage description id" ;
@@ -1311,6 +1375,44 @@ _:headLinksetEtag
     ) ;
 .
 
+_:patchLinksetAddingDescribedBy
+    :stepName "Patch linkset adding describedby" ;
+    :request _:patchLinksetAddDescribedBy ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getLinksetDescribedByHref
+    :stepName "Get linkset describedby href" ;
+    :request _:getLinkset ;
+    :extract (
+        [
+            :path "$.linkset[?(@.describedby)].describedby[0].href" ;
+            :to "describedByHref" ;
+        ]
+    ) ;
+.
+
+_:patchLinksetRemovingType
+    :stepName "Patch linkset removing type" ;
+    :request _:patchLinksetRemoveType ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getLinksetTypeHrefs
+    :stepName "Get linkset type hrefs" ;
+    :request _:getLinkset ;
+    :extract (
+        [
+            :path "$.linkset[*].type[*].href" ;
+            :to "typeHrefs" ;
+        ]
+    ) ;
+.
+
 # Requests
 _:getStorageDescription
     :method "GET" ;
@@ -1381,6 +1483,22 @@ _:headLinkset
     :method "HEAD" ;
     :uri _:linkset ;
     :headers _:acceptLinksetJson ;
+.
+
+_:patchLinksetAddDescribedBy
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers _:ifMatchEtag ;
+    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/describedby\",\"value\":[{\"href\":\"https://example.org/schema\"}]}]" ] ;
+.
+
+_:patchLinksetRemoveType
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers _:ifMatchEtag ;
+    :body [ :constant "[{\"op\":\"remove\",\"path\":\"/linkset/0/type\"}]" ] ;
 .
 
 # URIs
@@ -1458,6 +1576,20 @@ _:acceptLwsJson
 _:acceptLinksetJson
     :key "Accept" ;
     :value [ :constant "application/linkset+json" ] ;
+.
+
+_:contentTypeJsonPatch
+    :key "Content-Type" ;
+    :value [ :constant "application/json-patch+json" ] ;
+.
+
+_:ifMatchEtag
+    :key "If-Match" ;
+    :value [
+        :single [
+            :variable "etag" ;
+        ] ;
+    ] ;
 .
 
 # Extractors
