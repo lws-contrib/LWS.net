@@ -58,7 +58,21 @@
         _:linksetHeadResponseIncludesEtagHeader ,
         _:linksetResourceSupportsPatchUsingApplicationJsonPatchJson ,
         _:serverPreservesLinksClientIsNotPermittedToModifyWhenApplyingPatch ,
-        _:deletingResourceRemovesItsAssociatedLinksetResource ;
+        _:deletingResourceRemovesItsAssociatedLinksetResource ,
+        _:serverManagedMetadataIsGeneratedAutomaticallyUponCreation ,
+        _:serverManagedUpLinkIsNotOverriddenByClientProvidedLink ,
+        _:serverManagedLinksetLinkIsNotOverriddenByClientProvidedLink ,
+        _:successfulCreationReturns201StatusCode ,
+        _:successfulCreationReturnsNewUriInLocationHeader ,
+        _:createdResourceCanBeRetrievedUsingGetOnItsNewUri ,
+        _:createResponseIncludesLinkHeaderWithRelUp ,
+        _:createResponseLinkHeaderWithRelUpTargetsParentContainer ,
+        _:createResponseIncludesLinkHeaderWithRelLinkset ,
+        _:dataResourceIsCreatedWithContentFromRequestBody ,
+        _:postWithLinkHeaderWithRelTypeContainerCreatesContainer ,
+        _:containerCreationResponseLinkRelUpTargetsParentContainer ,
+        _:containerCreationResponseIncludesLinkHeaderWithRelLinkset ,
+        _:linksetResourceIsCreatedAndPopulatedBeforeReturningSuccess ;
 ] .
 
 # Tests
@@ -956,6 +970,220 @@ _:deletingResourceRemovesItsAssociatedLinksetResource
     ] ;
 .
 
+_:serverManagedMetadataIsGeneratedAutomaticallyUponCreation
+    :testName "Server-managed metadata is generated automatically upon creation" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceLinksetLinks
+        _:getLinksetUpHrefs
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "upHrefs" ;
+            ] ;
+        ] ;
+        :greaterThan [ :constant 0 ] ;
+    ] ;
+.
+
+_:serverManagedUpLinkIsNotOverriddenByClientProvidedLink
+    :testName "Server-managed up link is not overridden by client-provided link" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceWithForgedUpLink
+        _:getTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:container ;
+    ] ;
+.
+
+_:serverManagedLinksetLinkIsNotOverriddenByClientProvidedLink
+    :testName "Server-managed linkset link is not overridden by client-provided link" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceWithForgedLinksetLink
+        _:getTextResourceLinksetLinks
+        _:getLinksetBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :matches [ :constant "(?i)^(?![\\s\\S]*example\\.org\\\\?/evil)(?=[\\s\\S]*\"up\")" ] ;
+    ] ;
+.
+
+_:successfulCreationReturns201StatusCode
+    :testName "Successful creation returns 201 status code" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceStatus
+    ) ;
+    :assert _:201 ;
+.
+
+_:successfulCreationReturnsNewUriInLocationHeader
+    :testName "Successful creation returns new URI in Location header" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "textResourceLocation" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\S+$" ] ;
+    ] ;
+.
+
+_:createdResourceCanBeRetrievedUsingGetOnItsNewUri
+    :testName "Created resource can be retrieved using GET on its new URI" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:createResponseIncludesLinkHeaderWithRelUp
+    :testName "Create response includes Link header with rel up" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :greaterThan [ :constant 0 ] ;
+    ] ;
+.
+
+_:createResponseLinkHeaderWithRelUpTargetsParentContainer
+    :testName "Create response Link header with rel up targets parent container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:container ;
+    ] ;
+.
+
+_:createResponseIncludesLinkHeaderWithRelLinkset
+    :testName "Create response includes Link header with rel linkset" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceLinksetLinks
+    ) ;
+    :assert _:linksetLink ;
+.
+
+_:dataResourceIsCreatedWithContentFromRequestBody
+    :testName "Data resource is created with content from request body" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :equals [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    ] ;
+.
+
+_:postWithLinkHeaderWithRelTypeContainerCreatesContainer
+    :testName "POST with Link header with rel type Container creates container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerType
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "containerType" ;
+            ] ;
+        ] ;
+        :equals [ :constant "Container" ] ;
+    ] ;
+.
+
+_:containerCreationResponseLinkRelUpTargetsParentContainer
+    :testName "Container creation response Link rel up targets parent container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainerUpLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "upLinks" ;
+        ] ;
+        :contains _:storageRoot ;
+    ] ;
+.
+
+_:containerCreationResponseIncludesLinkHeaderWithRelLinkset
+    :testName "Container creation response includes Link header with rel linkset" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainerLinksetLinks
+    ) ;
+    :assert _:linksetLink ;
+.
+
+_:linksetResourceIsCreatedAndPopulatedBeforeReturningSuccess
+    :testName "Linkset resource is created and populated before returning success" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResourceLinksetLinks
+        _:getLinksetStatus
+    ) ;
+    :assert _:200 ;
+.
+
 # Steps
 _:getStorageDescriptionId
     :stepName "Get storage description id" ;
@@ -1413,6 +1641,97 @@ _:getLinksetTypeHrefs
     ) ;
 .
 
+_:createTextResourceLinksetLinks
+    :stepName "Create text resource linkset links" ;
+    :request _:postTextResource ;
+    :extract (
+        _:linksetLinks
+    ) ;
+.
+
+_:getLinksetUpHrefs
+    :stepName "Get linkset up hrefs" ;
+    :request _:getLinkset ;
+    :extract (
+        [
+            :path "$.linkset[*].up[*].href" ;
+            :to "upHrefs" ;
+        ]
+    ) ;
+.
+
+_:createTextResourceWithForgedUpLink
+    :stepName "Create text resource with forged up link" ;
+    :request _:postTextResourceWithForgedUpLink ;
+    :extract (
+        _:textResourceLocation
+    ) ;
+.
+
+_:createTextResourceWithForgedLinksetLink
+    :stepName "Create text resource with forged linkset link" ;
+    :request _:postTextResourceWithForgedLinksetLink ;
+    :extract (
+        _:textResourceLocation
+    ) ;
+.
+
+_:getLinksetBody
+    :stepName "Get linkset body" ;
+    :request _:getLinkset ;
+    :extract (
+        _:body
+    ) ;
+.
+
+_:createTextResourceStatus
+    :stepName "Create text resource status" ;
+    :request _:postTextResource ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getTextResourceStatus
+    :stepName "Get text resource status" ;
+    :request _:getTextResource ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:createTextResourceUpLinks
+    :stepName "Create text resource up links" ;
+    :request _:postTextResource ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:getTextResourceBody
+    :stepName "Get text resource body" ;
+    :request _:getTextResource ;
+    :extract (
+        _:body
+    ) ;
+.
+
+_:createContainerUpLinks
+    :stepName "Create container up links" ;
+    :request _:postContainer ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:createContainerLinksetLinks
+    :stepName "Create container linkset links" ;
+    :request _:postContainer ;
+    :extract (
+        _:linksetLinks
+    ) ;
+.
+
 # Requests
 _:getStorageDescription
     :method "GET" ;
@@ -1499,6 +1818,35 @@ _:patchLinksetRemoveType
     :headers _:contentTypeJsonPatch ;
     :headers _:ifMatchEtag ;
     :body [ :constant "[{\"op\":\"remove\",\"path\":\"/linkset/0/type\"}]" ] ;
+.
+
+_:postTextResource
+    :method "POST" ;
+    :uri _:container ;
+    :headers _:contentTypeTextPlain ;
+    :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+.
+
+_:postTextResourceWithForgedUpLink
+    :method "POST" ;
+    :uri _:container ;
+    :headers _:contentTypeTextPlain ;
+    :headers _:linkForgedUp ;
+    :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+.
+
+_:postTextResourceWithForgedLinksetLink
+    :method "POST" ;
+    :uri _:container ;
+    :headers _:contentTypeTextPlain ;
+    :headers _:linkForgedLinkset ;
+    :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+.
+
+_:postContainer
+    :method "POST" ;
+    :uri _:storageRoot ;
+    :headers _:linkTypeContainer ;
 .
 
 # URIs
@@ -1592,6 +1940,16 @@ _:ifMatchEtag
     ] ;
 .
 
+_:linkForgedUp
+    :key "Link" ;
+    :value [ :constant "<https://example.org/evil>; rel=\"up\"" ] ;
+.
+
+_:linkForgedLinkset
+    :key "Link" ;
+    :value [ :constant "<https://example.org/evil>; rel=\"linkset\"" ] ;
+.
+
 # Extractors
 _:containerLocation
     :header "Location" ;
@@ -1653,6 +2011,11 @@ _:etag
     :to "etag" ;
 .
 
+_:body
+    a :BodyExtractor ;
+    :to "body" ;
+.
+
 # Assertions
 _:storageLinkTargetsStorage
     :that [
@@ -1702,4 +2065,11 @@ _:entityTag
         ] ;
     ] ;
     :matches [ :constant "^(W/)?\"[^\"]*\"$" ] ;
+.
+
+_:201
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "201" ] ;
 .
