@@ -38,6 +38,8 @@
         _:ifModifiedSinceEpochReturnsPostedBody ,
         _:ifUnmodifiedSinceLastModifiedReturns200 ,
         _:ifUnmodifiedSinceEpochReturns412 ,
+        _:putDataResourceReturns200Or204 ,
+        _:putDataResourceReplacesContent ,
         _:conditionalPutStaleIfMatchReturns412 ,
         _:conditionalPutStaleIfMatchKeepsResourceReturns200 ,
         _:conditionalPutStaleIfMatchLeavesResourceUntouched ,
@@ -66,6 +68,11 @@
         _:containerTotalItemsCountsBothMembers ,
         _:containerMemberDeleteWithCurrentIfMatchReturns204 ,
         _:containerTotalItemsCountsOneMemberAfterDelete ,
+        _:containerListingOmitsDeletedMember ,
+        _:emptyContainerDeleteReturns204 ,
+        _:deletedEmptyContainerGetReturnsNotFoundOrGone ,
+        _:parentContainerListingOmitsDeletedEmptyContainer ,
+        _:deletedDataResourceGetReturnsNotFoundOrGone ,
         _:containerGetLinksUp ,
         _:containerGetLinksStorage ,
         _:nestedContainerGetReturns200 ,
@@ -101,6 +108,7 @@
         _:createDataResourceReturnsLocation ,
         _:createDataResourceLinksUp ,
         _:secondOfTwoIdenticalCreatesReturns201 ,
+        _:twoIdenticalCreatesReturnDistinctLocations ,
         _:containerGetLinksLinkset ,
         _:dataResourceGetLinksLinkset ,
         _:containerHeadLinksLinkset ,
@@ -587,6 +595,39 @@ _:ifUnmodifiedSinceEpochReturns412
     :assert _:412 ;
 .
 
+_:putDataResourceReturns200Or204
+    :testName "PUT replaces a data resource with 200 or 204" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^(200|204)$" ] ;
+    ] ;
+.
+
+_:putDataResourceReplacesContent
+    :testName "PUT replaces the data resource content exactly" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchStatus
+        _:getTextResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :matches [ :constant "^second content$" ] ;
+    ] ;
+.
+
 _:conditionalPutStaleIfMatchReturns412
     :testName "PUT with a stale If-Match returns 412" ;
     :steps (
@@ -978,6 +1019,87 @@ _:containerTotalItemsCountsOneMemberAfterDelete
             ] ;
         ] ;
         :equals [ :constant "1" ] ;
+    ] ;
+.
+
+_:containerListingOmitsDeletedMember
+    :testName "Container listing omits a deleted member" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:deleteTextResourceIfMatchStatus
+        _:getContainerItemIds
+    ) ;
+    :assert [
+        :that [
+            :variable "itemIds" ;
+        ] ;
+        :not [ :contains _:textResource ] ;
+    ] ;
+.
+
+_:emptyContainerDeleteReturns204
+    :testName "Empty container DELETE returns 204" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:getInnerContainerETag
+        _:deleteInnerContainerStatus
+    ) ;
+    :assert _:204 ;
+.
+
+_:deletedEmptyContainerGetReturnsNotFoundOrGone
+    :testName "Deleted empty container GET returns 404 or 410" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:getInnerContainerETag
+        _:deleteInnerContainerStatus
+        _:getInnerContainerStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^(404|410)$" ] ;
+    ] ;
+.
+
+_:parentContainerListingOmitsDeletedEmptyContainer
+    :testName "Parent container listing omits a deleted empty container" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createOuterContainer
+        _:createInnerContainer
+        _:getInnerContainerETag
+        _:deleteInnerContainerStatus
+        _:getOuterContainerItemIds
+    ) ;
+    :assert [
+        :that [ :variable "itemIds" ] ;
+        :not [ :contains _:inner ] ;
+    ] ;
+.
+
+_:deletedDataResourceGetReturnsNotFoundOrGone
+    :testName "Deleted data resource GET returns 404 or 410" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:deleteTextResourceIfMatchStatus
+        _:getTextResourceStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^(404|410)$" ] ;
     ] ;
 .
 
@@ -1427,6 +1549,20 @@ _:secondOfTwoIdenticalCreatesReturns201
         _:createSecondSameBytesResource
     ) ;
     :assert _:201 ;
+.
+
+_:twoIdenticalCreatesReturnDistinctLocations
+    :testName "Two identical creates return distinct Locations" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createFirstSameBytesResource
+        _:createSecondSameBytesResource
+    ) ;
+    :assert [
+        :that [ :single [ :variable "secondSameBytesLocation" ] ] ;
+        :not [ :equals [ :single [ :variable "firstSameBytesLocation" ] ] ] ;
+    ] ;
 .
 
 _:containerGetLinksLinkset
