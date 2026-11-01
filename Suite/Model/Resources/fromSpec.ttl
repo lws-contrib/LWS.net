@@ -11,6 +11,8 @@
         _:storageDescriptionHasServiceProperty ,
         _:storageDescriptionServicesContainStorageRoot ,
         _:storageRootServiceEndpointIsUri ,
+        _:storageDescriptionServiceEntriesHaveTypeProperty ,
+        _:storageDescriptionServiceEntriesHaveServiceEndpointProperty ,
         _:getDataResourceLinksStorage ,
         _:getContainerLinksStorage ,
         _:headDataResourceLinksStorage ,
@@ -72,7 +74,10 @@
         _:postWithLinkHeaderWithRelTypeContainerCreatesContainer ,
         _:containerCreationResponseLinkRelUpTargetsParentContainer ,
         _:containerCreationResponseIncludesLinkHeaderWithRelLinkset ,
-        _:linksetResourceIsCreatedAndPopulatedBeforeReturningSuccess ;
+        _:linksetResourceIsCreatedAndPopulatedBeforeReturningSuccess ,
+        _:serverGeneratesUniqueIdentifierWhenNoHintIsProvided ,
+        _:getDataResourceReturnsContentTypeMatchingStoredMediaType ,
+        _:getDataResourceResponseIncludesLinkHeaderWithRelType ;
 ] .
 
 # Tests
@@ -190,6 +195,38 @@ _:storageRootServiceEndpointIsUri
             ] ;
         ] ;
         :matches [ :constant "^https?://.+" ] ;
+    ] ;
+.
+
+_:storageDescriptionServiceEntriesHaveTypeProperty
+    :testName "Storage description service entries have type property" ;
+    :specification "https://www.w3.org/TR/lws10-core/#storage-description-data-model"^^xsd:anyURI ;
+    :steps (
+        _:getServicesWhenAllHaveType
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "servicesAllHavingType" ;
+            ] ;
+        ] ;
+        :greaterThan [ :constant 0 ] ;
+    ] ;
+.
+
+_:storageDescriptionServiceEntriesHaveServiceEndpointProperty
+    :testName "Storage description service entries have serviceEndpoint property" ;
+    :specification "https://www.w3.org/TR/lws10-core/#storage-description-data-model"^^xsd:anyURI ;
+    :steps (
+        _:getServicesWhenAllHaveServiceEndpoint
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "servicesAllHavingServiceEndpoint" ;
+            ] ;
+        ] ;
+        :greaterThan [ :constant 0 ] ;
     ] ;
 .
 
@@ -345,6 +382,7 @@ _:getNonRootDataResourceLinksParentContainerAsUp
     :testName "GET non-root data resource links parent container as up" ;
     :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -363,6 +401,7 @@ _:getNonRootContainerLinksParentContainerAsUp
     :testName "GET non-root container links parent container as up" ;
     :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -380,6 +419,7 @@ _:headNonRootDataResourceLinksParentContainerAsUp
     :testName "HEAD non-root data resource links parent container as up" ;
     :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -398,6 +438,7 @@ _:headNonRootContainerLinksParentContainerAsUp
     :testName "HEAD non-root container links parent container as up" ;
     :specification "https://www.w3.org/TR/lws10-core/#containment"^^xsd:anyURI ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -651,6 +692,7 @@ _:emptyContainerItemsIsEmptyArray
 _:containedResourceDescriptionHasIdProperty
     :testName "Contained resource description has id property" ;
     :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -670,6 +712,7 @@ _:containedResourceDescriptionHasIdProperty
 _:containedResourceDescriptionIdIsUriOfContainedResource
     :testName "Contained resource description id is URI of contained resource" ;
     :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -692,6 +735,7 @@ _:containedResourceDescriptionIdIsUriOfContainedResource
 _:containedDataResourceDescriptionTypeEqualsOrContainsDataResource
     :testName "Contained data resource description type equals or contains DataResource" ;
     :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -711,6 +755,7 @@ _:containedDataResourceDescriptionTypeEqualsOrContainsDataResource
 _:containedContainerDescriptionTypeEqualsOrContainsContainer
     :testName "Contained container description type equals or contains Container" ;
     :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -730,6 +775,7 @@ _:containedContainerDescriptionTypeEqualsOrContainsContainer
 _:containedDataResourceDescriptionFormatIsMediaTypeOfDataResource
     :testName "Contained data resource description format is media type of data resource" ;
     :specification "https://www.w3.org/TR/lws10-core/#contained-resource-description"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -774,6 +820,7 @@ _:containerMetadataLinksAreAvailableAsStandaloneResource
 _:linksetIsDiscoverableViaLinkHeaderWithRelLinkset
     :testName "Linkset is discoverable via Link header with rel linkset" ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -786,6 +833,7 @@ _:linksetIsDiscoverableViaLinkHeaderWithRelLinkset
 _:containerLinksetIsDiscoverableViaLinkHeaderWithRelLinkset
     :testName "Container linkset is discoverable via Link header with rel linkset" ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -1058,6 +1106,7 @@ _:successfulCreationReturnsNewUriInLocationHeader
 _:createdResourceCanBeRetrievedUsingGetOnItsNewUri
     :testName "Created resource can be retrieved using GET on its new URI" ;
     :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -1115,6 +1164,7 @@ _:createResponseIncludesLinkHeaderWithRelLinkset
 _:dataResourceIsCreatedWithContentFromRequestBody
     :testName "Data resource is created with content from request body" ;
     :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -1184,6 +1234,47 @@ _:linksetResourceIsCreatedAndPopulatedBeforeReturningSuccess
     :assert _:200 ;
 .
 
+_:serverGeneratesUniqueIdentifierWhenNoHintIsProvided
+    :testName "Server generates unique identifier when no hint is provided" ;
+    :specification "https://www.w3.org/TR/lws10-core/#create-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:createSecondTextResource
+    ) ;
+    :assert [
+        :that _:textResource ;
+        :not [
+            :equals _:secondTextResource ;
+        ] ;
+    ] ;
+.
+
+_:getDataResourceReturnsContentTypeMatchingStoredMediaType
+    :testName "GET data resource returns Content-Type matching stored media type" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceContentType
+    ) ;
+    :assert _:textPlainContentType ;
+.
+
+_:getDataResourceResponseIncludesLinkHeaderWithRelType
+    :testName "GET data resource response includes Link header with rel type" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceTypeLinks
+    ) ;
+    :assert _:typeLink ;
+.
+
 # Steps
 _:getStorageDescriptionId
     :stepName "Get storage description id" ;
@@ -1214,6 +1305,28 @@ _:getStorageDescriptionServices
         [
             :path "$.service[*]" ;
             :to "services" ;
+        ]
+    ) ;
+.
+
+_:getServicesWhenAllHaveServiceEndpoint
+    :stepName "Get services when all have serviceEndpoint" ;
+    :request _:getStorageDescription ;
+    :extract (
+        [
+            :path "$.service[?count($.service[?!@.serviceEndpoint]) == 0]" ;
+            :to "servicesAllHavingServiceEndpoint" ;
+        ]
+    ) ;
+.
+
+_:getServicesWhenAllHaveType
+    :stepName "Get services when all have type" ;
+    :request _:getStorageDescription ;
+    :extract (
+        [
+            :path "$.service[?count($.service[?!@.type]) == 0]" ;
+            :to "servicesAllHavingType" ;
         ]
     ) ;
 .
@@ -1732,6 +1845,22 @@ _:createContainerLinksetLinks
     ) ;
 .
 
+_:getTextResourceContentType
+    :stepName "Get text resource Content-Type" ;
+    :request _:getTextResource ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:getTextResourceTypeLinks
+    :stepName "Get text resource type links" ;
+    :request _:getTextResource ;
+    :extract (
+        _:typeLinks
+    ) ;
+.
+
 # Requests
 _:getStorageDescription
     :method "GET" ;
@@ -2016,6 +2145,11 @@ _:body
     :to "body" ;
 .
 
+_:typeLinks
+    :link "type" ;
+    :to "typeLinks" ;
+.
+
 # Assertions
 _:storageLinkTargetsStorage
     :that [
@@ -2072,4 +2206,22 @@ _:201
         :variable "status" ;
     ] ;
     :equals [ :constant "201" ] ;
+.
+
+_:textPlainContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :matches [ :constant "(?i)^text/plain\\s*(;|$)" ] ;
+.
+
+_:typeLink
+    :that [
+        :count [
+            :variable "typeLinks" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
 .
