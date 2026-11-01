@@ -137,6 +137,16 @@
         _:containerLinksetReturns200 ,
         _:containerLinksetReturnsLinksetMediaType ,
         _:containerLinksetHasLinksetArray ,
+        _:linksetGoneAfterResourceDeleteReturnsNotFoundOrGone ,
+        _:linksetPatchRedirectingUpReturns4xx ,
+        _:resourceUpLinkNamesContainerAfterForgedUpPatch ,
+        _:resourceUpLinkOmitsForgedParentAfterForgedUpPatch ,
+        _:linksetPatchReplacingArrayReturns2xxOr4xx ,
+        _:linksetAfterArrayReplacePatchReturns200 ,
+        _:linksetAfterArrayReplacePatchReturnsLinksetMediaType ,
+        _:linksetAfterArrayReplacePatchHasLinksetArray ,
+        _:linksetJsonPatchReturns200Or204 ,
+        _:linksetJsonPatchAddsLicense ,
         _:containerHeadLinksUp ,
         _:leafUpLinkNamesInnerContainer ,
         _:innerContainerListsLeaf ,
@@ -1986,6 +1996,151 @@ _:containerLinksetHasLinksetArray
     :assert _:linksetArray ;
 .
 
+_:linksetGoneAfterResourceDeleteReturnsNotFoundOrGone
+    :testName "Linkset GET after its resource is deleted returns 404 or 410" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:deleteTextResourceIfMatchStatus
+        _:getLinksetStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^(404|410)$" ] ;
+    ] ;
+.
+
+_:linksetPatchRedirectingUpReturns4xx
+    :testName "Linkset PATCH redirecting up to a missing container returns 4xx" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetForgedUpStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^4\\d\\d$" ] ;
+    ] ;
+.
+
+_:resourceUpLinkNamesContainerAfterForgedUpPatch
+    :testName "Resource up link still names its container after a forged up PATCH" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetForgedUpStatus
+        _:getTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "upLinks" ;
+            ] ;
+        ] ;
+        :equals _:container ;
+    ] ;
+.
+
+_:resourceUpLinkOmitsForgedParentAfterForgedUpPatch
+    :testName "Resource up link omits the forged parent after a forged up PATCH" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetForgedUpStatus
+        _:getTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [ :variable "upLinks" ] ;
+        :not [ :contains [ :constant "https://linkset.invalid/forged-parent/" ] ] ;
+    ] ;
+.
+
+_:linksetPatchReplacingArrayReturns2xxOr4xx
+    :testName "Linkset PATCH replacing the linkset array with a string returns 2xx or 4xx" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetReplaceArrayStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^[24]\\d\\d$" ] ;
+    ] ;
+.
+
+_:linksetAfterArrayReplacePatchReturns200
+    :testName "Linkset GET after a PATCH replacing the linkset array returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetReplaceArrayStatus
+        _:getLinksetStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:linksetAfterArrayReplacePatchReturnsLinksetMediaType
+    :testName "Linkset GET after a PATCH replacing the linkset array returns linkset media type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetReplaceArrayStatus
+        _:getLinksetContentType
+    ) ;
+    :assert _:linksetJsonContentType ;
+.
+
+_:linksetAfterArrayReplacePatchHasLinksetArray
+    :testName "Linkset after a PATCH replacing the linkset array has linkset array" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:patchLinksetReplaceArrayStatus
+        _:getLinksetMembers
+    ) ;
+    :assert _:linksetArray ;
+.
+
+_:linksetJsonPatchReturns200Or204
+    :testName "Linkset JSON Patch with a current If-Match returns 200 or 204" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseIfMatchStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^(200|204)$" ] ;
+    ] ;
+.
+
+_:linksetJsonPatchAddsLicense
+    :testName "Linkset JSON Patch adds a license link" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseIfMatchStatus
+        _:getLinksetLicenseHrefs
+    ) ;
+    :assert [
+        :that [ :variable "linksetLicenseHrefs" ] ;
+        :contains [ :constant "https://creativecommons.org/licenses/by/4.0/" ] ;
+    ] ;
+.
+
 _:containerHeadLinksUp
     :testName "Container HEAD links up" ;
     :steps (
@@ -3319,6 +3474,46 @@ _:getLinksetETag
     ) ;
 .
 
+_:patchLinksetForgedUpStatus
+    :stepName "Patch linkset forged up status" ;
+    :request _:patchLinksetForgedUp ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getTextResourceUpLinks
+    :stepName "Get text resource up links" ;
+    :request _:getTextResource ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:patchLinksetReplaceArrayStatus
+    :stepName "Patch linkset replace array status" ;
+    :request _:patchLinksetReplaceArray ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:patchLinksetLicenseIfMatchStatus
+    :stepName "Patch linkset license If-Match status" ;
+    :request _:patchLinksetLicenseIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getLinksetLicenseHrefs
+    :stepName "Get linkset license hrefs" ;
+    :request _:getLinkset ;
+    :extract (
+        _:linksetLicenseHrefs
+    ) ;
+.
+
 _:headContainerUpLinks
     :stepName "Head container up links" ;
     :request _:headContainer ;
@@ -3561,6 +3756,35 @@ _:patchLinksetStaleIfMatch
     :headers [
         :key "If-Match" ;
         :value [ :constant "\"touchstone-stale-etag\"" ] ;
+    ] ;
+    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ] ;
+.
+
+_:patchLinksetForgedUp
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/up\",\"value\":[{\"href\":\"https://linkset.invalid/forged-parent/\"}]}]" ] ;
+.
+
+_:patchLinksetReplaceArray
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/linkset\",\"value\":\"not a linkset\"}]" ] ;
+.
+
+_:patchLinksetLicenseIfMatch
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
     ] ;
     :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ] ;
 .
@@ -4089,6 +4313,11 @@ _:linksetLinks
 _:linksetMembers
     :path "$.linkset" ;
     :to "linksetMembers" ;
+.
+
+_:linksetLicenseHrefs
+    :path "$.linkset[*].license[*].href" ;
+    :to "linksetLicenseHrefs" ;
 .
 
 _:jsonTitle
