@@ -77,7 +77,22 @@
         _:linksetResourceIsCreatedAndPopulatedBeforeReturningSuccess ,
         _:serverGeneratesUniqueIdentifierWhenNoHintIsProvided ,
         _:getDataResourceReturnsContentTypeMatchingStoredMediaType ,
-        _:getDataResourceResponseIncludesLinkHeaderWithRelType ;
+        _:getDataResourceResponseIncludesLinkHeaderWithRelType ,
+        _:serverSupportsRangeRequestsStatus206 ,
+        _:serverSupportsRangeRequestsRequestedBytes ,
+        _:serverSupportsRangeRequestsContentRange ,
+        _:getDataResourceResponseIncludesEtagHeader ,
+        _:getContainerResponseIncludesEtagHeader ,
+        _:getContainerResponseLinkHeaderWithRelTypeIndicatesContainer ,
+        _:headContainerLinkHeaderWithRelTypeIndicatesContainer ,
+        _:serverSupportsHeadForDataResources ,
+        _:serverSupportsHeadForContainers ,
+        _:headDataResourceReturnsSameContentTypeHeaderAsGet ,
+        _:headContainerReturnsSameContentTypeHeaderAsGet ,
+        _:headDataResourceReturnsSameEtagHeaderAsGet ,
+        _:headContainerReturnsSameEtagHeaderAsGet ,
+        _:headDataResourceReturnsSameLinkHeaderWithRelLinksetAsGet ,
+        _:headContainerReturnsSameLinkHeaderWithRelLinksetAsGet ;
 ] .
 
 # Tests
@@ -1275,6 +1290,207 @@ _:getDataResourceResponseIncludesLinkHeaderWithRelType
     :assert _:typeLink ;
 .
 
+_:serverSupportsRangeRequestsStatus206
+    :testName "Server supports range requests: status 206" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceFirstFourBytesStatus
+    ) ;
+    :assert _:206 ;
+.
+
+_:serverSupportsRangeRequestsRequestedBytes
+    :testName "Server supports range requests: requested bytes" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceFirstFourBytesBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :equals [ :constant "0123" ] ;
+    ] ;
+.
+
+_:serverSupportsRangeRequestsContentRange
+    :testName "Server supports range requests: Content-Range" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getDigitsResourceFirstFourBytesContentRange
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "contentRange" ;
+            ] ;
+        ] ;
+        :equals [ :constant "bytes 0-3/10" ] ;
+    ] ;
+.
+
+_:getDataResourceResponseIncludesEtagHeader
+    :testName "GET data resource response includes ETag header" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceEtag
+    ) ;
+    :assert _:entityTag ;
+.
+
+_:getContainerResponseIncludesEtagHeader
+    :testName "GET container response includes ETag header" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerEtag
+    ) ;
+    :assert _:entityTag ;
+.
+
+_:getContainerResponseLinkHeaderWithRelTypeIndicatesContainer
+    :testName "GET container response Link header with rel type indicates container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerTypeLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "typeLinks" ;
+        ] ;
+        :contains [ :constant "https://www.w3.org/ns/lws#Container" ] ;
+    ] ;
+.
+
+_:headContainerLinkHeaderWithRelTypeIndicatesContainer
+    :testName "HEAD container Link header with rel type indicates container" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:headContainerTypeLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "typeLinks" ;
+        ] ;
+        :contains [ :constant "https://www.w3.org/ns/lws#Container" ] ;
+    ] ;
+.
+
+_:serverSupportsHeadForDataResources
+    :testName "Server supports HEAD for data resources" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:headTextResourceStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:serverSupportsHeadForContainers
+    :testName "Server supports HEAD for containers" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:headContainerStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:headDataResourceReturnsSameContentTypeHeaderAsGet
+    :testName "HEAD data resource returns same Content-Type header as GET" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceContentType
+        _:headTextResourceContentType
+    ) ;
+    :assert _:headContentTypeEqualsGetContentType ;
+.
+
+_:headContainerReturnsSameContentTypeHeaderAsGet
+    :testName "HEAD container returns same Content-Type header as GET" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerContentType
+        _:headContainerContentType
+    ) ;
+    :assert _:headContentTypeEqualsGetContentType ;
+.
+
+_:headDataResourceReturnsSameEtagHeaderAsGet
+    :testName "HEAD data resource returns same ETag header as GET" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceEtag
+        _:headTextResourceEtag
+    ) ;
+    :assert _:headEtagEqualsGetEtag ;
+.
+
+_:headContainerReturnsSameEtagHeaderAsGet
+    :testName "HEAD container returns same ETag header as GET" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerEtag
+        _:headContainerEtag
+    ) ;
+    :assert _:headEtagEqualsGetEtag ;
+.
+
+_:headDataResourceReturnsSameLinkHeaderWithRelLinksetAsGet
+    :testName "HEAD data resource returns same Link header with rel linkset as GET" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:headTextResourceLinksetLinks
+    ) ;
+    :assert _:headLinksetLinkEqualsGetLinksetLink ;
+.
+
+_:headContainerReturnsSameLinkHeaderWithRelLinksetAsGet
+    :testName "HEAD container returns same Link header with rel linkset as GET" ;
+    :specification "https://www.w3.org/TR/lws10-core/#read-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerLinksetLinks
+        _:headContainerLinksetLinks
+    ) ;
+    :assert _:headLinksetLinkEqualsGetLinksetLink ;
+.
+
 # Steps
 _:getStorageDescriptionId
     :stepName "Get storage description id" ;
@@ -1861,6 +2077,147 @@ _:getTextResourceTypeLinks
     ) ;
 .
 
+_:createDigitsResource
+    :stepName "Create digits resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body [ :constant "0123456789" ] ;
+    ] ;
+    :extract (
+        _:digitsResourceLocation
+    ) ;
+.
+
+_:getDigitsResourceFirstFourBytesStatus
+    :stepName "Get digits resource first four bytes status" ;
+    :request _:getDigitsResourceFirstFourBytes ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getDigitsResourceFirstFourBytesBody
+    :stepName "Get digits resource first four bytes body" ;
+    :request _:getDigitsResourceFirstFourBytes ;
+    :extract (
+        _:body
+    ) ;
+.
+
+_:getDigitsResourceFirstFourBytesContentRange
+    :stepName "Get digits resource first four bytes Content-Range" ;
+    :request _:getDigitsResourceFirstFourBytes ;
+    :extract (
+        _:contentRange
+    ) ;
+.
+
+_:getTextResourceEtag
+    :stepName "Get text resource ETag" ;
+    :request _:getTextResource ;
+    :extract (
+        _:etag
+    ) ;
+.
+
+_:getContainerEtag
+    :stepName "Get container ETag" ;
+    :request _:getContainer ;
+    :extract (
+        _:etag
+    ) ;
+.
+
+_:getContainerTypeLinks
+    :stepName "Get container type links" ;
+    :request _:getContainer ;
+    :extract (
+        _:typeLinks
+    ) ;
+.
+
+_:headContainerTypeLinks
+    :stepName "Head container type links" ;
+    :request _:headContainer ;
+    :extract (
+        _:typeLinks
+    ) ;
+.
+
+_:headTextResourceStatus
+    :stepName "Head text resource status" ;
+    :request _:headTextResource ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:headContainerStatus
+    :stepName "Head container status" ;
+    :request _:headContainer ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:headTextResourceContentType
+    :stepName "Head text resource Content-Type" ;
+    :request _:headTextResource ;
+    :extract (
+        _:headContentType
+    ) ;
+.
+
+_:getContainerContentType
+    :stepName "Get container Content-Type" ;
+    :request _:getContainer ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:headContainerContentType
+    :stepName "Head container Content-Type" ;
+    :request _:headContainer ;
+    :extract (
+        _:headContentType
+    ) ;
+.
+
+_:headTextResourceEtag
+    :stepName "Head text resource ETag" ;
+    :request _:headTextResource ;
+    :extract (
+        _:headEtag
+    ) ;
+.
+
+_:headContainerEtag
+    :stepName "Head container ETag" ;
+    :request _:headContainer ;
+    :extract (
+        _:headEtag
+    ) ;
+.
+
+_:headTextResourceLinksetLinks
+    :stepName "Head text resource linkset links" ;
+    :request _:headTextResource ;
+    :extract (
+        _:headLinksetLinks
+    ) ;
+.
+
+_:headContainerLinksetLinks
+    :stepName "Head container linkset links" ;
+    :request _:headContainer ;
+    :extract (
+        _:headLinksetLinks
+    ) ;
+.
+
 # Requests
 _:getStorageDescription
     :method "GET" ;
@@ -1978,6 +2335,12 @@ _:postContainer
     :headers _:linkTypeContainer ;
 .
 
+_:getDigitsResourceFirstFourBytes
+    :method "GET" ;
+    :uri _:digitsResource ;
+    :headers _:rangeFirstFourBytes ;
+.
+
 # URIs
 _:storage
     :variable "baseUri" ;
@@ -2034,6 +2397,15 @@ _:linkset
     ] ;
 .
 
+_:digitsResource
+    :base _:container ;
+    :relative [
+        :single [
+            :variable "digitsResourceLocation" ;
+        ] ;
+    ] ;
+.
+
 # Headers
 _:linkTypeContainer
     :key "Link" ;
@@ -2077,6 +2449,11 @@ _:linkForgedUp
 _:linkForgedLinkset
     :key "Link" ;
     :value [ :constant "<https://example.org/evil>; rel=\"linkset\"" ] ;
+.
+
+_:rangeFirstFourBytes
+    :key "Range" ;
+    :value [ :constant "bytes=0-3" ] ;
 .
 
 # Extractors
@@ -2148,6 +2525,31 @@ _:body
 _:typeLinks
     :link "type" ;
     :to "typeLinks" ;
+.
+
+_:digitsResourceLocation
+    :header "Location" ;
+    :to "digitsResourceLocation" ;
+.
+
+_:contentRange
+    :header "Content-Range" ;
+    :to "contentRange" ;
+.
+
+_:headContentType
+    :header "Content-Type" ;
+    :to "headContentType" ;
+.
+
+_:headEtag
+    :header "ETag" ;
+    :to "headEtag" ;
+.
+
+_:headLinksetLinks
+    :link "linkset" ;
+    :to "headLinksetLinks" ;
 .
 
 # Assertions
@@ -2224,4 +2626,50 @@ _:typeLink
         ] ;
     ] ;
     :greaterThan [ :constant 0 ] ;
+.
+
+_:206
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "206" ] ;
+.
+
+_:headContentTypeEqualsGetContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :equals [
+        :single [
+            :variable "headContentType" ;
+        ] ;
+    ] ;
+.
+
+_:headEtagEqualsGetEtag
+    :that [
+        :single [
+            :variable "etag" ;
+        ] ;
+    ] ;
+    :equals [
+        :single [
+            :variable "headEtag" ;
+        ] ;
+    ] ;
+.
+
+_:headLinksetLinkEqualsGetLinksetLink
+    :that [
+        :single [
+            :variable "linksetLinks" ;
+        ] ;
+    ] ;
+    :equals [
+        :single [
+            :variable "headLinksetLinks" ;
+        ] ;
+    ] ;
 .
