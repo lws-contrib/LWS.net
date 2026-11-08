@@ -92,7 +92,20 @@
         _:headDataResourceReturnsSameEtagHeaderAsGet ,
         _:headContainerReturnsSameEtagHeaderAsGet ,
         _:headDataResourceReturnsSameLinkHeaderWithRelLinksetAsGet ,
-        _:headContainerReturnsSameLinkHeaderWithRelLinksetAsGet ;
+        _:headContainerReturnsSameLinkHeaderWithRelLinksetAsGet ,
+        _:putOnResourceUriHasNoDefaultImpactOnAssociatedLinksetResource ,
+        _:putOnResourceUriWithLinkHeaderSucceeds ,
+        _:patchOnResourceUriHasNoDefaultImpactOnAssociatedLinksetResource ,
+        _:patchOnResourceUriWithLinkHeaderSucceeds ,
+        _:serverIgnoresPreferSetLinksetOrRespondsWith501NotImplemented ,
+        _:putToResourceUriReplacesFullResourceWithNewContent ,
+        _:successfulPutRespondsWith200OkOr204NoContent ,
+        _:putWithMatchingIfMatchReplacesContentWithProvidedJson ,
+        _:putWithNonMatchingIfMatchRespondsWith412PreconditionFailed ,
+        _:patchWithInvalidPayloadRespondsWith400BadRequest ,
+        _:serverMinimallySupportsJsonPatchApplicationJsonPatchJson ,
+        _:linksetPatchWithFailingPreconditionIsRejectedWith412PreconditionFailed ,
+        _:putIsIdempotentForExistingResources ;
 ] .
 
 # Tests
@@ -975,6 +988,7 @@ _:linksetHeadResponseIncludesEtagHeader
 _:linksetResourceSupportsPatchUsingApplicationJsonPatchJson
     :testName "Linkset resource supports PATCH using application/json-patch+json" ;
     :specification "https://www.w3.org/TR/lws10-core/#metadata-0"^^xsd:anyURI ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
@@ -1489,6 +1503,228 @@ _:headContainerReturnsSameLinkHeaderWithRelLinksetAsGet
         _:headContainerLinksetLinks
     ) ;
     :assert _:headLinksetLinkEqualsGetLinksetLink ;
+.
+
+_:putOnResourceUriHasNoDefaultImpactOnAssociatedLinksetResource
+    :testName "PUT on resource URI has no default impact on associated linkset resource" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:putTextResourceReplacingContentWithLinkHeader
+        _:getLinksetBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :not [ :matches [ :constant "example\\.org\\?/s" ] ] ;
+    ] ;
+.
+
+_:putOnResourceUriWithLinkHeaderSucceeds
+    :testName "PUT on resource URI with Link header succeeds" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:putTextResourceReplacingContentWithLinkHeader
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :matches [ :constant "^(200|204)$" ] ;
+    ] ;
+.
+
+_:patchOnResourceUriHasNoDefaultImpactOnAssociatedLinksetResource
+    :testName "PATCH on resource URI has no default impact on associated linkset resource" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:getJsonResourceLinksetLinks
+        _:patchJsonResourceReplacingValueWithLinkHeader
+        _:getLinksetBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :not [ :matches [ :constant "example\\.org\\?/s" ] ] ;
+    ] ;
+.
+
+_:patchOnResourceUriWithLinkHeaderSucceeds
+    :testName "PATCH on resource URI with Link header succeeds" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:getJsonResourceLinksetLinks
+        _:patchJsonResourceReplacingValueWithLinkHeader
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :matches [ :constant "^(200|204)$" ] ;
+    ] ;
+.
+
+_:serverIgnoresPreferSetLinksetOrRespondsWith501NotImplemented
+    :testName "Server ignores Prefer set-linkset or responds with 501 Not Implemented" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:putTextResourceReplacingContentWithPreferSetLinkset
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :matches [ :constant "^(200|204|501)$" ] ;
+    ] ;
+.
+
+_:putToResourceUriReplacesFullResourceWithNewContent
+    :testName "PUT to resource URI replaces full resource with new content" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:putTextResourceReplacingContent
+        _:getTextResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :equals [ :constant "new content" ] ;
+    ] ;
+.
+
+_:successfulPutRespondsWith200OkOr204NoContent
+    :testName "Successful PUT responds with 200 OK or 204 No Content" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:putTextResourceReplacingContent
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :matches [ :constant "^(200|204)$" ] ;
+    ] ;
+.
+
+_:putWithMatchingIfMatchReplacesContentWithProvidedJson
+    :testName "PUT with matching If-Match replaces content with provided JSON" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:getJsonResourceEtag
+        _:putJsonResourceReplacingContent
+        _:getJsonResourceCity
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "city" ;
+            ] ;
+        ] ;
+        :equals [ :constant "New London" ] ;
+    ] ;
+.
+
+_:putWithNonMatchingIfMatchRespondsWith412PreconditionFailed
+    :testName "PUT with non-matching If-Match responds with 412 Precondition Failed" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:putTextResourceReplacingContentWithBogusIfMatch
+    ) ;
+    :assert _:412 ;
+.
+
+_:patchWithInvalidPayloadRespondsWith400BadRequest
+    :testName "PATCH with invalid payload responds with 400 Bad Request" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:patchJsonResourceWithInvalidPayload
+    ) ;
+    :assert _:400 ;
+.
+
+_:serverMinimallySupportsJsonPatchApplicationJsonPatchJson
+    :testName "Server minimally supports JSON Patch application/json-patch+json" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:patchJsonResourceReplacingValue
+        _:getJsonResourceAValue
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "a" ;
+            ] ;
+        ] ;
+        :equals [ :constant "2" ] ;
+    ] ;
+.
+
+_:linksetPatchWithFailingPreconditionIsRejectedWith412PreconditionFailed
+    :testName "Linkset PATCH with failing precondition is rejected with 412 Precondition Failed" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceLinksetLinks
+        _:patchLinksetAddingDescribedByWithBogusIfMatch
+    ) ;
+    :assert _:412 ;
+.
+
+_:putIsIdempotentForExistingResources
+    :testName "PUT is idempotent for existing resources" ;
+    :specification "https://www.w3.org/TR/lws10-core/#update-resource"^^xsd:anyURI ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:putTextResourceReplacingContent
+        _:putTextResourceReplacingContent
+    ) ;
+    :assert [
+        :that [
+            :variable "status" ;
+        ] ;
+        :matches [ :constant "^(200|204)$" ] ;
+    ] ;
 .
 
 # Steps
@@ -2218,6 +2454,124 @@ _:headContainerLinksetLinks
     ) ;
 .
 
+_:putTextResourceReplacingContentWithLinkHeader
+    :stepName "Put text resource replacing content with Link header" ;
+    :request _:putTextResourceReplaceContentWithLinkHeader ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:createJsonResource
+    :stepName "Create JSON resource" ;
+    :request _:postJsonResource ;
+    :extract (
+        _:jsonResourceLocation
+    ) ;
+.
+
+_:getJsonResourceLinksetLinks
+    :stepName "Get JSON resource linkset links" ;
+    :request _:getJsonResource ;
+    :extract (
+        _:linksetLinks
+    ) ;
+.
+
+_:patchJsonResourceReplacingValueWithLinkHeader
+    :stepName "Patch JSON resource replacing value with Link header" ;
+    :request _:patchJsonResourceReplaceValueWithLinkHeader ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:putTextResourceReplacingContentWithPreferSetLinkset
+    :stepName "Put text resource replacing content with Prefer set-linkset" ;
+    :request _:putTextResourceReplaceContentWithPreferSetLinkset ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:putTextResourceReplacingContent
+    :stepName "Put text resource replacing content" ;
+    :request _:putTextResourceReplaceContent ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getJsonResourceEtag
+    :stepName "Get JSON resource ETag" ;
+    :request _:getJsonResource ;
+    :extract (
+        _:etag
+    ) ;
+.
+
+_:getJsonResourceCity
+    :stepName "Get JSON resource city" ;
+    :request _:getJsonResource ;
+    :extract (
+        [
+            :path "$.city" ;
+            :to "city" ;
+        ]
+    ) ;
+.
+
+_:putJsonResourceReplacingContent
+    :stepName "Put JSON resource replacing content" ;
+    :request _:putJsonResourceReplaceContent ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:putTextResourceReplacingContentWithBogusIfMatch
+    :stepName "Put text resource replacing content with bogus If-Match" ;
+    :request _:putTextResourceReplaceContentWithBogusIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:patchJsonResourceWithInvalidPayload
+    :stepName "Patch JSON resource with invalid payload" ;
+    :request _:patchJsonResourceInvalidPayload ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:patchJsonResourceReplacingValue
+    :stepName "Patch JSON resource replacing value" ;
+    :request _:patchJsonResourceReplaceValue ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getJsonResourceAValue
+    :stepName "Get JSON resource a value" ;
+    :request _:getJsonResource ;
+    :extract (
+        [
+            :path "$.a" ;
+            :to "a" ;
+        ]
+    ) ;
+.
+
+_:patchLinksetAddingDescribedByWithBogusIfMatch
+    :stepName "Patch linkset adding describedby with bogus If-Match" ;
+    :request _:patchLinksetAddDescribedByWithBogusIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
 # Requests
 _:getStorageDescription
     :method "GET" ;
@@ -2341,6 +2695,88 @@ _:getDigitsResourceFirstFourBytes
     :headers _:rangeFirstFourBytes ;
 .
 
+_:putTextResourceReplaceContentWithLinkHeader
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers _:linkDescribedBy ;
+    :body [ :constant "new content" ] ;
+.
+
+_:postJsonResource
+    :method "POST" ;
+    :uri _:container ;
+    :headers _:contentTypeApplicationJson ;
+    :body [ :constant "{\"a\":1}" ] ;
+.
+
+_:getJsonResource
+    :method "GET" ;
+    :uri _:jsonResource ;
+.
+
+_:patchJsonResourceReplaceValueWithLinkHeader
+    :method "PATCH" ;
+    :uri _:jsonResource ;
+    :headers _:contentTypeJsonPatch ;
+    :headers _:linkDescribedBy ;
+    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/a\",\"value\":2}]" ] ;
+.
+
+_:putTextResourceReplaceContentWithPreferSetLinkset
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers _:preferSetLinkset ;
+    :headers _:linkDescribedBy ;
+    :body [ :constant "new content" ] ;
+.
+
+_:putTextResourceReplaceContent
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :body [ :constant "new content" ] ;
+.
+
+_:putJsonResourceReplaceContent
+    :method "PUT" ;
+    :uri _:jsonResource ;
+    :headers _:contentTypeApplicationJson ;
+    :headers _:ifMatchEtag ;
+    :body [ :constant "{\"name\":\"Alice\",\"age\":30,\"city\":\"New London\",\"state\":\"Connecticut\"}" ] ;
+.
+
+_:putTextResourceReplaceContentWithBogusIfMatch
+    :method "PUT" ;
+    :uri _:textResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers _:ifMatchBogus ;
+    :body [ :constant "new content" ] ;
+.
+
+_:patchJsonResourceInvalidPayload
+    :method "PATCH" ;
+    :uri _:jsonResource ;
+    :headers _:contentTypeJsonPatch ;
+    :body [ :constant "not json" ] ;
+.
+
+_:patchJsonResourceReplaceValue
+    :method "PATCH" ;
+    :uri _:jsonResource ;
+    :headers _:contentTypeJsonPatch ;
+    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/a\",\"value\":2}]" ] ;
+.
+
+_:patchLinksetAddDescribedByWithBogusIfMatch
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers _:ifMatchBogus ;
+    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/describedby\",\"value\":[{\"href\":\"https://example.org/schema\"}]}]" ] ;
+.
+
 # URIs
 _:storage
     :variable "baseUri" ;
@@ -2406,6 +2842,15 @@ _:digitsResource
     ] ;
 .
 
+_:jsonResource
+    :base _:container ;
+    :relative [
+        :single [
+            :variable "jsonResourceLocation" ;
+        ] ;
+    ] ;
+.
+
 # Headers
 _:linkTypeContainer
     :key "Link" ;
@@ -2454,6 +2899,26 @@ _:linkForgedLinkset
 _:rangeFirstFourBytes
     :key "Range" ;
     :value [ :constant "bytes=0-3" ] ;
+.
+
+_:linkDescribedBy
+    :key "Link" ;
+    :value [ :constant "<https://example.org/s>; rel=\"describedby\"" ] ;
+.
+
+_:contentTypeApplicationJson
+    :key "Content-Type" ;
+    :value [ :constant "application/json" ] ;
+.
+
+_:preferSetLinkset
+    :key "Prefer" ;
+    :value [ :constant "set-linkset" ] ;
+.
+
+_:ifMatchBogus
+    :key "If-Match" ;
+    :value [ :constant "\"bogus\"" ] ;
 .
 
 # Extractors
@@ -2550,6 +3015,11 @@ _:headEtag
 _:headLinksetLinks
     :link "linkset" ;
     :to "headLinksetLinks" ;
+.
+
+_:jsonResourceLocation
+    :header "Location" ;
+    :to "jsonResourceLocation" ;
 .
 
 # Assertions
@@ -2672,4 +3142,18 @@ _:headLinksetLinkEqualsGetLinksetLink
             :variable "headLinksetLinks" ;
         ] ;
     ] ;
+.
+
+_:412
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "412" ] ;
+.
+
+_:400
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "400" ] ;
 .
