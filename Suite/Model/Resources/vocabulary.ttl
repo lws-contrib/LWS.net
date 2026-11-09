@@ -277,6 +277,14 @@
     rdfs:range :Expression ;
 .
 
+:isomorphicWith
+    a rdf:Property ;
+    rdfs:label "isomorphic with"@en ;
+    rdfs:comment "Expression evaluating to the graph the value must be isomorphic with, meaning equal up to a one to one mapping of blank nodes. The result of the expression must be a graph, such as one extracted by a graph extractor. The value must be a graph too."@en ;
+    rdfs:domain :IsomorphicAssertion ;
+    rdfs:range :Expression ;
+.
+
 :not
     a rdf:Property ;
     rdfs:label "not"@en ;
@@ -335,6 +343,13 @@
     rdfs:subClassOf :Extractor ;
     rdfs:label "Status code extractor"@en ;
     rdfs:comment "Extracts the status code of the response as a string, such as 200. Recognised by its type, as it has no property of its own."@en ;
+.
+
+:GraphExtractor
+    a rdfs:Class ;
+    rdfs:subClassOf :Extractor ;
+    rdfs:label "Graph extractor"@en ;
+    rdfs:comment "Parses the body of the response as RDF and extracts it as a graph. The parser follows the media type of the response: application/lws+json, application/ld+json and application/json are parsed as JSON-LD with the LWS context, any other media type with the RDF parser that dotNetRDF has registered for it, such as text/turtle for Turtle. A media type without a registered parser, a body that does not parse and a JSON-LD body with a non-empty named graph make the extraction fail. Relative IRIs resolve against the URL the response was fetched from. Recognised by its type, as it has no property of its own."@en ;
 .
 
 :HeaderExtractor
@@ -444,6 +459,13 @@
     rdfs:subClassOf :Assertion ;
     rdfs:label "Greater than assertion"@en ;
     rdfs:comment "Passes when the value is greater than an integer."@en ;
+.
+
+:IsomorphicAssertion
+    a rdfs:Class ;
+    rdfs:subClassOf :Assertion ;
+    rdfs:label "Isomorphic assertion"@en ;
+    rdfs:comment "Passes when the value is isomorphic with another graph."@en ;
 .
 
 :NotAssertion
