@@ -2,11 +2,15 @@ namespace Server.Services;
 
 public interface ILwsStorage
 {
-    Task<ResourceMetadata?> GetMetadataAsync(HttpContext context);
+    Task<ContainerMetadata> GetRootAsync();
 
-    Task<Stream?> GetContentAsync(HttpContext context);
+    Task<ContainerMetadata?> GetContainerAsync(Guid id);
 
-    Task<ResourceMetadata> PutMetadataAsync(string id, string contentType, CancellationToken ct);
+    Task<DataResourceMetadata?> GetDataResourceAsync(Guid id);
 
-    Task PutContentAsync(string id, Stream body, CancellationToken ct);
+    Task<Stream?> GetContentAsync(Guid id);
+
+    Task<ContainerMetadata> CreateContainerAsync(Guid? parentId);
+
+    Task<DataResourceMetadata> CreateDataResourceAsync(Guid? parentId, string contentType, Stream body, CancellationToken ct);
 }

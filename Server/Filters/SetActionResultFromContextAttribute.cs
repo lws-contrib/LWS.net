@@ -1,28 +1,22 @@
-using static Server.Filters.SetActionResultFromContextAttribute;
-
 namespace Server.Filters;
 
-internal class SetActionResultFromContextAttribute : TypeFilterAttribute<Filter>
+internal class SetActionResultFromContextAttribute : ActionFilterAttribute
 {
-    internal class Filter(RequestContext context) : IActionFilter
+    public override void OnActionExecuting(ActionExecutingContext context)
     {
-        void IActionFilter.OnActionExecuted(ActionExecutedContext action)
-        {
-            if (context.Stream is null || context.Metadata is null)
-            {
-                throw new InvalidOperationException("Stream or Metadata is missing from context");
-            }
+        var http = context.HttpContext;
 
-            // FileStreamResult supports range requests & conditional requests.
-            // TODO: Resource content always loaded though potentially not sent. Compliant but suboptimal.
-            action.Result = new FileStreamResult(context.Stream, context.Metadata.ContentType)
-            {
-                EntityTag = context.Metadata.ETag,
-                LastModified = context.Metadata.LastModified,
-                EnableRangeProcessing = true
-            };
+        if (http.Metadata is not DataResourceMetadata metadata || http.Content is not { } content)
+        {
+            throw new InvalidOperationException("Data resource or content is missing from context");
         }
 
-        void IActionFilter.OnActionExecuting(ActionExecutingContext context) { }
+        // FileStreamResult supports range requests & conditional requests.
+        context.Result = new FileStreamResult(content, metadata.ContentType)
+        {
+            EntityTag = metadata.ETag,
+            LastModified = metadata.LastModified,
+            EnableRangeProcessing = true
+        };
     }
 }

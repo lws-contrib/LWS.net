@@ -1,44 +1,89 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using Microsoft.Net.Http.Headers;
 
 namespace Server.Services;
 
 public class InMemoryLwsStorage : ILwsStorage
 {
-    private readonly ConcurrentDictionary<PathString, ResourceMetadata> storage = [];
-    private readonly ConcurrentDictionary<PathString, byte[]> contents = [];
+    private readonly ConcurrentDictionary<Guid, ContainerMetadata> containers = [];
+    private readonly ConcurrentDictionary<Guid, DataResourceMetadata> dataResources = [];
+    private readonly ConcurrentDictionary<Guid, byte[]> contents = [];
 
-    public Task<ResourceMetadata?> GetMetadataAsync(HttpContext context)
+    private readonly Guid rootId = Guid.NewGuid();
+
+    public InMemoryLwsStorage()
     {
-        storage.TryGetValue(context.Request.Path, out var resource);
-        return Task.FromResult(resource);
+        containers[rootId] = new ContainerMetadata
+        {
+            Id = rootId,
+            ETag = ETagOf(rootId.ToByteArray()),
+            LastModified = DateTimeOffset.UtcNow
+        };
     }
 
-    public Task<Stream?> GetContentAsync(HttpContext context)
+    public Task<ContainerMetadata> GetRootAsync() => Task.FromResult(containers[rootId]);
+
+    public Task<ContainerMetadata?> GetContainerAsync(Guid id)
     {
-        contents.TryGetValue(context.Request.Path, out var content);
+        containers.TryGetValue(id, out var container);
+        return Task.FromResult(container);
+    }
+
+    public Task<DataResourceMetadata?> GetDataResourceAsync(Guid id)
+    {
+        dataResources.TryGetValue(id, out var dataResource);
+        return Task.FromResult(dataResource);
+    }
+
+    public Task<Stream?> GetContentAsync(Guid id)
+    {
+        contents.TryGetValue(id, out var content);
         return Task.FromResult(content is not null ? new MemoryStream(content) : null as Stream);
     }
 
-    public Task<ResourceMetadata> PutMetadataAsync(string id, string contentType, CancellationToken ct)
+    public Task<ContainerMetadata> CreateContainerAsync(Guid? parentId)
     {
-        var resource = new ResourceMetadata
+        var id = Guid.NewGuid();
+        var container = new ContainerMetadata
         {
             Id = id,
-            ContentType = contentType,
+            ParentId = parentId,
+            ETag = ETagOf(id.ToByteArray()),
             LastModified = DateTimeOffset.UtcNow
         };
-        storage.TryAdd(id, resource);
 
-        return Task.FromResult(resource);
+        if (!containers.TryAdd(id, container))
+        {
+            throw new InvalidOperationException($"Container {id} already exists");
+        }
+
+        return Task.FromResult(container);
     }
 
-    public async Task PutContentAsync(string id, Stream body, CancellationToken ct)
+    public async Task<DataResourceMetadata> CreateDataResourceAsync(Guid? parentId, string contentType, Stream body, CancellationToken ct)
     {
-        var stream = new MemoryStream();
+        using var stream = new MemoryStream();
         await body.CopyToAsync(stream, ct);
         var bytes = stream.ToArray();
 
+        var dataResource = new DataResourceMetadata
+        {
+            Id = Guid.NewGuid(),
+            ParentId = parentId,
+            ContentType = contentType,
+            ETag = ETagOf(bytes),
+            LastModified = DateTimeOffset.UtcNow
+        };
 
-        contents.TryAdd(id, bytes);
+        if (!contents.TryAdd(dataResource.Id, bytes) || !dataResources.TryAdd(dataResource.Id, dataResource))
+        {
+            throw new InvalidOperationException($"Data resource {dataResource.Id} already exists");
+        }
+
+        return dataResource;
     }
+
+    private static EntityTagHeaderValue ETagOf(byte[] bytes) =>
+        new($"\"{Convert.ToHexString(SHA256.HashData(bytes))}\"");
 }

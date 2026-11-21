@@ -12,8 +12,7 @@ public sealed class RangeRequestTests
     [TestMethod]
     public async Task Range()
     {
-        var createRequest = new HttpRequestMessage(HttpMethod.Post, "");
-        createRequest.Headers.Add("Slug", "/x3");
+        var createRequest = new HttpRequestMessage(HttpMethod.Post, "/root");
         createRequest.Content = new StringContent("Hello World", System.Text.Encoding.UTF8, "text/plain");
 
         var createResponse = await app.Client.SendAsync(createRequest, TestContext.CancellationToken);

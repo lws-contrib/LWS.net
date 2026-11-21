@@ -1,18 +1,12 @@
-using static Server.Filters.Respond404Attribute;
-
 namespace Server.Filters;
 
-internal class Respond404Attribute : TypeFilterAttribute<Filter>
+internal class Respond404Attribute : ActionFilterAttribute
 {
-    internal class Filter : IActionFilter
+    public override void OnActionExecuting(ActionExecutingContext context)
     {
-        public void OnActionExecuting(ActionExecutingContext context)
+        if (context.HttpContext.Metadata is null)
         {
-            context.Result = new NotFoundObjectResult(null);
-        }
-
-        public void OnActionExecuted(ActionExecutedContext context)
-        {
+            context.Result = new NotFoundResult();
         }
     }
 }

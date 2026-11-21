@@ -1,8 +1,13 @@
-﻿namespace Test;
+namespace Test;
 
 internal class MyWebApplication : WebApplicationFactory<Program>
 {
-    private HttpClient? client;
+    private readonly Lazy<HttpClient> client;
 
-    internal HttpClient Client => client ??= CreateClient();
+    public MyWebApplication()
+    {
+        client = new(CreateClient, LazyThreadSafetyMode.ExecutionAndPublication);
+    }
+
+    internal HttpClient Client => client.Value;
 }
