@@ -12,6 +12,7 @@ _:tokenExchangeWithoutCredentialReturns400
     :testName "authn-didkey-missing-credential-status" ;
     :steps (
         _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
         _:exchangeTokenWithoutCredentialStatus
     ) ;
     :assert [
@@ -23,6 +24,33 @@ _:tokenExchangeWithoutCredentialReturns400
 .
 
 # Steps
+
+_:discoverTokenEndpoint
+    :stepName "Discover token endpoint" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :base [
+                :single [
+                    :variable "authorizationServer" ;
+                ] ;
+            ] ;
+            :relative [
+                :constant "/.well-known/lws-configuration" ;
+            ] ;
+        ] ;
+        :headers [
+            :key "Accept" ;
+            :value [ :constant "application/json" ] ;
+        ] ;
+    ] ;
+    :extract (
+        [
+            :path "$.token_endpoint" ;
+            :to "tokenEndpoint" ;
+        ]
+    ) ;
+.
 
 _:discoverAuthorizationServer
     :stepName "Discover authorization server" ;
@@ -45,13 +73,8 @@ _:exchangeTokenWithoutCredentialStatus
     :request [
         :method "POST" ;
         :uri [
-            :base [
-                :single [
-                    :variable "authorizationServer" ;
-                ] ;
-            ] ;
-            :relative [
-                :constant "/token" ;
+            :single [
+                :variable "tokenEndpoint" ;
             ] ;
         ] ;
         :headers [
