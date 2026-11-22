@@ -10,6 +10,8 @@ public class InMemoryLwsStorage : ILwsStorage
     private readonly ConcurrentDictionary<Guid, DataResourceMetadata> dataResources = [];
     private readonly ConcurrentDictionary<Guid, byte[]> contents = [];
 
+    private readonly object gate = new();
+
     private readonly Guid rootId = Guid.NewGuid();
 
     public InMemoryLwsStorage()
@@ -82,6 +84,35 @@ public class InMemoryLwsStorage : ILwsStorage
         }
 
         return dataResource;
+    }
+
+    public Task<bool> HasMembersAsync(Guid id)
+    {
+        lock (gate)
+        {
+            return Task.FromResult(
+                containers.Values.Any(container => container.ParentId == id)
+                || dataResources.Values.Any(dataResource => dataResource.ParentId == id));
+        }
+    }
+
+    public Task<bool> DeleteContainerAsync(Guid id)
+    {
+        lock (gate)
+        {
+            return Task.FromResult(id != rootId && containers.TryRemove(id, out _));
+        }
+    }
+
+    public Task<bool> DeleteDataResourceAsync(Guid id)
+    {
+        lock (gate)
+        {
+            var removed = dataResources.TryRemove(id, out _);
+            contents.TryRemove(id, out _);
+
+            return Task.FromResult(removed);
+        }
     }
 
     private static EntityTagHeaderValue ETagOf(byte[] bytes) =>
