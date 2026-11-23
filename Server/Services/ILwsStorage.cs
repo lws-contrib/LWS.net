@@ -2,23 +2,23 @@ namespace Server.Services;
 
 public interface ILwsStorage
 {
-    Task<ContainerMetadata> GetRootAsync();
+    Task<ContainerMetadata> GetRootAsync(CancellationToken ct);
 
-    Task<ContainerMetadata?> GetContainerAsync(Guid id);
+    Task<ContainerMetadata?> GetContainerAsync(Guid id, CancellationToken ct);
 
-    Task<DataResourceMetadata?> GetDataResourceAsync(Guid id);
+    Task<DataResourceMetadata?> GetDataResourceAsync(Guid id, CancellationToken ct);
 
-    Task<Stream?> GetContentAsync(Guid id);
+    Task<Stream?> GetContentAsync(Guid id, CancellationToken ct);
 
-    Task<ContainerMetadata> CreateContainerAsync(Guid? parentId);
+    Task<ContainerMetadata> CreateContainerAsync(Guid? parentId, CancellationToken ct);
 
     Task<DataResourceMetadata> CreateDataResourceAsync(Guid? parentId, string contentType, Stream body, CancellationToken ct);
 
     Task<DataResourceMetadata?> ReplaceDataResourceAsync(Guid id, string contentType, Stream body, CancellationToken ct);
 
-    Task<bool> HasMembersAsync(Guid id);
+    Task<bool> HasMembersAsync(Guid id, CancellationToken ct);
 
-    Task<bool> DeleteContainerAsync(Guid id);
+    Task<bool> DeleteContainerAsync(Guid id, CancellationToken ct);
 
-    Task<bool> DeleteDataResourceAsync(Guid id);
+    Task<bool> DeleteDataResourceAsync(Guid id, CancellationToken ct);
 }

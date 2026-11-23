@@ -9,8 +9,8 @@ internal class PopulateContainerAttribute : TypeFilterAttribute<Filter>
         public async Task OnActionExecutionAsync(ActionExecutingContext action, ActionExecutionDelegate next)
         {
             action.HttpContext.Metadata = action.ActionArguments.TryGetValue("id", out var id)
-                ? await storage.GetContainerAsync((Guid)id!)
-                : await storage.GetRootAsync();
+                ? await storage.GetContainerAsync((Guid)id!, action.HttpContext.RequestAborted)
+                : await storage.GetRootAsync(action.HttpContext.RequestAborted);
 
             await next.Invoke();
         }

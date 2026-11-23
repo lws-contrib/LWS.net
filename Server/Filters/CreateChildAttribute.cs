@@ -18,7 +18,7 @@ internal partial class CreateChildAttribute : TypeFilterAttribute<Filter>
             var parentId = http.Metadata!.Id;
 
             var (route, createdId) = request.Headers.Link.Any(link => link is not null && ContainerLink().IsMatch(link))
-                ? (RouteNames.Container, (await storage.CreateContainerAsync(parentId)).Id)
+                ? (RouteNames.Container, (await storage.CreateContainerAsync(parentId, http.RequestAborted)).Id)
                 : (RouteNames.Data, (await storage.CreateDataResourceAsync(
                     parentId,
                     request.ContentType ?? "application/octet-stream",
