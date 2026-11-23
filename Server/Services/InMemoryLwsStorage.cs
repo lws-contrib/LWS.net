@@ -86,6 +86,33 @@ public class InMemoryLwsStorage : ILwsStorage
         return dataResource;
     }
 
+    public async Task<DataResourceMetadata?> ReplaceDataResourceAsync(Guid id, string contentType, Stream body, CancellationToken ct)
+    {
+        using var stream = new MemoryStream();
+        await body.CopyToAsync(stream, ct);
+        var bytes = stream.ToArray();
+
+        lock (gate)
+        {
+            if (!dataResources.TryGetValue(id, out var existing))
+            {
+                return null;
+            }
+
+            var replacement = existing with
+            {
+                ContentType = contentType,
+                ETag = ETagOf(bytes),
+                LastModified = DateTimeOffset.UtcNow
+            };
+
+            contents[id] = bytes;
+            dataResources[id] = replacement;
+
+            return replacement;
+        }
+    }
+
     public Task<bool> HasMembersAsync(Guid id)
     {
         lock (gate)

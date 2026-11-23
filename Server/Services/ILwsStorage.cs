@@ -14,6 +14,8 @@ public interface ILwsStorage
 
     Task<DataResourceMetadata> CreateDataResourceAsync(Guid? parentId, string contentType, Stream body, CancellationToken ct);
 
+    Task<DataResourceMetadata?> ReplaceDataResourceAsync(Guid id, string contentType, Stream body, CancellationToken ct);
+
     Task<bool> HasMembersAsync(Guid id);
 
     Task<bool> DeleteContainerAsync(Guid id);
