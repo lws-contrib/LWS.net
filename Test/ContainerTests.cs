@@ -1,0 +1,124 @@
+using System.Net;
+
+namespace Test;
+
+[TestClass]
+public sealed class ContainerTests
+{
+    private static readonly MyWebApplication app = new();
+
+    public required TestContext TestContext { get; set; }
+
+    [TestMethod]
+    public async Task GetReturnsOk()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        (await app.Client.GetAsync(container, TestContext.CancellationToken)).Should().Be200Ok();
+    }
+
+    [TestMethod]
+    public async Task UnknownId()
+    {
+        (await app.Client.GetAsync($"/container/{Guid.NewGuid():N}", TestContext.CancellationToken)).Should().Be404NotFound();
+    }
+
+    [TestMethod]
+    public async Task MalformedId()
+    {
+        (await app.Client.GetAsync("/container/not-a-guid", TestContext.CancellationToken)).Should().Be404NotFound();
+    }
+
+    [TestMethod]
+    public async Task LinksToStorage()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        await app.Client.AssertLinksToStorageAsync(container.ToString(), TestContext.CancellationToken);
+    }
+
+    [TestMethod]
+    public async Task LinksToLinkset()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        var response = await app.Client.GetAsync(container, TestContext.CancellationToken);
+
+        response.LinksetPath().Should().Be($"/linkset/{container.ToString()[(container.ToString().LastIndexOf('/') + 1)..]}");
+    }
+
+    [TestMethod]
+    public async Task PostCreatesDataResource()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        var location = await app.Client.CreateDataResourceAsync(container.ToString(), TestContext.CancellationToken);
+
+        location.ToString().Should().StartWith("/data/");
+    }
+
+    [TestMethod]
+    public async Task HeadMatchesGet() =>
+        await app.Client.AssertHeadMatchesGetAsync((await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken)).ToString(), TestContext.CancellationToken);
+
+    [TestMethod]
+    public async Task PostToNonexistentContainer()
+    {
+        var response = await app.Client.PostAsync(
+            $"/container/{Guid.NewGuid():N}",
+            new StringContent("Hello World", System.Text.Encoding.UTF8, "text/plain"),
+            TestContext.CancellationToken);
+
+        response.Should().Be404NotFound();
+    }
+
+    [TestMethod]
+    public async Task PutIsNotAllowed()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        (await app.Client.PutAsync(container, "x", TestContext.CancellationToken)).StatusCode.Should().Be(HttpStatusCode.MethodNotAllowed);
+    }
+
+    [TestMethod]
+    public async Task DeleteEmpty()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        (await app.Client.DeleteAsync(container, TestContext.CancellationToken)).Should().Be204NoContent();
+
+        (await app.Client.GetAsync(container, TestContext.CancellationToken)).Should().Be404NotFound();
+    }
+
+    [TestMethod]
+    public async Task DeleteWithIfMatch()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        (await app.Client.DeleteAsync(container, TestContext.CancellationToken, "\"bogus\"")).Should().Be412PreconditionFailed();
+        (await app.Client.DeleteAsync(container, TestContext.CancellationToken, "*")).Should().Be204NoContent();
+    }
+
+    [TestMethod]
+    public async Task DeleteNonEmpty()
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+        var data = await app.Client.CreateDataResourceAsync(container.ToString(), TestContext.CancellationToken);
+        var child = await app.Client.CreateContainerAsync(container.ToString(), TestContext.CancellationToken);
+
+        (await app.Client.DeleteAsync(container, TestContext.CancellationToken)).Should().Be409Conflict();
+        (await app.Client.GetAsync(container, TestContext.CancellationToken)).Should().Be200Ok();
+
+        (await app.Client.DeleteAsync(data, TestContext.CancellationToken)).Should().Be204NoContent();
+        (await app.Client.DeleteAsync(container, TestContext.CancellationToken)).Should().Be409Conflict();
+
+        (await app.Client.DeleteAsync(child, TestContext.CancellationToken)).Should().Be204NoContent();
+        (await app.Client.DeleteAsync(container, TestContext.CancellationToken)).Should().Be204NoContent();
+    }
+
+    [TestMethod]
+    public async Task DeleteNonexistent()
+    {
+        (await app.Client.DeleteAsync(new Uri($"/container/{Guid.NewGuid():N}", UriKind.Relative), TestContext.CancellationToken)).Should().Be404NotFound();
+    }
+}

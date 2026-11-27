@@ -13,10 +13,10 @@ public sealed class LinksetTests
     public required TestContext TestContext { get; set; }
 
     [TestMethod]
-    public async Task DataResourceLinkset()
+    public async Task ForDataResource()
     {
-        var container = await CreateContainerAsync("/root");
-        var data = await CreateDataResourceAsync(container);
+        var container = (await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken)).ToString();
+        var data = (await app.Client.CreateDataResourceAsync(container, TestContext.CancellationToken)).ToString();
 
         var entry = await GetLinksetEntryAsync(LinksetPath(data));
 
@@ -26,9 +26,9 @@ public sealed class LinksetTests
     }
 
     [TestMethod]
-    public async Task ContainerLinkset()
+    public async Task ForContainer()
     {
-        var container = await CreateContainerAsync("/root");
+        var container = (await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken)).ToString();
 
         var entry = await GetLinksetEntryAsync(LinksetPath(container));
 
@@ -38,10 +38,10 @@ public sealed class LinksetTests
     }
 
     [TestMethod]
-    public async Task RootLinkset()
+    public async Task ForRoot()
     {
         var root = await app.Client.GetAsync("/root", TestContext.CancellationToken);
-        var entry = await GetLinksetEntryAsync(LinksetPath(root));
+        var entry = await GetLinksetEntryAsync(root.LinksetPath());
 
         entry.GetProperty("anchor").GetString().Should().EndWith("/root");
         Href(entry, "type").Should().Be(ContainerType);
@@ -55,48 +55,26 @@ public sealed class LinksetTests
     }
 
     [TestMethod]
-    public async Task LinksetHeaderOnGets()
+    public async Task LinksToStorage()
     {
-        var container = await CreateContainerAsync("/root");
-        var data = await CreateDataResourceAsync(container);
+        var data = await app.Client.CreateDataResourceAsync("/root", TestContext.CancellationToken);
+        var response = await app.Client.GetAsync(data, TestContext.CancellationToken);
 
-        foreach (var (path, anchor) in new[] { ("/root", "/root"), (container, container), (data, data) })
-        {
-            var response = await app.Client.GetAsync(path, TestContext.CancellationToken);
-            response.Should().Be200Ok();
-
-            var entry = await GetLinksetEntryAsync(LinksetPath(response));
-            entry.GetProperty("anchor").GetString().Should().EndWith(anchor);
-        }
+        await app.Client.AssertLinksToStorageAsync(response.LinksetPath(), TestContext.CancellationToken);
     }
 
-    private static string LinksetPath(HttpResponseMessage response)
+    [TestMethod]
+    public async Task HeadMatchesGet()
     {
-        var link = response.Headers.GetValues("Link").Single(value => value.Contains("rel=\"linkset\""));
-        link.Should().EndWith("; rel=\"linkset\"; type=\"application/linkset+json\"");
-        return link[1..link.IndexOf('>')];
+        var get = await app.Client.GetAsync(await app.Client.CreateDataResourceAsync("/root", TestContext.CancellationToken), TestContext.CancellationToken);
+
+        await app.Client.AssertHeadMatchesGetAsync(get.LinksetPath(), TestContext.CancellationToken);
     }
 
     private static string LinksetPath(string resource) => $"/linkset/{resource[(resource.LastIndexOf('/') + 1)..]}";
 
-    private async Task<string> CreateContainerAsync(string parent)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, parent);
-        request.Headers.TryAddWithoutValidation("Link", "<https://www.w3.org/ns/lws#Container>; rel=\"type\"");
-        var response = await app.Client.SendAsync(request, TestContext.CancellationToken);
-        response.Should().Be201Created();
-        return response.Headers.Location!.ToString();
-    }
-
-    private async Task<string> CreateDataResourceAsync(string parent)
-    {
-        var response = await app.Client.PostAsync(
-            parent,
-            new StringContent("Hello World", System.Text.Encoding.UTF8, "text/plain"),
-            TestContext.CancellationToken);
-        response.Should().Be201Created();
-        return response.Headers.Location!.ToString();
-    }
+    private static string? Href(JsonElement entry, string relation) =>
+        entry.GetProperty(relation).EnumerateArray().Single().GetProperty("href").GetString();
 
     private async Task<JsonElement> GetLinksetEntryAsync(string path)
     {
@@ -107,7 +85,4 @@ public sealed class LinksetTests
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.CancellationToken));
         return document.RootElement.GetProperty("linkset").EnumerateArray().Single().Clone();
     }
-
-    private static string? Href(JsonElement entry, string relation) =>
-        entry.GetProperty(relation).EnumerateArray().Single().GetProperty("href").GetString();
 }
