@@ -1,6 +1,6 @@
 namespace Server.Filters;
 
-internal class SetHeadResultFromContextAttribute : ActionFilterAttribute
+internal class SetHeadersFromContextAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
@@ -8,9 +8,8 @@ internal class SetHeadResultFromContextAttribute : ActionFilterAttribute
         var metadata = (DataResourceMetadata)http.Metadata!;
         var headers = http.Response.GetTypedHeaders();
 
+        http.Response.ContentType = metadata.ContentType;
         headers.ETag = metadata.ETag;
         headers.LastModified = metadata.LastModified;
-
-        context.Result = new ContentResult { ContentType = metadata.ContentType };
     }
 }
