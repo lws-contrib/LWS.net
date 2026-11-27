@@ -48,6 +48,37 @@ public sealed class ContainerTests
     }
 
     [TestMethod]
+    [DataRow("GET")]
+    [DataRow("HEAD")]
+    public async Task LinksToContainerType(string method)
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        (await app.Client.LinkTargetsAsync(new HttpMethod(method), container.ToString(), "type", TestContext.CancellationToken)).Should().Equal("https://www.w3.org/ns/lws#Container");
+    }
+
+    [TestMethod]
+    [DataRow("GET")]
+    [DataRow("HEAD")]
+    public async Task LinksUpToRoot(string method)
+    {
+        var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+
+        (await app.Client.LinkTargetsAsync(new HttpMethod(method), container.ToString(), "up", TestContext.CancellationToken)).Should().Equal(new Uri(app.Client.BaseAddress!, "/root").AbsoluteUri);
+    }
+
+    [TestMethod]
+    [DataRow("GET")]
+    [DataRow("HEAD")]
+    public async Task LinksUpToParentContainer(string method)
+    {
+        var parent = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+        var child = await app.Client.CreateContainerAsync(parent.ToString(), TestContext.CancellationToken);
+
+        (await app.Client.LinkTargetsAsync(new HttpMethod(method), child.ToString(), "up", TestContext.CancellationToken)).Should().Equal(new Uri(app.Client.BaseAddress!, parent).AbsoluteUri);
+    }
+
+    [TestMethod]
     public async Task PostCreatesDataResource()
     {
         var container = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);

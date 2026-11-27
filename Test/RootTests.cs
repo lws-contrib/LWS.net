@@ -24,6 +24,18 @@ public sealed class RootTests
     }
 
     [TestMethod]
+    [DataRow("GET")]
+    [DataRow("HEAD")]
+    public async Task LinksToContainerType(string method) =>
+        (await app.Client.LinkTargetsAsync(new HttpMethod(method), "/root", "type", TestContext.CancellationToken)).Should().Equal("https://www.w3.org/ns/lws#Container");
+
+    [TestMethod]
+    [DataRow("GET")]
+    [DataRow("HEAD")]
+    public async Task DoesNotLinkUp(string method) =>
+        (await app.Client.LinkTargetsAsync(new HttpMethod(method), "/root", "up", TestContext.CancellationToken)).Should().BeEmpty();
+
+    [TestMethod]
     public async Task PostCreatesContainer()
     {
         var location = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);

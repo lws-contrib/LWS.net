@@ -7,15 +7,17 @@ public class Root
     [HttpGet(Name = RouteNames.Root)]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
-    [AddStorageLink(Order = 2)]
-    [AddLinksetLink(Order = 3)]
+    [AddTypeLink(Order = 2)]
+    [AddStorageLink(Order = 3)]
+    [AddLinksetLink(Order = 4)]
     public void Get() { }
 
     [HttpHead]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
-    [AddStorageLink(Order = 2)]
-    [AddLinksetLink(Order = 3)]
+    [AddTypeLink(Order = 2)]
+    [AddStorageLink(Order = 3)]
+    [AddLinksetLink(Order = 4)]
     public void Head() { }
 
     [HttpPost]
