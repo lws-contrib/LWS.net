@@ -10,6 +10,12 @@ public class Root
     [AddLinksetLink(Order = 2)]
     public void Get() { }
 
+    [HttpHead]
+    [PopulateContainer(Order = 0)]
+    [Respond404(Order = 1)]
+    [AddLinksetLink(Order = 2)]
+    public void Head() { }
+
     [HttpPost]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]

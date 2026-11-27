@@ -8,8 +8,16 @@ public class DataResource
     [PopulateDataResource(Order = 0)]
     [Respond404(Order = 1)]
     [AddLinksetLink(Order = 2)]
-    [SetActionResultFromContext(Order = 3)]
+    [PopulateContent(Order = 3)]
+    [SetActionResultFromContext(Order = 4)]
     public void Get(Guid id) { }
+
+    [HttpHead]
+    [PopulateDataResource(Order = 0)]
+    [Respond404(Order = 1)]
+    [AddLinksetLink(Order = 2)]
+    [SetHeadResultFromContext(Order = 3)]
+    public void Head(Guid id) { }
 
     [HttpDelete]
     [PopulateDataResource(Order = 0)]

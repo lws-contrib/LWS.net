@@ -10,6 +10,12 @@ public class Container
     [AddLinksetLink(Order = 2)]
     public void Get(Guid id) { }
 
+    [HttpHead]
+    [PopulateContainer(Order = 0)]
+    [Respond404(Order = 1)]
+    [AddLinksetLink(Order = 2)]
+    public void Head(Guid id) { }
+
     [HttpPost]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
