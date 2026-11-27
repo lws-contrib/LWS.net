@@ -1,0 +1,8 @@
+namespace Server.Models;
+
+public sealed record StorageService
+{
+    public required string Type { get; init; }
+
+    public required Uri ServiceEndpoint { get; init; }
+}
