@@ -41,4 +41,29 @@ public sealed class StorageTests
         response.Headers.GetValues("Link").Should()
             .Contain($"<{response.RequestMessage!.RequestUri!.AbsoluteUri}>; rel=\"https://www.w3.org/ns/lws#storage\"");
     }
+
+    [TestMethod]
+    public async Task ResourcesLinkToStorage()
+    {
+        var storage = new Uri(app.Client.BaseAddress!, "/storage").AbsoluteUri;
+        var expected = $"<{storage}>; rel=\"https://www.w3.org/ns/lws#storage\"";
+
+        using var containerRequest = new HttpRequestMessage(HttpMethod.Post, "/root");
+        containerRequest.Headers.Add("Link", "<https://www.w3.org/ns/lws#Container>; rel=\"type\"");
+        var container = (await app.Client.SendAsync(containerRequest, TestContext.CancellationToken)).Headers.Location!.OriginalString;
+
+        var data = (await app.Client.PostAsync(
+            "/root",
+            new StringContent("Hello World", System.Text.Encoding.UTF8, "text/plain"),
+            TestContext.CancellationToken)).Headers.Location!.OriginalString;
+
+        var linkset = $"/linkset/{data[(data.LastIndexOf('/') + 1)..]}";
+
+        foreach (var uri in new[] { "/root", container, data, linkset })
+        {
+            var response = await app.Client.GetAsync(uri, TestContext.CancellationToken);
+
+            response.Headers.GetValues("Link").Should().Contain(expected, uri);
+        }
+    }
 }
