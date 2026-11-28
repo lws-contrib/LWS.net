@@ -19,8 +19,8 @@
         _:headContainerLinksStorage ,
         _:getStorageDescriptionLinksStorage ,
         _:getStorageUriReturns200 ,
-        _:getStorageUriReturnsLwsCid ,
-        _:storageDescriptionSerializableAsLwsCid ,
+        _:getStorageUriReturnsCid ,
+        _:storageDescriptionSerializableAsCid ,
         _:storageRootServiceEndpointIsStorageRootContainer ,
         _:storageDescriptionContextStartsWithCidAndLws ,
         _:headStorageDescriptionLinksStorage ,
@@ -331,22 +331,22 @@ _:getStorageUriReturns200
     :assert _:200 ;
 .
 
-_:getStorageUriReturnsLwsCid
+_:getStorageUriReturnsCid
     :testName "GET storage URI returns application/cid" ;
     :specification "https://www.w3.org/TR/lws10-core/#storage-description-binding"^^xsd:anyURI ;
     :steps (
         _:getStorageDescriptionContentType
     ) ;
-    :assert _:lwsCidContentType ;
+    :assert _:cidContentType ;
 .
 
-_:storageDescriptionSerializableAsLwsCid
+_:storageDescriptionSerializableAsCid
     :testName "Storage description serializable as application/cid" ;
     :specification "https://www.w3.org/TR/lws10-core/#storage-description-representation"^^xsd:anyURI ;
     :steps (
         _:getStorageDescriptionAsCidContentType
     ) ;
-    :assert _:lwsCidContentType ;
+    :assert _:cidContentType ;
 .
 
 _:storageRootServiceEndpointIsStorageRootContainer
@@ -2690,7 +2690,7 @@ _:getTextResource
 _:getContainer
     :method "GET" ;
     :uri _:container ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:headTextResource
@@ -2701,7 +2701,7 @@ _:headTextResource
 _:headContainer
     :method "HEAD" ;
     :uri _:container ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getStorageDescriptionAsCid
@@ -2716,7 +2716,7 @@ _:getStorageDescriptionAsCid
 _:getStorageRoot
     :method "GET" ;
     :uri _:storageRoot ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:headStorageDescription
@@ -2727,13 +2727,13 @@ _:headStorageDescription
 _:headStorageRoot
     :method "HEAD" ;
     :uri _:storageRoot ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getNestedContainer
     :method "GET" ;
     :uri _:nestedContainer ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getLinkset
@@ -2972,9 +2972,9 @@ _:contentTypeTextPlain
     :value [ :constant "text/plain" ] ;
 .
 
-_:acceptLwsJson
+_:acceptLwsProfile
     :key "Accept" ;
-    :value [ :constant "application/lws+json" ] ;
+    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
 _:acceptLinksetJson
@@ -3147,7 +3147,7 @@ _:200
     :equals [ :constant "200" ] ;
 .
 
-_:lwsCidContentType
+_:cidContentType
     :that [
         :single [
             :variable "contentType" ;

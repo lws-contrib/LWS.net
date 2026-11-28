@@ -772,7 +772,7 @@ _:nestedContainerGetReturnsLwsMediaType
         _:createNestedContainer
         _:getContainerContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:containerHeadReturns200
@@ -792,7 +792,7 @@ _:containerHeadReturnsLwsMediaType
         _:createContainer
         _:headContainerContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:containerHeadReturnsGetETag
@@ -822,7 +822,7 @@ _:storageDescriptionDefaultsToCidMediaType
     :steps (
         _:getStorageDescriptionContentType
     ) ;
-    :assert _:lwsCidContentType ;
+    :assert _:cidContentType ;
 .
 
 _:storageDescriptionAsCidReturns200
@@ -838,7 +838,7 @@ _:storageDescriptionAsCidReturnsCidMediaType
     :steps (
         _:getStorageDescriptionAsCidContentType
     ) ;
-    :assert _:lwsCidContentType ;
+    :assert _:cidContentType ;
 .
 
 _:storageDescriptionFirstContextIsCid
@@ -878,7 +878,7 @@ _:containerGetReturnsLwsMediaType
         _:createContainer
         _:getContainerContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:containerGetReturnsItemsArray
@@ -1300,7 +1300,7 @@ _:containerGetWithWeightedAcceptReturnsLwsMediaType
         _:createContainer
         _:getContainerWithWeightedAcceptContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:containerGetWithWeightedAcceptReturnsContainerType
@@ -3615,13 +3615,13 @@ _:exchangeTokenWithoutSubjectTokenError
 _:getContainer
     :method "GET" ;
     :uri _:container ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:conditionalGetContainer
     :method "GET" ;
     :uri _:container ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
     :headers [
         :key "If-None-Match" ;
         :value [
@@ -3874,7 +3874,7 @@ _:headTextResource
 _:headContainer
     :method "HEAD" ;
     :uri _:container ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getMissingResource
@@ -3911,7 +3911,7 @@ _:createSameBytesResource
 _:getStorageRoot
     :method "GET" ;
     :uri _:storageRoot ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:createResourceBeneathDataResource
@@ -3933,7 +3933,7 @@ _:getContainerWithWeightedAccept
     :uri _:container ;
     :headers [
         :key "Accept" ;
-        :value [ :constant "application/x-touchstone-unservable;q=0.9, application/lws+json;q=0.5" ] ;
+        :value [ :constant "application/x-touchstone-unservable;q=0.9, application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\";q=0.5" ] ;
     ] ;
 .
 
@@ -3945,13 +3945,13 @@ _:headLeaf
 _:getInnerContainer
     :method "GET" ;
     :uri _:inner ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getOuterContainer
     :method "GET" ;
     :uri _:outer ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:deleteInnerContainer
@@ -4107,9 +4107,9 @@ _:linkTypeContainer
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
-_:acceptLwsJson
+_:acceptLwsProfile
     :key "Accept" ;
-    :value [ :constant "application/lws+json" ] ;
+    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
 _:acceptLinksetJson
@@ -4353,16 +4353,16 @@ _:textPlainContentType
     :matches [ :constant "(?i)^text/plain\\s*(;|$)" ] ;
 .
 
-_:lwsJsonContentType
+_:lwsProfileContentType
     :that [
         :single [
             :variable "contentType" ;
         ] ;
     ] ;
-    :matches [ :constant "(?i)^application/lws\\+json\\s*(;|$)" ] ;
+    :matches [ :constant "(?i)^application/ld\\+json\\s*(;|$)" ] ;
 .
 
-_:lwsCidContentType
+_:cidContentType
     :that [
         :single [
             :variable "contentType" ;

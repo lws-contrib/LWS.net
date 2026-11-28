@@ -4,7 +4,7 @@
 [
     :manifestName "Ported from manifest.jsonld: LWS Protocol 1.0 Test Suite" ;
     :test
-        _:storageContentTypeIsLwsCid ,
+        _:storageContentTypeIsCid ,
         _:storageRootIsContainer ,
         _:storageRootIsContainerStatus ,
         _:storageRootIsContainerTypeLink ,
@@ -12,7 +12,7 @@
         _:discoveryStorageDescriptionContentType ,
         _:discoveryGetLinksStorageDescriptionStatus ,
         _:getContainerReturns200 ,
-        _:getContainerReturnsLwsJsonMediaType ,
+        _:getContainerReturnsLwsProfileMediaType ,
         _:getContainerLinksContainerType ,
         _:readDataResourceReturns200 ,
         _:readDataResourceReturnsTextPlain ,
@@ -21,7 +21,7 @@
         _:getLinksetReturns200 ,
         _:getLinksetReturnsLinksetJsonMediaType ,
         _:containerWithMemberReturns200 ,
-        _:containerWithMemberReturnsLwsJsonMediaType ,
+        _:containerWithMemberReturnsLwsProfileMediaType ,
         _:authorizationServerMetadataReturns200 ,
         _:authorizationServerMetadataReturnsJsonMediaType ,
         _:tokenExchangeForUnknownResourceReturns400 ;
@@ -30,12 +30,12 @@
 
 # Tests
 
-_:storageContentTypeIsLwsCid
+_:storageContentTypeIsCid
     :testName "Storage content-type is CID" ;
     :steps (
         _:getStorageContentType
     ) ;
-    :assert _:lwsCidContentType ;
+    :assert _:cidContentType ;
 .
 
 _:storageRootIsContainer
@@ -66,7 +66,7 @@ _:storageRootIsContainerTypeLink
 _:discoveryStorageDescriptionStatus
     :testName "discovery-storage-description-status" ;
     :steps (
-        _:getStorageAsLwsJsonStatus
+        _:getStorageAsLwsProfileStatus
     ) ;
     :assert _:200 ;
 .
@@ -74,9 +74,9 @@ _:discoveryStorageDescriptionStatus
 _:discoveryStorageDescriptionContentType
     :testName "discovery-storage-description-content-type" ;
     :steps (
-        _:getStorageAsLwsJsonContentType
+        _:getStorageAsLwsProfileContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:discoveryGetLinksStorageDescriptionStatus
@@ -94,19 +94,19 @@ _:getContainerReturns200
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getContainerAsLwsJsonStatus
+        _:getContainerAsLwsProfileStatus
     ) ;
     :assert _:200 ;
 .
 
-_:getContainerReturnsLwsJsonMediaType
+_:getContainerReturnsLwsProfileMediaType
     :testName "getContainer-content-type" ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getContainerAsLwsJsonContentType
+        _:getContainerAsLwsProfileContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:getContainerLinksContainerType
@@ -114,7 +114,7 @@ _:getContainerLinksContainerType
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getContainerAsLwsJsonTypeLinks
+        _:getContainerAsLwsProfileTypeLinks
     ) ;
     :assert _:containerTypeLink ;
 .
@@ -203,20 +203,20 @@ _:containerWithMemberReturns200
         _:discoverStorageRoot
         _:createContainer
         _:createShoppingList
-        _:getContainerAsLwsJsonStatus
+        _:getContainerAsLwsProfileStatus
     ) ;
     :assert _:200 ;
 .
 
-_:containerWithMemberReturnsLwsJsonMediaType
+_:containerWithMemberReturnsLwsProfileMediaType
     :testName "getContainer-containmentIntegrity-content-type" ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
         _:createShoppingList
-        _:getContainerAsLwsJsonContentType
+        _:getContainerAsLwsProfileContentType
     ) ;
-    :assert _:lwsJsonContentType ;
+    :assert _:lwsProfileContentType ;
 .
 
 _:authorizationServerMetadataReturns200
@@ -291,17 +291,17 @@ _:getStorageStatus
     ) ;
 .
 
-_:getStorageAsLwsJsonStatus
+_:getStorageAsLwsProfileStatus
     :stepName "Get storage as LWS JSON status" ;
-    :request _:getStorageAsLwsJson ;
+    :request _:getStorageAsLwsProfile ;
     :extract (
         _:status
     ) ;
 .
 
-_:getStorageAsLwsJsonContentType
+_:getStorageAsLwsProfileContentType
     :stepName "Get storage as LWS JSON Content-Type" ;
-    :request _:getStorageAsLwsJson ;
+    :request _:getStorageAsLwsProfile ;
     :extract (
         _:contentType
     ) ;
@@ -341,25 +341,25 @@ _:getContainerStatus
     ) ;
 .
 
-_:getContainerAsLwsJsonStatus
+_:getContainerAsLwsProfileStatus
     :stepName "Get container as LWS JSON status" ;
-    :request _:getContainerAsLwsJson ;
+    :request _:getContainerAsLwsProfile ;
     :extract (
         _:status
     ) ;
 .
 
-_:getContainerAsLwsJsonContentType
+_:getContainerAsLwsProfileContentType
     :stepName "Get container as LWS JSON Content-Type" ;
-    :request _:getContainerAsLwsJson ;
+    :request _:getContainerAsLwsProfile ;
     :extract (
         _:contentType
     ) ;
 .
 
-_:getContainerAsLwsJsonTypeLinks
+_:getContainerAsLwsProfileTypeLinks
     :stepName "Get container as LWS JSON type links" ;
-    :request _:getContainerAsLwsJson ;
+    :request _:getContainerAsLwsProfile ;
     :extract (
         _:typeLinks
     ) ;
@@ -498,10 +498,10 @@ _:getStorage
     :uri _:storage ;
 .
 
-_:getStorageAsLwsJson
+_:getStorageAsLwsProfile
     :method "GET" ;
     :uri _:storage ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getContainer
@@ -509,10 +509,10 @@ _:getContainer
     :uri _:container ;
 .
 
-_:getContainerAsLwsJson
+_:getContainerAsLwsProfile
     :method "GET" ;
     :uri _:container ;
-    :headers _:acceptLwsJson ;
+    :headers _:acceptLwsProfile ;
 .
 
 _:getShoppingList
@@ -591,9 +591,9 @@ _:tokenEndpoint
 
 # Headers
 
-_:acceptLwsJson
+_:acceptLwsProfile
     :key "Accept" ;
-    :value [ :constant "application/lws+json" ] ;
+    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
 _:linkTypeContainer
@@ -635,7 +635,7 @@ _:body
 
 # Assertions
 
-_:lwsCidContentType
+_:cidContentType
     :that [
         :single [
             :variable "contentType" ;
@@ -658,13 +658,13 @@ _:200
     :equals [ :constant "200" ] ;
 .
 
-_:lwsJsonContentType
+_:lwsProfileContentType
     :that [
         :single [
             :variable "contentType" ;
         ] ;
     ] ;
-    :matches [ :constant "(?i)^application/lws\\+json\\s*(;|$)" ] ;
+    :matches [ :constant "(?i)^application/ld\\+json\\s*(;|$)" ] ;
 .
 
 _:textPlainContentType
