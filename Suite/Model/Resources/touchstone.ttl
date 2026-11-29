@@ -171,7 +171,11 @@
         _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ,
         _:containedResourceTextPlainRepresentationSizeIsTen ,
         _:containedResourceModifiedIsIso8601 ,
-        _:containerGetContentTypeNamesLwsProfile ;
+        _:containerGetContentTypeNamesLwsProfile ,
+        _:createBeneathDataResourceLeavesContainerUnchanged ,
+        _:createWithForgedLinksetLinkOmitsForgedLinkset ,
+        _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ,
+        _:containerHeadStorageLinkMatchesGet ;
 ] .
 
 # Tests
@@ -2536,6 +2540,59 @@ _:containerGetContentTypeNamesLwsProfile
     ] ;
 .
 
+_:createBeneathDataResourceLeavesContainerUnchanged
+    :testName "Create beneath data resource leaves container unchanged" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDataResource
+        _:createResourceBeneathDataResourceStatus
+        _:getContainerItemEntries
+    ) ;
+    :assert _:oneItem ;
+.
+
+_:createWithForgedLinksetLinkOmitsForgedLinkset
+    :testName "Create with forged linkset Link omits forged linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+    ) ;
+    :assert _:forgedLinksetLinkAbsent ;
+.
+
+_:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset
+    :testName "Resource created with forged linkset Link GET omits forged linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+        _:getForgedLinksetResourceLinksetLinks
+    ) ;
+    :assert _:forgedLinksetLinkAbsent ;
+.
+
+_:containerHeadStorageLinkMatchesGet
+    :testName "Container HEAD storage link matches GET" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerStorageLinks
+        _:headContainerStorageLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "headStorageLinks" ;
+        ] ;
+        :contains [
+            :single [
+                :variable "storageLinks" ;
+            ] ;
+        ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3930,6 +3987,20 @@ _:getContainerItemModified
     ) ;
 .
 
+_:headContainerStorageLinks
+    :stepName "Head container storage links" ;
+    :request [
+        :method "HEAD" ;
+        :uri _:container ;
+    ] ;
+    :extract (
+        [
+            :link "https://www.w3.org/ns/lws#storage" ;
+            :to "headStorageLinks" ;
+        ]
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4904,4 +4975,13 @@ _:textPlainTenByteRepresentation
         ] ;
     ] ;
     :greaterThan [ :constant 0 ] ;
+.
+
+_:forgedLinksetLinkAbsent
+    :not [
+        :that [
+            :variable "linksetLinks" ;
+        ] ;
+        :contains [ :constant "https://linkset.invalid/forged" ] ;
+    ] ;
 .
