@@ -97,6 +97,7 @@
         _:dataResourceGetLinksStorage ,
         _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
+        _:missingResourceProblemDetailsStatusIs404 ,
         _:createContainerReturnsLocation ,
         _:createContainerLinksUp ,
         _:createDataResourceReturns201 ,
@@ -175,7 +176,13 @@
         _:createBeneathDataResourceLeavesContainerUnchanged ,
         _:createWithForgedLinksetLinkOmitsForgedLinkset ,
         _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ,
-        _:containerHeadStorageLinkMatchesGet ;
+        _:containerHeadStorageLinkMatchesGet ,
+        _:storageDescriptionCapabilitiesHaveType ,
+        _:storageDescriptionServiceIdsAreUris ,
+        _:storageDescriptionCapabilityIdsAreUris ,
+        _:authorizationServerMetadataIssuerIsAuthorizationServer ,
+        _:authorizationServerMetadataGrantTypesIncludeTokenExchange ,
+        _:authorizationServerMetadataSubjectTokenTypesAreUris ;
 ] .
 
 # Tests
@@ -1427,6 +1434,23 @@ _:missingResourceProblemDetailsIsObject
     ] ;
 .
 
+_:missingResourceProblemDetailsStatusIs404
+    :testName "Missing resource problem details status is 404" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getMissingResourceProblemStatus
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "problemStatus" ;
+            ] ;
+        ] ;
+        :equals [ :constant "404" ] ;
+    ] ;
+.
+
 _:createContainerReturnsLocation
     :testName "Create container returns Location" ;
     :steps (
@@ -2593,6 +2617,97 @@ _:containerHeadStorageLinkMatchesGet
     ] ;
 .
 
+_:storageDescriptionCapabilitiesHaveType
+    :testName "Storage description capabilities have type" ;
+    :steps (
+        _:getStorageDescriptionCapabilitiesWithoutType
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "capabilitiesWithoutType" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
+_:storageDescriptionServiceIdsAreUris
+    :testName "Storage description service ids are URIs" ;
+    :steps (
+        _:getStorageDescriptionServicesWithoutUriId
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "servicesWithoutUriId" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
+_:storageDescriptionCapabilityIdsAreUris
+    :testName "Storage description capability ids are URIs" ;
+    :steps (
+        _:getStorageDescriptionCapabilitiesWithoutUriId
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "capabilitiesWithoutUriId" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
+_:authorizationServerMetadataIssuerIsAuthorizationServer
+    :testName "Authorization server metadata issuer is the authorization server" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataIssuer
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "issuer" ;
+            ] ;
+        ] ;
+        :equals _:authorizationServer ;
+    ] ;
+.
+
+_:authorizationServerMetadataGrantTypesIncludeTokenExchange
+    :testName "Authorization server metadata grant types include token exchange" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataGrantTypes
+    ) ;
+    :assert [
+        :that [
+            :variable "grantTypes" ;
+        ] ;
+        :contains [ :constant "urn:ietf:params:oauth:grant-type:token-exchange" ] ;
+    ] ;
+.
+
+_:authorizationServerMetadataSubjectTokenTypesAreUris
+    :testName "Authorization server metadata subject token types are URIs" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataSubjectTokenTypesWithoutUri
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "subjectTokenTypesWithoutUri" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3407,6 +3522,17 @@ _:getMissingResourceBody
     ) ;
 .
 
+_:getMissingResourceProblemStatus
+    :stepName "Get missing resource problem status" ;
+    :request _:getMissingResource ;
+    :extract (
+        [
+            :path "$.status" ;
+            :to "problemStatus" ;
+        ]
+    ) ;
+.
+
 _:getContainerLinksetLinks
     :stepName "Get container linkset links" ;
     :request _:getContainer ;
@@ -3997,6 +4123,72 @@ _:headContainerStorageLinks
         [
             :link "https://www.w3.org/ns/lws#storage" ;
             :to "headStorageLinks" ;
+        ]
+    ) ;
+.
+
+_:getStorageDescriptionCapabilitiesWithoutType
+    :stepName "Get storage description capabilities without type" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        [
+            :path "$.capability[?!@.type]" ;
+            :to "capabilitiesWithoutType" ;
+        ]
+    ) ;
+.
+
+_:getStorageDescriptionServicesWithoutUriId
+    :stepName "Get storage description services without URI id" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        [
+            :path "$.service[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
+            :to "servicesWithoutUriId" ;
+        ]
+    ) ;
+.
+
+_:getStorageDescriptionCapabilitiesWithoutUriId
+    :stepName "Get storage description capabilities without URI id" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        [
+            :path "$.capability[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
+            :to "capabilitiesWithoutUriId" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataIssuer
+    :stepName "Get authorization server metadata issuer" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.issuer" ;
+            :to "issuer" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataGrantTypes
+    :stepName "Get authorization server metadata grant types" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.grant_types_supported[*]" ;
+            :to "grantTypes" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataSubjectTokenTypesWithoutUri
+    :stepName "Get authorization server metadata subject token types without URI" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.subject_token_types_supported[?!search(@, '^[A-Za-z][A-Za-z0-9+.-]*:[^ \\t\\r\\n]+$')]" ;
+            :to "subjectTokenTypesWithoutUri" ;
         ]
     ) ;
 .
