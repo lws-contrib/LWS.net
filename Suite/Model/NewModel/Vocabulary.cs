@@ -66,6 +66,8 @@ internal static class Vocabulary
 
     internal static INode Matches { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}matches"));
 
+    internal static INode Schema { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}schema"));
+
     internal static INode StatusCodeExtractor { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}StatusCodeExtractor"));
 
     internal static INode That { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}that"));
