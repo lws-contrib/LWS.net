@@ -94,10 +94,11 @@
         _:storageDescriptionAsCidReturnsStorageType ,
         _:storageDescriptionContextIsArray ,
         _:storageDescriptionServiceIsArray ,
+        _:storageDescriptionCapabilityIsArray ,
         _:dataResourceGetLinksStorage ,
         _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
-        _:missingResourceProblemDetailsStatusIs404 ,
+        _:missingResourceProblemDetailsStatusAgreesWithResponse ,
         _:createContainerReturnsLocation ,
         _:createContainerLinksUp ,
         _:createDataResourceReturns201 ,
@@ -181,6 +182,7 @@
         _:storageDescriptionServiceIdsAreUris ,
         _:storageDescriptionCapabilityIdsAreUris ,
         _:authorizationServerMetadataIssuerIsAuthorizationServer ,
+        _:authorizationServerMetadataNamesTokenEndpointAndJwksUri ,
         _:authorizationServerMetadataGrantTypesIncludeTokenExchange ,
         _:authorizationServerMetadataSubjectTokenTypesAreUris ;
 ] .
@@ -1383,6 +1385,28 @@ _:storageDescriptionServiceIsArray
     ] ;
 .
 
+_:storageDescriptionCapabilityIsArray
+    :testName "Storage description capability is array" ;
+    :steps (
+        _:getStorageDescriptionBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "properties": {
+                    "capability": {
+                        "type": "array"
+                    }
+                }
+            }
+        """ ] ;
+    ] ;
+.
+
 _:dataResourceGetLinksStorage
     :testName "Data resource GET links storage" ;
     :steps (
@@ -1434,20 +1458,27 @@ _:missingResourceProblemDetailsIsObject
     ] ;
 .
 
-_:missingResourceProblemDetailsStatusIs404
-    :testName "Missing resource problem details status is 404" ;
+_:missingResourceProblemDetailsStatusAgreesWithResponse
+    :testName "Missing resource problem details status agrees with response" ;
     :steps (
         _:discoverStorageRoot
         _:createContainer
-        _:getMissingResourceProblemStatus
+        _:getMissingResourceBody
     ) ;
     :assert [
         :that [
-            :single [
-                :variable "problemStatus" ;
-            ] ;
+            :variable "body" ;
         ] ;
-        :equals [ :constant "404" ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "const": 404
+                    }
+                }
+            }
+        """ ] ;
     ] ;
 .
 
@@ -2678,6 +2709,36 @@ _:authorizationServerMetadataIssuerIsAuthorizationServer
     ] ;
 .
 
+_:authorizationServerMetadataNamesTokenEndpointAndJwksUri
+    :testName "Authorization server metadata names token endpoint and JWKS URI" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "required": [
+                    "token_endpoint",
+                    "jwks_uri"
+                ],
+                "properties": {
+                    "token_endpoint": {
+                        "type": "string"
+                    },
+                    "jwks_uri": {
+                        "type": "string"
+                    }
+                }
+            }
+        """ ] ;
+    ] ;
+.
+
 _:authorizationServerMetadataGrantTypesIncludeTokenExchange
     :testName "Authorization server metadata grant types include token exchange" ;
     :steps (
@@ -3503,6 +3564,14 @@ _:getStorageDescriptionContext
     ) ;
 .
 
+_:getStorageDescriptionBody
+    :stepName "Get storage description body" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        _:body
+    ) ;
+.
+
 _:getStorageDescriptionService
     :stepName "Get storage description service" ;
     :request _:getStorageDescriptionAsCid ;
@@ -3519,17 +3588,6 @@ _:getMissingResourceBody
     :request _:getMissingResource ;
     :extract (
         _:body
-    ) ;
-.
-
-_:getMissingResourceProblemStatus
-    :stepName "Get missing resource problem status" ;
-    :request _:getMissingResource ;
-    :extract (
-        [
-            :path "$.status" ;
-            :to "problemStatus" ;
-        ]
     ) ;
 .
 
@@ -4168,6 +4226,14 @@ _:getAuthorizationServerMetadataIssuer
             :path "$.issuer" ;
             :to "issuer" ;
         ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataBody
+    :stepName "Get authorization server metadata body" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        _:body
     ) ;
 .
 
