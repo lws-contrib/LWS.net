@@ -291,7 +291,7 @@
     a rdfs:Class, sh:NodeShape ;
     dash:abstract true ;
     ed:hue 120 ;
-    sh:xone ( :ConstantExpression :VariableExpression :ResolveExpression :SingleExpression :CountExpression :FormExpression ) ;
+    sh:xone ( :ConstantExpression :VariableExpression :ResolveExpression :SingleExpression :CountExpression :FormExpression :ReplaceExpression ) ;
 .
 
 :ConstantExpression
@@ -375,6 +375,35 @@
         sh:order 1 ;
         sh:name "form" ;
         sh:node :FormFieldList ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
+
+:ReplaceExpression
+    a rdfs:Class, sh:NodeShape ;
+    sh:name "" ;
+    sh:property [
+        sh:path :replace ;
+        sh:order 1 ;
+        sh:name "replace" ;
+        sh:node :Expression ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path :with ;
+        sh:order 2 ;
+        sh:name "with" ;
+        sh:node :Expression ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path :in ;
+        sh:order 3 ;
+        sh:name "in" ;
+        sh:node :Expression ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
     ] ;

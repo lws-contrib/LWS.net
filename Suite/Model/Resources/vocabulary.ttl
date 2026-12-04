@@ -237,6 +237,30 @@
     rdfs:range rdf:List ;
 .
 
+:replace
+    a rdf:Property ;
+    rdfs:label "replace"@en ;
+    rdfs:comment "Expression evaluating to the string to find in the source string of a replace expression."@en ;
+    rdfs:domain :ReplaceExpression ;
+    rdfs:range :Expression ;
+.
+
+:with
+    a rdf:Property ;
+    rdfs:label "with"@en ;
+    rdfs:comment "Expression evaluating to the string that replaces each occurrence of the replaced string in a replace expression."@en ;
+    rdfs:domain :ReplaceExpression ;
+    rdfs:range :Expression ;
+.
+
+:in
+    a rdf:Property ;
+    rdfs:label "in"@en ;
+    rdfs:comment "Expression evaluating to the source string of a replace expression."@en ;
+    rdfs:domain :ReplaceExpression ;
+    rdfs:range :Expression ;
+.
+
 :that
     a rdf:Property ;
     rdfs:label "that"@en ;
@@ -427,6 +451,13 @@
     rdfs:subClassOf :Expression ;
     rdfs:label "Form expression"@en ;
     rdfs:comment "Evaluates to form fields, a list of name and value pairs."@en ;
+.
+
+:ReplaceExpression
+    a rdfs:Class ;
+    rdfs:subClassOf :Expression ;
+    rdfs:label "Replace expression"@en ;
+    rdfs:comment "Evaluates to the source string with every occurrence of the replaced string substituted by the replacement string, compared ordinally."@en ;
 .
 
 :FormField
