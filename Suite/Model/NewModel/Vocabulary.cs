@@ -78,6 +78,12 @@ internal static class Vocabulary
 
     internal static INode Form { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}form"));
 
+    internal static INode Replace { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}replace"));
+
+    internal static INode With { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}with"));
+
+    internal static INode In { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}in"));
+
     internal static INode FormKey { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}formKey"));
 
     internal static INode FormValue { get; } = factory.CreateUriNode(UriFactory.Create($"{NS}formValue"));
