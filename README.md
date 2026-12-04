@@ -28,7 +28,7 @@ Runs the pinned commit `768de49` of the `feat/lws` branch. The config `Suite/Doc
 ```bash
 docker compose -f Suite/Docker/halcyon-suite.yaml up
 ```
-Runs the pinned commit `e94e4d0`. Halcyon has no open mode, so `Suite/Docker/halcyon/open-mode.patch` adds the setting `:LWSOpenMode`. This setting gives the public agent full access. It is for development only and is enabled in `Suite/Docker/halcyon/settings.ttl`. The storage root is `/W3Clws/`, so the base URI is `http://halcyon:8888/W3Clws/`. The build caches and retries Maven downloads, because the Stony Brook Nexus repository can return 403. Server traces come from the OpenTelemetry Java agent.
+Runs the pinned commit `c9b24d7`. Halcyon has no open mode, so `Suite/Docker/halcyon/open-mode.patch` adds the setting `:LWSOpenMode`. This setting gives the public agent full access. It is for development only and is enabled in `Suite/Docker/halcyon/settings.ttl`. The storage root is `/W3Clws/`, so the base URI is `http://halcyon:8888/W3Clws/`. The build caches and retries Maven downloads, because the Stony Brook Nexus repository can return 403. Server traces come from the OpenTelemetry Java agent.
 
 # Run suite console against all servers in parallel
 ```bash
@@ -48,11 +48,11 @@ The `include` element needs Docker Compose 2.20 or later. The joint stack and a 
 
 # Run suite console
 ```pwsh
-dotnet run --project Suite\Console --output Detailed --Suite:BaseUri=http://localhost:8080/
+dotnet run --project Suite\Console --output Detailed --Suite:BaseUri=http://localhost:5142/storage
 ```
 
 # Run suite tests
 ```pwsh
-$env:Suite__BaseUri = 'http://localhost:8080/'
+$env:Suite__BaseUri = 'http://localhost:5142/storage'
 dotnet run --project Suite\Test --output Detailed
 ```
