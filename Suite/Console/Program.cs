@@ -14,3 +14,5 @@ var earlReport = await host.Services.GetRequiredService<Executor>().Execute();
 earlReport.SaveToStream(Console.Out, new CompressingTurtleWriter());
 
 await host.StopAsync();
+
+return earlReport.HasFailures ? 1 : 0;
