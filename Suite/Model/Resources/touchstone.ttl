@@ -171,7 +171,8 @@
         _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ,
         _:containedResourceTextPlainRepresentationSizeIsTen ,
         _:containedResourceModifiedIsIso8601 ,
-        _:containerGetContentTypeNamesLwsProfile ;
+        _:containerGetContentTypeNamesLwsProfile ,
+        _:createBeneathDataResourceLeavesContainerUnchanged ;
 ] .
 
 # Tests
@@ -2534,6 +2535,18 @@ _:containerGetContentTypeNamesLwsProfile
         ] ;
         :matches [ :constant "(?i);\\s*profile\\s*=\\s*\"?([^\";]*\\s)?https://www\\.w3\\.org/ns/lws/v1(\\s[^\";]*)?\"?\\s*(;|$)" ] ;
     ] ;
+.
+
+_:createBeneathDataResourceLeavesContainerUnchanged
+    :testName "Create beneath data resource leaves container unchanged" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDataResource
+        _:createResourceBeneathDataResourceStatus
+        _:getContainerItemEntries
+    ) ;
+    :assert _:oneItem ;
 .
 
 # Steps
