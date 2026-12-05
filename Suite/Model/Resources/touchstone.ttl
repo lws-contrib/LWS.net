@@ -158,7 +158,8 @@
         _:tokenExchangeWithoutSubjectTokenReturns400 ,
         _:tokenExchangeWithoutSubjectTokenReturnsJson ,
         _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest ,
-        _:conditionalGetStaleValidatorReturnsUpdatedBody ;
+        _:conditionalGetStaleValidatorReturnsUpdatedBody ,
+        _:conditionalPatchStaleIfMatchReturns412 ;
 ] .
 
 # Tests
@@ -2351,6 +2352,19 @@ _:conditionalGetStaleValidatorReturnsUpdatedBody
     ] ;
 .
 
+_:conditionalPatchStaleIfMatchReturns412
+    :testName "PATCH with a stale If-Match returns 412" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:getJsonResourceETag
+        _:conditionalPutJsonResourceIfMatchChangedTitleStatus
+        _:patchJsonResourceStaleIfMatchStatus
+    ) ;
+    :assert _:412 ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3630,6 +3644,22 @@ _:exchangeTokenWithoutSubjectTokenError
     ) ;
 .
 
+_:conditionalPutJsonResourceIfMatchChangedTitleStatus
+    :stepName "Conditional put JSON resource If-Match changed title status" ;
+    :request _:conditionalPutJsonResourceIfMatchChangedTitle ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:patchJsonResourceStaleIfMatchStatus
+    :stepName "Patch JSON resource stale If-Match status" ;
+    :request _:patchJsonResourceStaleIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4019,6 +4049,36 @@ _:exchangeTokenWithoutSubjectToken
             ]
         ) ;
     ] ;
+.
+
+_:conditionalPutJsonResourceIfMatchChangedTitle
+    :method "PUT" ;
+    :uri _:jsonResource ;
+    :headers _:contentTypeJson ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "{\"title\":\"changed\"}" ] ;
+.
+
+_:patchJsonResourceStaleIfMatch
+    :method "PATCH" ;
+    :uri _:jsonResource ;
+    :headers _:contentTypeJsonPatch ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"patched\"}]" ] ;
 .
 
 # URIs
