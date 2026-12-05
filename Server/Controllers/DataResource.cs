@@ -18,7 +18,7 @@ public class DataResource
     [Respond404(Order = 1)]
     [AddStorageLink(Order = 2)]
     [AddLinksetLink(Order = 3)]
-    [SetHeadResultFromContext(Order = 4)]
+    [SetHeadersFromContext(Order = 4)]
     public void Head(Guid id) { }
 
     [HttpDelete]
