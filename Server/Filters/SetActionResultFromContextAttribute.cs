@@ -6,10 +6,8 @@ internal class SetActionResultFromContextAttribute : ActionFilterAttribute
     {
         var http = context.HttpContext;
 
-        if (http.Metadata is not DataResourceMetadata metadata || http.Content is not { } content)
-        {
-            throw new InvalidOperationException("Data resource or content is missing from context");
-        }
+        var metadata = (DataResourceMetadata)http.Metadata!;
+        var content = http.Content!;
 
         // FileStreamResult supports range requests & conditional requests.
         context.Result = new FileStreamResult(content, metadata.ContentType)

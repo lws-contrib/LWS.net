@@ -14,10 +14,7 @@ internal class SetLinksetResultAttribute : TypeFilterAttribute<Filter>
         {
             var http = action.HttpContext;
 
-            if (http.Metadata is not { } metadata)
-            {
-                throw new InvalidOperationException("Resource is missing from context");
-            }
+            var metadata = http.Metadata!;
 
             var rootId = (await storage.GetRootAsync()).Id;
 
