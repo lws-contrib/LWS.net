@@ -167,7 +167,8 @@
         _:containerListingAfterCreateHasOneItem ,
         _:containerListingDescribesCreatedRepresentationFormat ,
         _:containedResourceRepresentationsIsArray ,
-        _:containedResourceRepresentationFormatIsTextCsv ;
+        _:containedResourceRepresentationFormatIsTextCsv ,
+        _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ;
 ] .
 
 # Tests
@@ -2473,6 +2474,19 @@ _:containedResourceRepresentationFormatIsTextCsv
     :assert _:textCsvRepresentationFormat ;
 .
 
+_:containedResourceRepresentationFormatAfterReplaceIsTextPlain
+    :testName "Contained resource representation format after replace is text/plain" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createCsvResource
+        _:getCsvResourceETag
+        _:replaceCsvResourceWithTextStatus
+        _:getContainerTextPlainRepresentationFormats
+    ) ;
+    :assert _:textPlainRepresentationFormat ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3832,6 +3846,25 @@ _:getContainerTextCsvRepresentationFormats
     ) ;
 .
 
+_:getCsvResourceETag
+    :stepName "Get CSV resource ETag" ;
+    :request _:getCsvResource ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "etag" ;
+        ]
+    ) ;
+.
+
+_:replaceCsvResourceWithTextStatus
+    :stepName "Replace CSV resource with text status" ;
+    :request _:replaceCsvResourceWithText ;
+    :extract (
+        _:status
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4262,6 +4295,26 @@ _:conditionalDeleteContainerStaleIfMatch
     ] ;
 .
 
+_:getCsvResource
+    :method "GET" ;
+    :uri _:csvResource ;
+.
+
+_:replaceCsvResourceWithText
+    :method "PUT" ;
+    :uri _:csvResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "now plain text" ] ;
+.
+
 # URIs
 _:storageRoot
     :single [
@@ -4358,6 +4411,15 @@ _:authorizationServerMetadata
 _:tokenEndpoint
     :single [
         :variable "tokenEndpoint" ;
+    ] ;
+.
+
+_:csvResource
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "csvResourceLocation" ;
+        ] ;
     ] ;
 .
 
