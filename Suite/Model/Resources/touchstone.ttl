@@ -159,7 +159,8 @@
         _:tokenExchangeWithoutSubjectTokenReturnsJson ,
         _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest ,
         _:conditionalGetStaleValidatorReturnsUpdatedBody ,
-        _:conditionalPatchStaleIfMatchReturns412 ;
+        _:conditionalPatchStaleIfMatchReturns412 ,
+        _:conditionalPatchStaleIfMatchKeepsResourceReturns200 ;
 ] .
 
 # Tests
@@ -2365,6 +2366,20 @@ _:conditionalPatchStaleIfMatchReturns412
     :assert _:412 ;
 .
 
+_:conditionalPatchStaleIfMatchKeepsResourceReturns200
+    :testName "PATCH with a stale If-Match keeps the resource readable" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createJsonResource
+        _:getJsonResourceETag
+        _:conditionalPutJsonResourceIfMatchChangedTitleStatus
+        _:patchJsonResourceStaleIfMatchStatus
+        _:getJsonResourceStatus
+    ) ;
+    :assert _:200 ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3655,6 +3670,14 @@ _:conditionalPutJsonResourceIfMatchChangedTitleStatus
 _:patchJsonResourceStaleIfMatchStatus
     :stepName "Patch JSON resource stale If-Match status" ;
     :request _:patchJsonResourceStaleIfMatch ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getJsonResourceStatus
+    :stepName "Get JSON resource status" ;
+    :request _:getJsonResource ;
     :extract (
         _:status
     ) ;
