@@ -169,7 +169,8 @@
         _:containedResourceRepresentationsIsArray ,
         _:containedResourceRepresentationFormatIsTextCsv ,
         _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ,
-        _:containedResourceTextPlainRepresentationSizeIsTen ;
+        _:containedResourceTextPlainRepresentationSizeIsTen ,
+        _:containedResourceModifiedIsIso8601 ;
 ] .
 
 # Tests
@@ -2499,6 +2500,24 @@ _:containedResourceTextPlainRepresentationSizeIsTen
     :assert _:textPlainTenByteRepresentation ;
 .
 
+_:containedResourceModifiedIsIso8601
+    :testName "Contained resource modified is ISO 8601" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getContainerItemModified
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemModified" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3885,6 +3904,14 @@ _:getContainerTextPlainTenByteRepresentationSizes
     ) ;
 .
 
+_:getContainerItemModified
+    :stepName "Get container item modified" ;
+    :request _:getContainer ;
+    :extract (
+        _:itemModified
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4613,6 +4640,11 @@ _:textCsvRepresentationFormats
 _:textPlainTenByteRepresentationSizes
     :path "$.items[*].representations[?search(@.format, '^text/plain') && @.size == 10].size" ;
     :to "textPlainTenByteRepresentationSizes" ;
+.
+
+_:itemModified
+    :path "$.items[*].modified" ;
+    :to "itemModified" ;
 .
 
 # Assertions
