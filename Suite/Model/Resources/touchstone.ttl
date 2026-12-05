@@ -94,6 +94,7 @@
         _:storageDescriptionAsCidReturnsStorageType ,
         _:storageDescriptionContextIsArray ,
         _:storageDescriptionServiceIsArray ,
+        _:storageDescriptionCapabilityIsArray ,
         _:dataResourceGetLinksStorage ,
         _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
@@ -1381,6 +1382,28 @@ _:storageDescriptionServiceIsArray
             ] ;
         ] ;
         :matches [ :constant "^\\[" ] ;
+    ] ;
+.
+
+_:storageDescriptionCapabilityIsArray
+    :testName "Storage description capability is array" ;
+    :steps (
+        _:getStorageDescriptionBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "properties": {
+                    "capability": {
+                        "type": "array"
+                    }
+                }
+            }
+        """ ] ;
     ] ;
 .
 
@@ -3538,6 +3561,14 @@ _:getStorageDescriptionContext
             :path "$['@context']" ;
             :to "context" ;
         ]
+    ) ;
+.
+
+_:getStorageDescriptionBody
+    :stepName "Get storage description body" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        _:body
     ) ;
 .
 
