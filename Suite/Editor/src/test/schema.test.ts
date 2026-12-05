@@ -34,7 +34,7 @@ test("root and counts", () => {
     assert.equal(schema.root, E + "Manifest")
     assert.equal(byType("lws_manifest").connection, "root")
     assert.equal(new Set(schema.blocks.map(b => b.type)).size, schema.blocks.length)
-    assert.equal(schema.blocks.length, 27)
+    assert.equal(schema.blocks.length, 28)
     assert.deepEqual(schema.abstracts.map(a => local(a.class)).sort(), ["Assertion", "Expression", "Extractor"])
 })
 
@@ -42,7 +42,7 @@ test("abstract alternatives keep dispatch order", () => {
     const alternatives = (name: string) => schema.abstracts.find(a => a.class === E + name)!.alternatives.map(local)
     assert.deepEqual(alternatives("Expression"), ["ConstantExpression", "VariableExpression", "ResolveExpression", "SingleExpression", "CountExpression", "FormExpression"])
     assert.deepEqual(alternatives("Extractor"), ["BodyExtractor", "GraphExtractor", "HeaderExtractor", "LinkExtractor", "JsonPathExtractor", "StatusCodeExtractor"])
-    assert.deepEqual(alternatives("Assertion"), ["EqualityAssertion", "RegexAssertion", "ContainsAssertion", "GreaterThanAssertion", "IsomorphicAssertion", "NotAssertion"])
+    assert.deepEqual(alternatives("Assertion"), ["EqualityAssertion", "RegexAssertion", "JsonSchemaAssertion", "ContainsAssertion", "GreaterThanAssertion", "IsomorphicAssertion", "NotAssertion"])
 })
 
 test("categories", () => {
@@ -122,7 +122,7 @@ test("constant has a block per datatype", () => {
 
 test("assertions inherit that from the value assertion", () => {
     const assertions = schema.blocks.filter(b => b.checks.includes(E + "Assertion"))
-    assert.equal(assertions.length, 6)
+    assert.equal(assertions.length, 7)
     assert.ok(!schema.abstracts.some(a => a.class === E + "ValueAssertion"))
     assert.ok(!schema.blocks.some(b => b.class === E + "ValueAssertion"))
     const equality = byType("lws_equalityassertion")
@@ -214,8 +214,8 @@ test("labels, tooltips, order", () => {
 
 test("block definitions", () => {
     const definitions = blockDefinitions(schema) as Record<string, any>[]
-    assert.equal(definitions.length, 27)
-    assert.equal(new Set(definitions.map(d => d.type)).size, 27)
+    assert.equal(definitions.length, 28)
+    assert.equal(new Set(definitions.map(d => d.type)).size, 28)
     defineBlocks(schema)
     for (const definition of definitions) {
         assert.ok(Blockly.Blocks[definition.type], definition.type)
@@ -238,7 +238,7 @@ test("block definitions", () => {
     const contents = toolbox(schema).contents
     const names = (kind: string) => contents.find(c => c.name === kind)!.contents.map(c => c.type)
     assert.ok(!names("Structure").includes("lws_manifest"))
-    assert.equal(contents.flatMap(c => c.contents).length, 26)
+    assert.equal(contents.flatMap(c => c.contents).length, 27)
 })
 
 test("add menu entries", () => {

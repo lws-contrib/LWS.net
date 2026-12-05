@@ -386,7 +386,7 @@
     a rdfs:Class, sh:NodeShape ;
     dash:abstract true ;
     ed:hue 340 ;
-    sh:xone ( :EqualityAssertion :RegexAssertion :ContainsAssertion :GreaterThanAssertion :IsomorphicAssertion :NotAssertion ) ;
+    sh:xone ( :EqualityAssertion :RegexAssertion :JsonSchemaAssertion :ContainsAssertion :GreaterThanAssertion :IsomorphicAssertion :NotAssertion ) ;
 .
 
 :ValueAssertion
@@ -424,6 +424,20 @@
         sh:path :matches ;
         sh:order 2 ;
         sh:name "=~" ;
+        sh:node :Expression ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+.
+
+:JsonSchemaAssertion
+    a rdfs:Class, sh:NodeShape ;
+    sh:name "" ;
+    sh:node :ValueAssertion ;
+    sh:property [
+        sh:path :schema ;
+        sh:order 2 ;
+        sh:name "schema" ;
         sh:node :Expression ;
         sh:minCount 1 ;
         sh:maxCount 1 ;

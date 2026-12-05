@@ -261,6 +261,14 @@
     rdfs:range :Expression ;
 .
 
+:schema
+    a rdf:Property ;
+    rdfs:label "schema"@en ;
+    rdfs:comment "Expression evaluating to the JSON Schema the value must satisfy. The result of the expression and the value must be strings, the value a JSON text. The schema is evaluated as draft 2020-12 unless its $schema keyword says otherwise. The format keyword is an annotation only."@en ;
+    rdfs:domain :JsonSchemaAssertion ;
+    rdfs:range :Expression ;
+.
+
 :contains
     a rdf:Property ;
     rdfs:label "contains"@en ;
@@ -452,6 +460,13 @@
     rdfs:subClassOf :ValueAssertion ;
     rdfs:label "Regular expression assertion"@en ;
     rdfs:comment "Passes when the value matches a regular expression."@en ;
+.
+
+:JsonSchemaAssertion
+    a rdfs:Class ;
+    rdfs:subClassOf :ValueAssertion ;
+    rdfs:label "JSON Schema assertion"@en ;
+    rdfs:comment "Passes when the value is a JSON text that satisfies a JSON Schema."@en ;
 .
 
 :ContainsAssertion
