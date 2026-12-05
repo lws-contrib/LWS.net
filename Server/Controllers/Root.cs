@@ -7,6 +7,7 @@ public class Root
     [HttpGet(Name = RouteNames.Root)]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
+    [AddLinksetLink(Order = 2)]
     public void Get() { }
 
     [HttpPost]
