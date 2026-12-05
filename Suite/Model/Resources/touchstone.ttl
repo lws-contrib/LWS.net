@@ -177,7 +177,8 @@
         _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ,
         _:containerHeadStorageLinkMatchesGet ,
         _:storageDescriptionCapabilitiesHaveType ,
-        _:storageDescriptionServiceIdsAreUris ;
+        _:storageDescriptionServiceIdsAreUris ,
+        _:storageDescriptionCapabilityIdsAreUris ;
 ] .
 
 # Tests
@@ -2625,6 +2626,21 @@ _:storageDescriptionServiceIdsAreUris
     ] ;
 .
 
+_:storageDescriptionCapabilityIdsAreUris
+    :testName "Storage description capability ids are URIs" ;
+    :steps (
+        _:getStorageDescriptionCapabilitiesWithoutUriId
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "capabilitiesWithoutUriId" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -4051,6 +4067,17 @@ _:getStorageDescriptionServicesWithoutUriId
         [
             :path "$.service[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
             :to "servicesWithoutUriId" ;
+        ]
+    ) ;
+.
+
+_:getStorageDescriptionCapabilitiesWithoutUriId
+    :stepName "Get storage description capabilities without URI id" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        [
+            :path "$.capability[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
+            :to "capabilitiesWithoutUriId" ;
         ]
     ) ;
 .
