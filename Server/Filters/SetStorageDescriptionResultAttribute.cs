@@ -1,4 +1,3 @@
-using System.Text.Json;
 using static Server.Filters.SetStorageDescriptionResultAttribute;
 
 namespace Server.Filters;
@@ -17,19 +16,13 @@ internal class SetStorageDescriptionResultAttribute : TypeFilterAttribute<Filter
             var root = links.GetUriByName(http, RouteNames.Root, null)
                 ?? throw new InvalidOperationException($"No route named {RouteNames.Root}");
 
-            var description = new Dictionary<string, object>
+            var description = new StorageDescription
             {
-                ["@context"] = new[] { "https://www.w3.org/ns/cid/v1", "https://www.w3.org/ns/lws/v1" },
-                ["id"] = storage,
-                ["type"] = "Storage",
-                ["service"] = new[] { new { type = "StorageRoot", serviceEndpoint = root } }
+                Id = new(storage),
+                Service = [new() { Type = "StorageRoot", ServiceEndpoint = new(root) }]
             };
 
-            context.Result = new ContentResult
-            {
-                Content = JsonSerializer.Serialize(description),
-                ContentType = "application/cid"
-            };
+            context.Result = new ObjectResult(description) { ContentTypes = { "application/cid" } };
         }
 
         public void OnActionExecuted(ActionExecutedContext context)
