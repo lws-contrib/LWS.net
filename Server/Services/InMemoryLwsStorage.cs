@@ -12,6 +12,8 @@ public class InMemoryLwsStorage : ILwsStorage
 
     private readonly object gate = new();
 
+    private long version;
+
     private readonly Guid rootId = Guid.NewGuid();
 
     public InMemoryLwsStorage()
@@ -55,9 +57,14 @@ public class InMemoryLwsStorage : ILwsStorage
             LastModified = DateTimeOffset.UtcNow
         };
 
-        if (!containers.TryAdd(id, container))
+        lock (gate)
         {
-            throw new InvalidOperationException($"Container {id} already exists");
+            if (!containers.TryAdd(id, container))
+            {
+                throw new InvalidOperationException($"Container {id} already exists");
+            }
+
+            Touch(parentId);
         }
 
         return Task.FromResult(container);
@@ -79,9 +86,14 @@ public class InMemoryLwsStorage : ILwsStorage
             LastModified = DateTimeOffset.UtcNow
         };
 
-        if (!contents.TryAdd(dataResource.Id, bytes) || !dataResources.TryAdd(dataResource.Id, dataResource))
+        lock (gate)
         {
-            throw new InvalidOperationException($"Data resource {dataResource.Id} already exists");
+            if (!contents.TryAdd(dataResource.Id, bytes) || !dataResources.TryAdd(dataResource.Id, dataResource))
+            {
+                throw new InvalidOperationException($"Data resource {dataResource.Id} already exists");
+            }
+
+            Touch(parentId);
         }
 
         return dataResource;
@@ -110,6 +122,8 @@ public class InMemoryLwsStorage : ILwsStorage
 
             contents[id] = bytes;
             dataResources[id] = replacement;
+
+            Touch(existing.ParentId);
 
             return replacement;
         }
@@ -140,7 +154,14 @@ public class InMemoryLwsStorage : ILwsStorage
     {
         lock (gate)
         {
-            return Task.FromResult(id != rootId && containers.TryRemove(id, out _));
+            if (id == rootId || !containers.TryRemove(id, out var removed))
+            {
+                return Task.FromResult(false);
+            }
+
+            Touch(removed.ParentId);
+
+            return Task.FromResult(true);
         }
     }
 
@@ -148,13 +169,30 @@ public class InMemoryLwsStorage : ILwsStorage
     {
         lock (gate)
         {
-            var removed = dataResources.TryRemove(id, out _);
-            contents.TryRemove(id, out _);
+            if (!dataResources.TryRemove(id, out var removed))
+            {
+                return Task.FromResult(false);
+            }
 
-            return Task.FromResult(removed);
+            contents.TryRemove(id, out _);
+            Touch(removed.ParentId);
+
+            return Task.FromResult(true);
         }
     }
 
     private static EntityTagHeaderValue ETagOf(byte[] bytes) =>
         new($"\"{Convert.ToHexString(SHA256.HashData(bytes))}\"");
+
+    private void Touch(Guid? containerId)
+    {
+        if (containerId is { } id)
+        {
+            containers[id] = containers[id] with
+            {
+                ETag = ETagOf([.. id.ToByteArray(), .. BitConverter.GetBytes(++version)]),
+                LastModified = DateTimeOffset.UtcNow
+            };
+        }
+    }
 }

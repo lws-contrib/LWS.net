@@ -10,7 +10,12 @@ public sealed class RootTests
     public required TestContext TestContext { get; set; }
 
     [TestMethod]
-    public async Task HeadMatchesGet() => await app.Client.AssertHeadMatchesGetAsync("/root", TestContext.CancellationToken);
+    public async Task HeadMatchesGet()
+    {
+        using var isolated = new MyWebApplication();
+
+        await isolated.Client.AssertHeadMatchesGetAsync("/root", TestContext.CancellationToken);
+    }
 
     [TestMethod]
     public async Task ReturnsContainerRepresentation()
@@ -39,6 +44,40 @@ public sealed class RootTests
     [TestMethod]
     public async Task HeadSendsContainerContentType() =>
         await app.Client.AssertHeadContentTypeMatchesGetAsync("/root", TestContext.CancellationToken);
+
+    [TestMethod]
+    public async Task SendsValidators()
+    {
+        var response = await app.Client.GetAsync("/root", TestContext.CancellationToken);
+
+        response.Headers.ETag.Should().NotBeNull();
+        response.Content.Headers.LastModified.Should().NotBeNull();
+    }
+
+    [TestMethod]
+    public async Task ETagChangesWhenMembersChange()
+    {
+        using var isolated = new MyWebApplication();
+        var root = new Uri("/root", UriKind.Relative);
+        var initial = await isolated.Client.ETagAsync(root, TestContext.CancellationToken);
+
+        var member = await isolated.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+        var afterCreate = await isolated.Client.ETagAsync(root, TestContext.CancellationToken);
+        afterCreate.Should().NotBe(initial);
+
+        (await isolated.Client.DeleteAsync(member, TestContext.CancellationToken)).Should().Be204NoContent();
+        (await isolated.Client.ETagAsync(root, TestContext.CancellationToken)).Should().NotBe(afterCreate);
+    }
+
+    [TestMethod]
+    public async Task IfNoneMatchReturnsNotModified()
+    {
+        using var isolated = new MyWebApplication();
+        var root = new Uri("/root", UriKind.Relative);
+        var etag = await isolated.Client.ETagAsync(root, TestContext.CancellationToken);
+
+        (await isolated.Client.ConditionalGetAsync(root, "If-None-Match", etag, TestContext.CancellationToken)).Should().Be304NotModified();
+    }
 
     [TestMethod]
     public async Task LinksToStorage() => await app.Client.AssertLinksToStorageAsync("/root", TestContext.CancellationToken);

@@ -43,5 +43,15 @@ public sealed class StorageTests
     }
 
     [TestMethod]
+    public async Task HeadSendsSameContentType()
+    {
+        var get = await app.Client.GetAsync("/storage", TestContext.CancellationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Head, "/storage");
+        var head = await app.Client.SendAsync(request, TestContext.CancellationToken);
+
+        head.Content.Headers.ContentType?.MediaType.Should().Be(get.Content.Headers.ContentType?.MediaType);
+    }
+
+    [TestMethod]
     public async Task HeadMatchesGet() => await app.Client.AssertHeadMatchesGetAsync("/storage", TestContext.CancellationToken);
 }
