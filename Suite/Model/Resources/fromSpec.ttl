@@ -2172,7 +2172,7 @@ _:getContainerItemFormats
     :request _:getContainer ;
     :extract (
         [
-            :path "$.items[*].format" ;
+            :path "$.items[*].representations[*].format" ;
             :to "itemFormats" ;
         ]
     ) ;
