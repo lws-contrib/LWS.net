@@ -7,16 +7,20 @@ internal class Respond412Attribute : ActionFilterAttribute
     public override void OnActionExecuting(ActionExecutingContext context)
     {
         var http = context.HttpContext;
-
         var metadata = http.Metadata!;
+        var headers = http.Request.GetTypedHeaders();
 
-        var ifMatch = http.Request.GetTypedHeaders().IfMatch;
+        var failed = headers.IfMatch.Count > 0
+            ? !headers.IfMatch.Any(tag => tag.Equals(EntityTagHeaderValue.Any) || tag.Compare(metadata.ETag, useStrongComparison: true))
+            : headers.IfUnmodifiedSince is { } since && metadata.LastModified.TruncateToSecond() > since;
 
-        if (ifMatch.Count == 0 || ifMatch.Any(tag => tag.Equals(EntityTagHeaderValue.Any) || tag.Compare(metadata.ETag, useStrongComparison: true)))
+        failed |= !HttpMethods.IsGet(http.Request.Method)
+            && !HttpMethods.IsHead(http.Request.Method)
+            && headers.IfNoneMatchMatches(metadata.ETag);
+
+        if (failed)
         {
-            return;
+            context.Result = new StatusCodeResult(StatusCodes.Status412PreconditionFailed);
         }
-
-        context.Result = new StatusCodeResult(StatusCodes.Status412PreconditionFailed);
     }
 }
