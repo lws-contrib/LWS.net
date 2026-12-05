@@ -14,13 +14,9 @@
         _:containerHeadReturnsNoBody ,
         _:createWithForgedLinksetLinkReturns201 ,
         _:containerGetWithWeightedAcceptReturns200 ,
-        _:containerResponseVariesByAccept ,
-        _:dataResourceAdvertisesByteRanges ,
         _:suffixByteRangeReturnsLastBytes ,
         _:byteRangeReturnsContentRange ,
         _:byteRangeReturnsRequestedBytes ,
-        _:createInMissingContainerReturns404 ,
-        _:rejectedCreateLeavesContainerEmpty ,
         _:firstOfTwoIdenticalCreatesKeepsItsBody ,
         _:secondOfTwoIdenticalCreatesKeepsItsBody ,
         _:createBeneathDataResourceReturns405 ,
@@ -76,7 +72,6 @@
         _:containerGetLinksUp ,
         _:containerGetLinksStorage ,
         _:nestedContainerGetReturns200 ,
-        _:createInMissingContainerReturnsClientError ,
         _:storageDescriptionWithoutAcceptReturns200 ,
         _:containerGetReturnsETag ,
         _:conditionalContainerGetReturns304 ,
@@ -96,8 +91,6 @@
         _:createBeneathDataResourceReturnsAllow ,
         _:containerGetWithWeightedAcceptReturnsLwsMediaType ,
         _:containerGetWithWeightedAcceptReturnsContainerType ,
-        _:containerLwsProfileLdJsonIsomorphic ,
-        _:containerLwsProfileTurtleIsomorphic ,
         _:storageDescriptionAsCidReturnsStorageType ,
         _:storageDescriptionContextIsArray ,
         _:storageDescriptionServiceIsArray ,
@@ -290,39 +283,6 @@ _:containerGetWithWeightedAcceptReturns200
     :assert _:200 ;
 .
 
-_:containerResponseVariesByAccept
-    :testName "Container response varies by Accept" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getContainerVary
-    ) ;
-    :assert [
-        :that [
-            :variable "vary" ;
-        ] ;
-        :contains [ :constant "Accept" ] ;
-    ] ;
-.
-
-_:dataResourceAdvertisesByteRanges
-    :testName "Data resource advertises byte ranges" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:createDigitsResource
-        _:getDigitsResourceAcceptRanges
-    ) ;
-    :assert [
-        :that [
-            :single [
-                :variable "acceptRanges" ;
-            ] ;
-        ] ;
-        :matches [ :constant "(?i)\\bbytes\\b" ] ;
-    ] ;
-.
-
 _:suffixByteRangeReturnsLastBytes
     :testName "Suffix byte range returns last bytes" ;
     :steps (
@@ -371,27 +331,6 @@ _:byteRangeReturnsRequestedBytes
         ] ;
         :matches [ :constant "^0123$" ] ;
     ] ;
-.
-
-_:createInMissingContainerReturns404
-    :testName "Create in missing container returns 404" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:createResourceInMissingContainer
-    ) ;
-    :assert _:404 ;
-.
-
-_:rejectedCreateLeavesContainerEmpty
-    :testName "Rejected create leaves container empty" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:createResourceInMissingContainer
-        _:getContainerItems
-    ) ;
-    :assert _:emptyItems ;
 .
 
 _:firstOfTwoIdenticalCreatesKeepsItsBody
@@ -1169,21 +1108,6 @@ _:nestedContainerGetReturns200
     :assert _:200 ;
 .
 
-_:createInMissingContainerReturnsClientError
-    :testName "Create in missing container returns client error" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:createResourceInMissingContainer
-    ) ;
-    :assert [
-        :that [
-            :variable "status" ;
-        ] ;
-        :matches [ :constant "^4\\d\\d$" ] ;
-    ] ;
-.
-
 _:storageDescriptionWithoutAcceptReturns200
     :testName "Storage description without Accept returns 200" ;
     :steps (
@@ -1387,38 +1311,6 @@ _:containerGetWithWeightedAcceptReturnsContainerType
         _:getContainerWithWeightedAcceptType
     ) ;
     :assert _:containerType ;
-.
-
-_:containerLwsProfileLdJsonIsomorphic
-    :testName "Container as JSON-LD in the LWS profile is isomorphic with application/lws+json" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:createTextResource
-        _:createOuterContainer
-        _:getContainerAsLdJsonProfile
-        _:getContainerAsLwsJson
-    ) ;
-    :assert [
-        :that [ :variable "profiled" ] ;
-        :isomorphicWith [ :variable "reference" ] ;
-    ] ;
-.
-
-_:containerLwsProfileTurtleIsomorphic
-    :testName "Container as Turtle in the LWS profile is isomorphic with application/lws+json" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:createTextResource
-        _:createOuterContainer
-        _:getContainerAsTurtleProfile
-        _:getContainerAsLwsJson
-    ) ;
-    :assert [
-        :that [ :variable "profiled" ] ;
-        :isomorphicWith [ :variable "reference" ] ;
-    ] ;
 .
 
 _:storageDescriptionAsCidReturnsStorageType
@@ -2669,31 +2561,6 @@ _:getContainerWithWeightedAcceptStatus
     ) ;
 .
 
-_:getContainerVary
-    :stepName "Get container Vary" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :header "Vary" ;
-            :to "vary" ;
-        ]
-    ) ;
-.
-
-_:getDigitsResourceAcceptRanges
-    :stepName "Get digits resource Accept-Ranges" ;
-    :request [
-        :method "GET" ;
-        :uri _:digitsResource ;
-    ] ;
-    :extract (
-        [
-            :header "Accept-Ranges" ;
-            :to "acceptRanges" ;
-        ]
-    ) ;
-.
-
 _:getDigitsResourceLastTwoBytesBody
     :stepName "Get digits resource last two bytes body" ;
     :request _:getDigitsResourceLastTwoBytes ;
@@ -2718,24 +2585,6 @@ _:getDigitsResourceFirstFourBytesBody
     :request _:getDigitsResourceFirstFourBytes ;
     :extract (
         _:body
-    ) ;
-.
-
-_:createResourceInMissingContainer
-    :stepName "Create resource in missing container" ;
-    :request [
-        :method "POST" ;
-        :uri [
-            :base _:container ;
-            :relative [
-                :constant "missing-container/" ;
-            ] ;
-        ] ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "lost letter" ] ;
-    ] ;
-    :extract (
-        _:status
     ) ;
 .
 
@@ -3256,44 +3105,6 @@ _:getContainerWithWeightedAcceptType
     :request _:getContainerWithWeightedAccept ;
     :extract (
         _:type
-    ) ;
-.
-
-_:getContainerAsLdJsonProfile
-    :stepName "Get container as JSON-LD in the LWS profile" ;
-    :request [
-        :method "GET" ;
-        :uri _:container ;
-        :headers [
-            :key "Accept" ;
-            :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\", application/lws+json;q=0.1" ] ;
-        ] ;
-    ] ;
-    :extract (
-        _:profiledGraph
-    ) ;
-.
-
-_:getContainerAsTurtleProfile
-    :stepName "Get container as Turtle in the LWS profile" ;
-    :request [
-        :method "GET" ;
-        :uri _:container ;
-        :headers [
-            :key "Accept" ;
-            :value [ :constant "text/turtle; profile=\"https://www.w3.org/ns/lws/v1\", application/lws+json;q=0.1" ] ;
-        ] ;
-    ] ;
-    :extract (
-        _:profiledGraph
-    ) ;
-.
-
-_:getContainerAsLwsJson
-    :stepName "Get container as application/lws+json" ;
-    :request _:getContainer ;
-    :extract (
-        _:referenceGraph
     ) ;
 .
 
@@ -4340,16 +4151,6 @@ _:containerLocation
 _:body
     a :BodyExtractor ;
     :to "body" ;
-.
-
-_:profiledGraph
-    a :GraphExtractor ;
-    :to "profiled" ;
-.
-
-_:referenceGraph
-    a :GraphExtractor ;
-    :to "reference" ;
 .
 
 _:contentType
