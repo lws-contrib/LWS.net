@@ -165,7 +165,8 @@
         _:conditionalContainerDeleteStaleIfMatchReturns412 ,
         _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200 ,
         _:containerListingAfterCreateHasOneItem ,
-        _:containerListingDescribesCreatedRepresentationFormat ;
+        _:containerListingDescribesCreatedRepresentationFormat ,
+        _:containedResourceRepresentationsIsArray ;
 ] .
 
 # Tests
@@ -2449,6 +2450,17 @@ _:containerListingDescribesCreatedRepresentationFormat
     :assert _:textPlainRepresentationFormat ;
 .
 
+_:containedResourceRepresentationsIsArray
+    :testName "Contained resource representations is array" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createCsvResource
+        _:getContainerRepresentations
+    ) ;
+    :assert _:representationsArray ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3776,6 +3788,30 @@ _:getContainerTextPlainRepresentationFormats
     ) ;
 .
 
+_:createCsvResource
+    :stepName "Create CSV resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextCsv ;
+        :body [ :constant "a,b\n1,2\n" ] ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "csvResourceLocation" ;
+        ]
+    ) ;
+.
+
+_:getContainerRepresentations
+    :stepName "Get container representations" ;
+    :request _:getContainer ;
+    :extract (
+        _:representations
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4341,6 +4377,11 @@ _:contentTypeJsonPatch
     :value [ :constant "application/json-patch+json" ] ;
 .
 
+_:contentTypeTextCsv
+    :key "Content-Type" ;
+    :value [ :constant "text/csv" ] ;
+.
+
 # Extractors
 _:status
     a :StatusCodeExtractor ;
@@ -4455,6 +4496,11 @@ _:itemEntries
 _:textPlainRepresentationFormats
     :path "$.items[*].representations[?search(@.format, '^text/plain')].format" ;
     :to "textPlainRepresentationFormats" ;
+.
+
+_:representations
+    :path "$.items[*].representations" ;
+    :to "representations" ;
 .
 
 # Assertions
@@ -4669,4 +4715,13 @@ _:textPlainRepresentationFormat
         ] ;
     ] ;
     :greaterThan [ :constant 0 ] ;
+.
+
+_:representationsArray
+    :that [
+        :single [
+            :variable "representations" ;
+        ] ;
+    ] ;
+    :matches [ :constant "^\\[" ] ;
 .
