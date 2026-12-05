@@ -163,7 +163,8 @@
         _:conditionalPatchStaleIfMatchKeepsResourceReturns200 ,
         _:conditionalPatchStaleIfMatchLeavesResourceUntouched ,
         _:conditionalContainerDeleteStaleIfMatchReturns412 ,
-        _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200 ;
+        _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200 ,
+        _:containerListingAfterCreateHasOneItem ;
 ] .
 
 # Tests
@@ -2425,6 +2426,17 @@ _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200
     :assert _:200 ;
 .
 
+_:containerListingAfterCreateHasOneItem
+    :testName "Container listing after create has one item" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemEntries
+    ) ;
+    :assert _:oneItem ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3736,6 +3748,14 @@ _:conditionalDeleteContainerStaleIfMatchStatus
     ) ;
 .
 
+_:getContainerItemEntries
+    :stepName "Get container item entries" ;
+    :request _:getContainer ;
+    :extract (
+        _:itemEntries
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4407,6 +4427,11 @@ _:upLinks
     :to "upLinks" ;
 .
 
+_:itemEntries
+    :path "$.items[*]" ;
+    :to "itemEntries" ;
+.
+
 # Assertions
 _:200
     :that [
@@ -4601,4 +4626,13 @@ _:linksetLink
         ] ;
     ] ;
     :greaterThan [ :constant 0 ] ;
+.
+
+_:oneItem
+    :that [
+        :count [
+            :variable "itemEntries" ;
+        ] ;
+    ] ;
+    :equals [ :constant 1 ] ;
 .
