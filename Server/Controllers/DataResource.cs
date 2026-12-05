@@ -10,4 +10,11 @@ public class DataResource
     [AddLinksetLink(Order = 2)]
     [SetActionResultFromContext(Order = 3)]
     public void Get(Guid id) { }
+
+    [HttpDelete]
+    [PopulateDataResource(Order = 0)]
+    [Respond404(Order = 1)]
+    [Respond412(Order = 2)]
+    [DeleteDataResource(Order = 3)]
+    public void Delete(Guid id) { }
 }
