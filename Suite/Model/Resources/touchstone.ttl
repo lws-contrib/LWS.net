@@ -170,7 +170,8 @@
         _:containedResourceRepresentationFormatIsTextCsv ,
         _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ,
         _:containedResourceTextPlainRepresentationSizeIsTen ,
-        _:containedResourceModifiedIsIso8601 ;
+        _:containedResourceModifiedIsIso8601 ,
+        _:containerGetContentTypeNamesLwsProfile ;
 ] .
 
 # Tests
@@ -2515,6 +2516,23 @@ _:containedResourceModifiedIsIso8601
             ] ;
         ] ;
         :matches [ :constant "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" ] ;
+    ] ;
+.
+
+_:containerGetContentTypeNamesLwsProfile
+    :testName "Container GET Content-Type names the LWS profile" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerContentType
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "contentType" ;
+            ] ;
+        ] ;
+        :matches [ :constant "(?i);\\s*profile\\s*=\\s*\"?([^\";]*\\s)?https://www\\.w3\\.org/ns/lws/v1(\\s[^\";]*)?\"?\\s*(;|$)" ] ;
     ] ;
 .
 
