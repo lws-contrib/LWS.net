@@ -248,6 +248,7 @@ _:tokenExchangeForUnknownResourceReturns400
     :testName "authz-token-exchange-invalid-resource-status" ;
     :steps (
         _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
         _:exchangeTokenForUnknownResourceStatus
     ) ;
     :assert [
@@ -450,6 +451,17 @@ _:discoverAuthorizationServer
     ) ;
 .
 
+_:discoverTokenEndpoint
+    :stepName "Discover token endpoint" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.token_endpoint" ;
+            :to "tokenEndpoint" ;
+        ]
+    ) ;
+.
+
 _:getAuthorizationServerMetadataStatus
     :stepName "Get authorization server metadata status" ;
     :request _:getAuthorizationServerMetadata ;
@@ -572,9 +584,8 @@ _:authorizationServer
 .
 
 _:tokenEndpoint
-    :base _:authorizationServer ;
-    :relative [
-        :constant "/token" ;
+    :single [
+        :variable "tokenEndpoint" ;
     ] ;
 .
 

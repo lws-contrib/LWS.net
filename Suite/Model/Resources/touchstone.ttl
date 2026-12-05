@@ -2409,6 +2409,7 @@ _:tokenExchangeWithoutSubjectTokenReturns400
     :testName "Token exchange without subject token returns 400" ;
     :steps (
         _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
         _:exchangeTokenWithoutSubjectTokenStatus
     ) ;
     :assert _:400 ;
@@ -2418,6 +2419,7 @@ _:tokenExchangeWithoutSubjectTokenReturnsJson
     :testName "Token exchange without subject token returns JSON" ;
     :steps (
         _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
         _:exchangeTokenWithoutSubjectTokenContentType
     ) ;
     :assert _:jsonContentType ;
@@ -2427,6 +2429,7 @@ _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest
     :testName "Token exchange without subject token returns invalid_request" ;
     :steps (
         _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
         _:exchangeTokenWithoutSubjectTokenError
     ) ;
     :assert [
@@ -3731,6 +3734,17 @@ _:discoverAuthorizationServer
     ) ;
 .
 
+_:discoverTokenEndpoint
+    :stepName "Discover token endpoint" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.token_endpoint" ;
+            :to "tokenEndpoint" ;
+        ]
+    ) ;
+.
+
 _:getAuthorizationServerMetadataStatus
     :stepName "Get authorization server metadata status" ;
     :request _:getAuthorizationServerMetadata ;
@@ -4273,9 +4287,8 @@ _:authorizationServerMetadata
 .
 
 _:tokenEndpoint
-    :base _:authorizationServer ;
-    :relative [
-        :constant "/token" ;
+    :single [
+        :variable "tokenEndpoint" ;
     ] ;
 .
 
