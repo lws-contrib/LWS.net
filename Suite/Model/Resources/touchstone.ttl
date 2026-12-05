@@ -179,7 +179,8 @@
         _:storageDescriptionCapabilitiesHaveType ,
         _:storageDescriptionServiceIdsAreUris ,
         _:storageDescriptionCapabilityIdsAreUris ,
-        _:authorizationServerMetadataIssuerIsAuthorizationServer ;
+        _:authorizationServerMetadataIssuerIsAuthorizationServer ,
+        _:authorizationServerMetadataGrantTypesIncludeTokenExchange ;
 ] .
 
 # Tests
@@ -2658,6 +2659,20 @@ _:authorizationServerMetadataIssuerIsAuthorizationServer
     ] ;
 .
 
+_:authorizationServerMetadataGrantTypesIncludeTokenExchange
+    :testName "Authorization server metadata grant types include token exchange" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataGrantTypes
+    ) ;
+    :assert [
+        :that [
+            :variable "grantTypes" ;
+        ] ;
+        :contains [ :constant "urn:ietf:params:oauth:grant-type:token-exchange" ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -4106,6 +4121,17 @@ _:getAuthorizationServerMetadataIssuer
         [
             :path "$.issuer" ;
             :to "issuer" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataGrantTypes
+    :stepName "Get authorization server metadata grant types" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.grant_types_supported[*]" ;
+            :to "grantTypes" ;
         ]
     ) ;
 .
