@@ -332,7 +332,7 @@ _:getStorageUriReturns200
 .
 
 _:getStorageUriReturnsLwsCid
-    :testName "GET storage URI returns application/lws+cid" ;
+    :testName "GET storage URI returns application/cid" ;
     :specification "https://www.w3.org/TR/lws10-core/#storage-description-binding"^^xsd:anyURI ;
     :steps (
         _:getStorageDescriptionContentType
@@ -341,7 +341,7 @@ _:getStorageUriReturnsLwsCid
 .
 
 _:storageDescriptionSerializableAsLwsCid
-    :testName "Storage description serializable as application/lws+cid" ;
+    :testName "Storage description serializable as application/cid" ;
     :specification "https://www.w3.org/TR/lws10-core/#storage-description-representation"^^xsd:anyURI ;
     :steps (
         _:getStorageDescriptionAsCidContentType
@@ -2709,7 +2709,7 @@ _:getStorageDescriptionAsCid
     :uri _:storage ;
     :headers [
         :key "Accept" ;
-        :value [ :constant "application/lws+cid" ] ;
+        :value [ :constant "application/cid" ] ;
     ] ;
 .
 
@@ -3153,7 +3153,7 @@ _:lwsCidContentType
             :variable "contentType" ;
         ] ;
     ] ;
-    :matches [ :constant "(?i)^application/lws\\+cid\\s*(;|$)" ] ;
+    :matches [ :constant "(?i)^application/cid\\s*(;|$)" ] ;
 .
 
 _:linksetLink

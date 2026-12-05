@@ -31,7 +31,7 @@
 # Tests
 
 _:storageContentTypeIsLwsCid
-    :testName "Storage content-type is LWS CID" ;
+    :testName "Storage content-type is CID" ;
     :steps (
         _:getStorageContentType
     ) ;
@@ -641,7 +641,7 @@ _:lwsCidContentType
             :variable "contentType" ;
         ] ;
     ] ;
-    :matches [ :constant "(?i)^application/lws\\+cid\\s*(;|$)" ] ;
+    :matches [ :constant "(?i)^application/cid\\s*(;|$)" ] ;
 .
 
 _:containerTypeLink

@@ -14,7 +14,7 @@ public partial class GraphExtractor
 
         switch (mediaType?.ToLowerInvariant())
         {
-            case "application/lws+json" or "application/ld+json" or "application/json":
+            case "application/cid" or "application/lws+json" or "application/ld+json" or "application/json":
                 var store = new TripleStore();
                 Resources.JsonLdParser(baseUri).Load(store, reader);
 

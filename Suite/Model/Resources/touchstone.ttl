@@ -4086,7 +4086,7 @@ _:getStorageDescriptionAsCid
     :uri _:storage ;
     :headers [
         :key "Accept" ;
-        :value [ :constant "application/lws+cid" ] ;
+        :value [ :constant "application/cid" ] ;
     ] ;
 .
 
@@ -4567,7 +4567,7 @@ _:lwsCidContentType
             :variable "contentType" ;
         ] ;
     ] ;
-    :matches [ :constant "(?i)^application/lws\\+cid\\s*(;|$)" ] ;
+    :matches [ :constant "(?i)^application/cid\\s*(;|$)" ] ;
 .
 
 _:linksetJsonContentType
