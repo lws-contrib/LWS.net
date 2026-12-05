@@ -175,7 +175,8 @@
         _:createBeneathDataResourceLeavesContainerUnchanged ,
         _:createWithForgedLinksetLinkOmitsForgedLinkset ,
         _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ,
-        _:containerHeadStorageLinkMatchesGet ;
+        _:containerHeadStorageLinkMatchesGet ,
+        _:storageDescriptionCapabilitiesHaveType ;
 ] .
 
 # Tests
@@ -2593,6 +2594,21 @@ _:containerHeadStorageLinkMatchesGet
     ] ;
 .
 
+_:storageDescriptionCapabilitiesHaveType
+    :testName "Storage description capabilities have type" ;
+    :steps (
+        _:getStorageDescriptionCapabilitiesWithoutType
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "capabilitiesWithoutType" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3997,6 +4013,17 @@ _:headContainerStorageLinks
         [
             :link "https://www.w3.org/ns/lws#storage" ;
             :to "headStorageLinks" ;
+        ]
+    ) ;
+.
+
+_:getStorageDescriptionCapabilitiesWithoutType
+    :stepName "Get storage description capabilities without type" ;
+    :request _:getStorageDescriptionAsCid ;
+    :extract (
+        [
+            :path "$.capability[?!@.type]" ;
+            :to "capabilitiesWithoutType" ;
         ]
     ) ;
 .
