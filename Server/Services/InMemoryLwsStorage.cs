@@ -24,27 +24,27 @@ public class InMemoryLwsStorage : ILwsStorage
         };
     }
 
-    public Task<ContainerMetadata> GetRootAsync(CancellationToken ct) => Task.FromResult(containers[rootId]);
+    Task<ContainerMetadata> ILwsStorage.GetRootAsync(CancellationToken ct) => Task.FromResult(containers[rootId]);
 
-    public Task<ContainerMetadata?> GetContainerAsync(Guid id, CancellationToken ct)
+    Task<ContainerMetadata?> ILwsStorage.GetContainerAsync(Guid id, CancellationToken ct)
     {
         containers.TryGetValue(id, out var container);
         return Task.FromResult(container);
     }
 
-    public Task<DataResourceMetadata?> GetDataResourceAsync(Guid id, CancellationToken ct)
+    Task<DataResourceMetadata?> ILwsStorage.GetDataResourceAsync(Guid id, CancellationToken ct)
     {
         dataResources.TryGetValue(id, out var dataResource);
         return Task.FromResult(dataResource);
     }
 
-    public Task<Stream?> GetContentAsync(Guid id, CancellationToken ct)
+    Task<Stream?> ILwsStorage.GetContentAsync(Guid id, CancellationToken ct)
     {
         contents.TryGetValue(id, out var content);
         return Task.FromResult(content is not null ? new MemoryStream(content) : null as Stream);
     }
 
-    public Task<ContainerMetadata> CreateContainerAsync(Guid? parentId, CancellationToken ct)
+    Task<ContainerMetadata> ILwsStorage.CreateContainerAsync(Guid? parentId, CancellationToken ct)
     {
         var id = Guid.NewGuid();
         var container = new ContainerMetadata
@@ -63,7 +63,7 @@ public class InMemoryLwsStorage : ILwsStorage
         return Task.FromResult(container);
     }
 
-    public async Task<DataResourceMetadata> CreateDataResourceAsync(Guid? parentId, string contentType, Stream body, CancellationToken ct)
+    async Task<DataResourceMetadata> ILwsStorage.CreateDataResourceAsync(Guid? parentId, string contentType, Stream body, CancellationToken ct)
     {
         using var stream = new MemoryStream();
         await body.CopyToAsync(stream, ct);
@@ -86,7 +86,7 @@ public class InMemoryLwsStorage : ILwsStorage
         return dataResource;
     }
 
-    public async Task<DataResourceMetadata?> ReplaceDataResourceAsync(Guid id, string contentType, Stream body, CancellationToken ct)
+    async Task<DataResourceMetadata?> ILwsStorage.ReplaceDataResourceAsync(Guid id, string contentType, Stream body, CancellationToken ct)
     {
         using var stream = new MemoryStream();
         await body.CopyToAsync(stream, ct);
@@ -113,7 +113,7 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
-    public Task<bool> HasMembersAsync(Guid id, CancellationToken ct)
+    Task<bool> ILwsStorage.HasMembersAsync(Guid id, CancellationToken ct)
     {
         lock (gate)
         {
@@ -123,7 +123,7 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
-    public Task<bool> DeleteContainerAsync(Guid id, CancellationToken ct)
+    Task<bool> ILwsStorage.DeleteContainerAsync(Guid id, CancellationToken ct)
     {
         lock (gate)
         {
@@ -131,7 +131,7 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
-    public Task<bool> DeleteDataResourceAsync(Guid id, CancellationToken ct)
+    Task<bool> ILwsStorage.DeleteDataResourceAsync(Guid id, CancellationToken ct)
     {
         lock (gate)
         {
