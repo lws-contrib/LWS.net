@@ -15,7 +15,7 @@ internal class SetActionResultFromContextAttribute : TypeFilterAttribute<Filter>
 
             // FileStreamResult supports range requests & conditional requests.
             // TODO: Resource content always loaded though potentially not sent. Compliant but suboptimal.
-            action.Result = new FileStreamResult(context.Stream, context.Metadata.ContentType)
+            action.Result = new FileStreamResult(context.Stream, ((DataResourceMetadata)context.Metadata).ContentType)
             {
                 EntityTag = context.Metadata.ETag,
                 LastModified = context.Metadata.LastModified,

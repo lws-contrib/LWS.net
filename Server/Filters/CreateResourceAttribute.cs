@@ -8,10 +8,11 @@ internal class CreateResourceAttribute : TypeFilterAttribute<Filter>
     {
         public async Task OnActionExecutionAsync(ActionExecutingContext action, ActionExecutionDelegate next)
         {
-            var id = action.HttpContext.Request.Headers["Slug"].FirstOrDefault() ?? $"/{Guid.NewGuid()}";
-
-            context.Metadata = await service.PutMetadataAsync(id, action.HttpContext.Request.ContentType!, action.HttpContext.RequestAborted);
-            await service.PutContentAsync(id, action.HttpContext.Request.Body, action.HttpContext.RequestAborted);
+            context.Metadata = await service.CreateDataResourceAsync(
+                null,
+                action.HttpContext.Request.ContentType!,
+                action.HttpContext.Request.Body,
+                action.HttpContext.RequestAborted);
 
             await next.Invoke();
         }

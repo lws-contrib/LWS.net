@@ -8,7 +8,7 @@ internal class Respond201Attribute : TypeFilterAttribute<Filter>
     {
         public void OnActionExecuting(ActionExecutingContext context)
         {
-            context.Result = new CreatedResult(someContext.Metadata!.Id, null);
+            context.Result = new CreatedResult($"/{someContext.Metadata!.Id:N}", null);
         }
 
         public void OnActionExecuted(ActionExecutedContext context)

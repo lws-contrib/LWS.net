@@ -1,16 +1,14 @@
-﻿using Microsoft.Net.Http.Headers;
+using Microsoft.Net.Http.Headers;
 
 namespace Server.Models;
 
-public class ResourceMetadata
+public abstract record ResourceMetadata
 {
-    public PathString Id { get; set; }
+    public required Guid Id { get; init; }
 
-    public bool IsContainer { get; set; }
+    public Guid? ParentId { get; init; }
 
-    public string ContentType { get; set; }
+    public required EntityTagHeaderValue ETag { get; init; }
 
-    public EntityTagHeaderValue ETag { get; set; }
-
-    public DateTimeOffset LastModified { get; set; }
+    public required DateTimeOffset LastModified { get; init; }
 }

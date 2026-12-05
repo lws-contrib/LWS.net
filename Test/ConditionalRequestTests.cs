@@ -11,7 +11,6 @@ public sealed class ConditionalRequestTests
     public async Task IfModifiedSince()
     {
         var createRequest = new HttpRequestMessage(HttpMethod.Post, "");
-        createRequest.Headers.Add("Slug", "/x1");
         createRequest.Content = new StringContent("Hello World", System.Text.Encoding.UTF8, "text/plain");
 
         var createResponse = await app.Client.SendAsync(createRequest, TestContext.CancellationToken);
@@ -47,7 +46,6 @@ public sealed class ConditionalRequestTests
     public async Task IfUnmodifiedSince()
     {
         var createRequest = new HttpRequestMessage(HttpMethod.Post, "");
-        createRequest.Headers.Add("Slug", "/x2");
         createRequest.Content = new StringContent("Hello World", System.Text.Encoding.UTF8, "text/plain");
 
         var createResponse = await app.Client.SendAsync(createRequest, TestContext.CancellationToken);

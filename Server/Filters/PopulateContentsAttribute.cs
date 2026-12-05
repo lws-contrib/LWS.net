@@ -8,7 +8,7 @@ internal class PopulateContentsAttribute : TypeFilterAttribute<Filter>
     {
         public async Task OnActionExecutionAsync(ActionExecutingContext action, ActionExecutionDelegate next)
         {
-            context.Stream = await storage.GetContentAsync(action.HttpContext);
+            context.Stream = await storage.GetContentAsync(context.Metadata!.Id);
 
             await next.Invoke();
         }
