@@ -178,7 +178,8 @@
         _:containerHeadStorageLinkMatchesGet ,
         _:storageDescriptionCapabilitiesHaveType ,
         _:storageDescriptionServiceIdsAreUris ,
-        _:storageDescriptionCapabilityIdsAreUris ;
+        _:storageDescriptionCapabilityIdsAreUris ,
+        _:authorizationServerMetadataIssuerIsAuthorizationServer ;
 ] .
 
 # Tests
@@ -2641,6 +2642,22 @@ _:storageDescriptionCapabilityIdsAreUris
     ] ;
 .
 
+_:authorizationServerMetadataIssuerIsAuthorizationServer
+    :testName "Authorization server metadata issuer is the authorization server" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataIssuer
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "issuer" ;
+            ] ;
+        ] ;
+        :equals _:authorizationServer ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -4078,6 +4095,17 @@ _:getStorageDescriptionCapabilitiesWithoutUriId
         [
             :path "$.capability[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
             :to "capabilitiesWithoutUriId" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataIssuer
+    :stepName "Get authorization server metadata issuer" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.issuer" ;
+            :to "issuer" ;
         ]
     ) ;
 .
