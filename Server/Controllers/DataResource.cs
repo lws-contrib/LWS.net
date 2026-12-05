@@ -7,16 +7,18 @@ public class DataResource
     [HttpGet(Name = RouteNames.Data)]
     [PopulateDataResource(Order = 0)]
     [Respond404(Order = 1)]
-    [AddLinksetLink(Order = 2)]
-    [PopulateContent(Order = 3)]
-    [SetActionResultFromContext(Order = 4)]
+    [AddStorageLink(Order = 2)]
+    [AddLinksetLink(Order = 3)]
+    [PopulateContent(Order = 4)]
+    [SetActionResultFromContext(Order = 5)]
     public void Get(Guid id) { }
 
     [HttpHead]
     [PopulateDataResource(Order = 0)]
     [Respond404(Order = 1)]
-    [AddLinksetLink(Order = 2)]
-    [SetHeadResultFromContext(Order = 3)]
+    [AddStorageLink(Order = 2)]
+    [AddLinksetLink(Order = 3)]
+    [SetHeadResultFromContext(Order = 4)]
     public void Head(Guid id) { }
 
     [HttpDelete]
