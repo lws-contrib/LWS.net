@@ -157,7 +157,8 @@
         _:subjectIdentifierTypesMetadataIsArray ,
         _:tokenExchangeWithoutSubjectTokenReturns400 ,
         _:tokenExchangeWithoutSubjectTokenReturnsJson ,
-        _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest ;
+        _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest ,
+        _:conditionalGetStaleValidatorReturnsUpdatedBody ;
 ] .
 
 # Tests
@@ -2329,6 +2330,24 @@ _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest
             ] ;
         ] ;
         :equals [ :constant "invalid_request" ] ;
+    ] ;
+.
+
+_:conditionalGetStaleValidatorReturnsUpdatedBody
+    :testName "GET with a stale If-None-Match returns the updated body" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getTextResourceETag
+        _:conditionalPutTextResourceIfMatchChangedContentStatus
+        _:conditionalGetTextResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :matches [ :constant "^changed content$" ] ;
     ] ;
 .
 
