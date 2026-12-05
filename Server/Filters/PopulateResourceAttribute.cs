@@ -10,8 +10,8 @@ internal class PopulateResourceAttribute : TypeFilterAttribute<Filter>
         {
             var id = (Guid)action.ActionArguments["id"]!;
 
-            action.HttpContext.Metadata = await storage.GetContainerAsync(id) as ResourceMetadata
-                ?? await storage.GetDataResourceAsync(id);
+            action.HttpContext.Metadata = await storage.GetContainerAsync(id, action.HttpContext.RequestAborted) as ResourceMetadata
+                ?? await storage.GetDataResourceAsync(id, action.HttpContext.RequestAborted);
 
             await next.Invoke();
         }

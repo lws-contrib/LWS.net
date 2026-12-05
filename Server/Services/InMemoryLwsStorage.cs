@@ -24,27 +24,27 @@ public class InMemoryLwsStorage : ILwsStorage
         };
     }
 
-    public Task<ContainerMetadata> GetRootAsync() => Task.FromResult(containers[rootId]);
+    public Task<ContainerMetadata> GetRootAsync(CancellationToken ct) => Task.FromResult(containers[rootId]);
 
-    public Task<ContainerMetadata?> GetContainerAsync(Guid id)
+    public Task<ContainerMetadata?> GetContainerAsync(Guid id, CancellationToken ct)
     {
         containers.TryGetValue(id, out var container);
         return Task.FromResult(container);
     }
 
-    public Task<DataResourceMetadata?> GetDataResourceAsync(Guid id)
+    public Task<DataResourceMetadata?> GetDataResourceAsync(Guid id, CancellationToken ct)
     {
         dataResources.TryGetValue(id, out var dataResource);
         return Task.FromResult(dataResource);
     }
 
-    public Task<Stream?> GetContentAsync(Guid id)
+    public Task<Stream?> GetContentAsync(Guid id, CancellationToken ct)
     {
         contents.TryGetValue(id, out var content);
         return Task.FromResult(content is not null ? new MemoryStream(content) : null as Stream);
     }
 
-    public Task<ContainerMetadata> CreateContainerAsync(Guid? parentId)
+    public Task<ContainerMetadata> CreateContainerAsync(Guid? parentId, CancellationToken ct)
     {
         var id = Guid.NewGuid();
         var container = new ContainerMetadata
@@ -113,7 +113,7 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
-    public Task<bool> HasMembersAsync(Guid id)
+    public Task<bool> HasMembersAsync(Guid id, CancellationToken ct)
     {
         lock (gate)
         {
@@ -123,7 +123,7 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
-    public Task<bool> DeleteContainerAsync(Guid id)
+    public Task<bool> DeleteContainerAsync(Guid id, CancellationToken ct)
     {
         lock (gate)
         {
@@ -131,7 +131,7 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
-    public Task<bool> DeleteDataResourceAsync(Guid id)
+    public Task<bool> DeleteDataResourceAsync(Guid id, CancellationToken ct)
     {
         lock (gate)
         {

@@ -16,7 +16,7 @@ internal class SetLinksetResultAttribute : TypeFilterAttribute<Filter>
 
             var metadata = http.Metadata!;
 
-            var rootId = (await storage.GetRootAsync()).Id;
+            var rootId = (await storage.GetRootAsync(http.RequestAborted)).Id;
 
             var entry = new Dictionary<string, object>
             {

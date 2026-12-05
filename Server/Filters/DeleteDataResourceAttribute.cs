@@ -10,7 +10,7 @@ internal class DeleteDataResourceAttribute : TypeFilterAttribute<Filter>
         {
             var metadata = action.HttpContext.Metadata!;
 
-            await storage.DeleteDataResourceAsync(metadata.Id);
+            await storage.DeleteDataResourceAsync(metadata.Id, action.HttpContext.RequestAborted);
 
             action.Result = new NoContentResult();
         }

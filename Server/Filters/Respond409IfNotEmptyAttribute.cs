@@ -10,7 +10,7 @@ internal class Respond409IfNotEmptyAttribute : TypeFilterAttribute<Filter>
         {
             var metadata = action.HttpContext.Metadata!;
 
-            if (await storage.HasMembersAsync(metadata.Id))
+            if (await storage.HasMembersAsync(metadata.Id, action.HttpContext.RequestAborted))
             {
                 action.Result = new ConflictResult();
                 return;
