@@ -43,6 +43,11 @@ public abstract partial class Expression : GraphWrapperNode
             return FormExpression.Wrap(node);
         }
 
+        if (node.Graph.GetTriplesWithSubjectPredicate(node, Vocabulary.Replace).Any())
+        {
+            return ReplaceExpression.Wrap(node);
+        }
+
         throw new InvalidOperationException();
     }
 }
