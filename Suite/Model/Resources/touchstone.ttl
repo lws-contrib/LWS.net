@@ -173,7 +173,8 @@
         _:containedResourceModifiedIsIso8601 ,
         _:containerGetContentTypeNamesLwsProfile ,
         _:createBeneathDataResourceLeavesContainerUnchanged ,
-        _:createWithForgedLinksetLinkOmitsForgedLinkset ;
+        _:createWithForgedLinksetLinkOmitsForgedLinkset ,
+        _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ;
 ] .
 
 # Tests
@@ -2556,6 +2557,17 @@ _:createWithForgedLinksetLinkOmitsForgedLinkset
         _:discoverStorageRoot
         _:createContainer
         _:createResourceWithForgedLinkset
+    ) ;
+    :assert _:forgedLinksetLinkAbsent ;
+.
+
+_:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset
+    :testName "Resource created with forged linkset Link GET omits forged linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+        _:getForgedLinksetResourceLinksetLinks
     ) ;
     :assert _:forgedLinksetLinkAbsent ;
 .
