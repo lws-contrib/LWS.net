@@ -7,10 +7,12 @@ public class Container
     [HttpGet(Name = RouteNames.Container)]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
-    [AddTypeLink(Order = 2)]
-    [AddUpLink(Order = 3)]
-    [AddStorageLink(Order = 4)]
-    [AddLinksetLink(Order = 5)]
+    [PopulateMembers(Order = 2)]
+    [AddTypeLink(Order = 3)]
+    [AddUpLink(Order = 4)]
+    [AddStorageLink(Order = 5)]
+    [AddLinksetLink(Order = 6)]
+    [SetContainerResult(Order = 7)]
     public void Get(Guid id) { }
 
     [HttpHead]
@@ -20,6 +22,7 @@ public class Container
     [AddUpLink(Order = 3)]
     [AddStorageLink(Order = 4)]
     [AddLinksetLink(Order = 5)]
+    [SetContentType(SetContainerResultAttribute.MediaType, Order = 6)]
     public void Head(Guid id) { }
 
     [HttpPost]

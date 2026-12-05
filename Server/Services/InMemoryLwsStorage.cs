@@ -74,6 +74,7 @@ public class InMemoryLwsStorage : ILwsStorage
             Id = Guid.NewGuid(),
             ParentId = parentId,
             ContentType = contentType,
+            Size = bytes.Length,
             ETag = ETagOf(bytes),
             LastModified = DateTimeOffset.UtcNow
         };
@@ -102,6 +103,7 @@ public class InMemoryLwsStorage : ILwsStorage
             var replacement = existing with
             {
                 ContentType = contentType,
+                Size = bytes.Length,
                 ETag = ETagOf(bytes),
                 LastModified = DateTimeOffset.UtcNow
             };
@@ -110,6 +112,17 @@ public class InMemoryLwsStorage : ILwsStorage
             dataResources[id] = replacement;
 
             return replacement;
+        }
+    }
+
+    Task<IReadOnlyList<ResourceMetadata>> ILwsStorage.GetMembersAsync(Guid id, CancellationToken ct)
+    {
+        lock (gate)
+        {
+            return Task.FromResult<IReadOnlyList<ResourceMetadata>>([
+                .. containers.Values.Where(container => container.ParentId == id),
+                .. dataResources.Values.Where(dataResource => dataResource.ParentId == id)
+            ]);
         }
     }
 

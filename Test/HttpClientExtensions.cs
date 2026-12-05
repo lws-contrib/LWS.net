@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json.Nodes;
 
 namespace Test;
 
@@ -98,6 +99,30 @@ internal static class HttpClientExtensions
         Links(head).Should().BeEquivalentTo(Links(get));
         head.Headers.ETag.Should().Be(get.Headers.ETag);
     }
+
+    internal static async Task<JsonNode> ContainerRepresentationAsync(this HttpClient client, string uri, CancellationToken cancellationToken)
+    {
+        var response = await client.GetAsync(uri, cancellationToken);
+        response.Should().Be200Ok();
+        response.Content.Headers.ContentType!.MediaType.Should().Be("application/ld+json");
+        Profile(response).Should().Be("https://www.w3.org/ns/lws/v1");
+
+        return JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken))!;
+    }
+
+    internal static async Task AssertHeadContentTypeMatchesGetAsync(this HttpClient client, string uri, CancellationToken cancellationToken)
+    {
+        var get = await client.GetAsync(uri, cancellationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Head, uri);
+        var head = await client.SendAsync(request, cancellationToken);
+
+        head.Content.Headers.ContentType!.MediaType.Should().Be(get.Content.Headers.ContentType!.MediaType);
+        Profile(head).Should().Be(Profile(get));
+        (await head.Content.ReadAsStringAsync(cancellationToken)).Should().BeEmpty();
+    }
+
+    private static string? Profile(HttpResponseMessage response) =>
+        response.Content.Headers.ContentType!.Parameters.SingleOrDefault(parameter => parameter.Name == "profile")?.Value?.Trim('"');
 
     private static IEnumerable<string> Links(HttpResponseMessage response) =>
         response.Headers.TryGetValues("Link", out var links) ? links : [];

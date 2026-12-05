@@ -13,6 +13,34 @@ public sealed class RootTests
     public async Task HeadMatchesGet() => await app.Client.AssertHeadMatchesGetAsync("/root", TestContext.CancellationToken);
 
     [TestMethod]
+    public async Task ReturnsContainerRepresentation()
+    {
+        var member = await app.Client.CreateContainerAsync("/root", TestContext.CancellationToken);
+        var data = await app.Client.CreateDataResourceAsync("/root", TestContext.CancellationToken);
+
+        var json = await app.Client.ContainerRepresentationAsync("/root", TestContext.CancellationToken);
+
+        json["@context"]!.GetValue<string>().Should().Be("https://www.w3.org/ns/lws/v1");
+        json["id"]!.GetValue<string>().Should().Be(new Uri(app.Client.BaseAddress!, "/root").AbsoluteUri);
+        json["type"]!.GetValue<string>().Should().Be("Container");
+        json["totalItems"]!.GetValue<int>().Should().Be(json["items"]!.AsArray().Count);
+
+        var items = json["items"]!.AsArray();
+        var container = items.Single(item => item!["id"]!.GetValue<string>() == new Uri(app.Client.BaseAddress!, member).AbsoluteUri)!;
+        container["type"]!.GetValue<string>().Should().Be("Container");
+        container["modified"]!.GetValue<DateTimeOffset>().Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
+
+        var resource = items.Single(item => item!["id"]!.GetValue<string>() == new Uri(app.Client.BaseAddress!, data).AbsoluteUri)!;
+        resource["type"]!.GetValue<string>().Should().Be("DataResource");
+        resource["representations"]!.AsArray().Single()!["format"]!.GetValue<string>().Should().Be("text/plain; charset=utf-8");
+        resource["representations"]!.AsArray().Single()!["size"]!.GetValue<long>().Should().Be(11);
+    }
+
+    [TestMethod]
+    public async Task HeadSendsContainerContentType() =>
+        await app.Client.AssertHeadContentTypeMatchesGetAsync("/root", TestContext.CancellationToken);
+
+    [TestMethod]
     public async Task LinksToStorage() => await app.Client.AssertLinksToStorageAsync("/root", TestContext.CancellationToken);
 
     [TestMethod]
