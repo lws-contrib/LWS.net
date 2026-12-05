@@ -166,7 +166,8 @@
         _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200 ,
         _:containerListingAfterCreateHasOneItem ,
         _:containerListingDescribesCreatedRepresentationFormat ,
-        _:containedResourceRepresentationsIsArray ;
+        _:containedResourceRepresentationsIsArray ,
+        _:containedResourceRepresentationFormatIsTextCsv ;
 ] .
 
 # Tests
@@ -2461,6 +2462,17 @@ _:containedResourceRepresentationsIsArray
     :assert _:representationsArray ;
 .
 
+_:containedResourceRepresentationFormatIsTextCsv
+    :testName "Contained resource representation format is text/csv" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createCsvResource
+        _:getContainerTextCsvRepresentationFormats
+    ) ;
+    :assert _:textCsvRepresentationFormat ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3812,6 +3824,14 @@ _:getContainerRepresentations
     ) ;
 .
 
+_:getContainerTextCsvRepresentationFormats
+    :stepName "Get container text/csv representation formats" ;
+    :request _:getContainer ;
+    :extract (
+        _:textCsvRepresentationFormats
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4503,6 +4523,11 @@ _:representations
     :to "representations" ;
 .
 
+_:textCsvRepresentationFormats
+    :path "$.items[*].representations[?search(@.format, '^text/csv')].format" ;
+    :to "textCsvRepresentationFormats" ;
+.
+
 # Assertions
 _:200
     :that [
@@ -4724,4 +4749,13 @@ _:representationsArray
         ] ;
     ] ;
     :matches [ :constant "^\\[" ] ;
+.
+
+_:textCsvRepresentationFormat
+    :that [
+        :count [
+            :variable "textCsvRepresentationFormats" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
 .
