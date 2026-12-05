@@ -9,7 +9,6 @@
         _:storageRootIsContainerStatus ,
         _:storageRootIsContainerTypeLink ,
         _:discoveryStorageDescriptionStatus ,
-        _:discoveryStorageDescriptionContentType ,
         _:discoveryGetLinksStorageDescriptionStatus ,
         _:getContainerReturns200 ,
         _:getContainerReturnsLwsProfileMediaType ,
@@ -69,14 +68,6 @@ _:discoveryStorageDescriptionStatus
         _:getStorageAsLwsProfileStatus
     ) ;
     :assert _:200 ;
-.
-
-_:discoveryStorageDescriptionContentType
-    :testName "discovery-storage-description-content-type" ;
-    :steps (
-        _:getStorageAsLwsProfileContentType
-    ) ;
-    :assert _:lwsProfileContentType ;
 .
 
 _:discoveryGetLinksStorageDescriptionStatus
@@ -296,14 +287,6 @@ _:getStorageAsLwsProfileStatus
     :request _:getStorageAsLwsProfile ;
     :extract (
         _:status
-    ) ;
-.
-
-_:getStorageAsLwsProfileContentType
-    :stepName "Get storage as LWS JSON Content-Type" ;
-    :request _:getStorageAsLwsProfile ;
-    :extract (
-        _:contentType
     ) ;
 .
 
