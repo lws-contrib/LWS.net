@@ -2,6 +2,8 @@ namespace Server.Services;
 
 public interface ILwsStorage
 {
+    Task<ContainerMetadata> GetRootAsync();
+
     Task<ContainerMetadata?> GetContainerAsync(Guid id);
 
     Task<DataResourceMetadata?> GetDataResourceAsync(Guid id);

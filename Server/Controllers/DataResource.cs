@@ -1,11 +1,12 @@
-﻿namespace Server.Controllers;
+namespace Server.Controllers;
 
-[Route("{*_:Exists:DataResource}")] // Any path signifying an existing data resource
 [ApiController]
+[Route("data/{id:guid}")]
 public class DataResource
 {
-    [HttpGet]
-    [PopulateContents]
-    [SetActionResultFromContext]
-    public void Get() { }
+    [HttpGet(Name = RouteNames.Data)]
+    [PopulateDataResource(Order = 0)]
+    [Respond404(Order = 1)]
+    [SetActionResultFromContext(Order = 2)]
+    public void Get(Guid id) { }
 }

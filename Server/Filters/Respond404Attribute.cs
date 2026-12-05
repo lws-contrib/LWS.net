@@ -8,7 +8,10 @@ internal class Respond404Attribute : TypeFilterAttribute<Filter>
     {
         public void OnActionExecuting(ActionExecutingContext context)
         {
-            context.Result = new NotFoundObjectResult(null);
+            if (context.HttpContext.Metadata is null)
+            {
+                context.Result = new NotFoundResult();
+            }
         }
 
         public void OnActionExecuted(ActionExecutedContext context)

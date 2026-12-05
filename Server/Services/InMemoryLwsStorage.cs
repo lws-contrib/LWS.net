@@ -10,6 +10,20 @@ public class InMemoryLwsStorage : ILwsStorage
     private readonly ConcurrentDictionary<Guid, DataResourceMetadata> dataResources = [];
     private readonly ConcurrentDictionary<Guid, byte[]> contents = [];
 
+    private readonly Guid rootId = Guid.NewGuid();
+
+    public InMemoryLwsStorage()
+    {
+        containers[rootId] = new ContainerMetadata
+        {
+            Id = rootId,
+            ETag = ETagOf(rootId.ToByteArray()),
+            LastModified = DateTimeOffset.UtcNow
+        };
+    }
+
+    public Task<ContainerMetadata> GetRootAsync() => Task.FromResult(containers[rootId]);
+
     public Task<ContainerMetadata?> GetContainerAsync(Guid id)
     {
         containers.TryGetValue(id, out var container);

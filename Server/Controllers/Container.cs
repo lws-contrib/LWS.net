@@ -1,9 +1,17 @@
 namespace Server.Controllers;
 
-[Route("{*_:Exists:Container}")] // Any path signifying an existing container
 [ApiController]
+[Route("container/{id:guid}")]
 public class Container
 {
-    [HttpGet]
-    public void Get() { }
+    [HttpGet(Name = RouteNames.Container)]
+    [PopulateContainer(Order = 0)]
+    [Respond404(Order = 1)]
+    public void Get(Guid id) { }
+
+    [HttpPost]
+    [PopulateContainer(Order = 0)]
+    [Respond404(Order = 1)]
+    [CreateChild(Order = 2)]
+    public void Post(Guid id) { }
 }
