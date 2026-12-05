@@ -9,4 +9,6 @@ public class EarlGraph : WrapperGraph
     }
 
     public IEnumerable<Assertion> Assertions => this.SubjectsOf(Vocabulary.AssertedBy, Assertion.Wrap);
+
+    public bool HasFailures => Assertions.Any(assertion => assertion.Result.Outcome.Equals(Vocabulary.Failed));
 }
