@@ -30,8 +30,8 @@ public sealed class RangeRequestTests
         rangeRequest.Headers.Range = new RangeHeaderValue(0, 4);
         var rangeRequestResponse = await app.Client.SendAsync(rangeRequest, TestContext.CancellationToken);
         rangeRequestResponse.Should().Be206PartialContent();
-        var rangeRequestResponseText = await (getResponse.Content as StreamContent).ReadAsStringAsync();
-        rangeRequestResponseText.Should().Be("Hello World");
+        var rangeRequestResponseText = await rangeRequestResponse.Content.ReadAsStringAsync(TestContext.CancellationToken);
+        rangeRequestResponseText.Should().Be("Hello");
     }
 
     private async Task<(Uri Location, EntityTagHeaderValue ETag, DateTimeOffset LastModified)> CreateAsync()
