@@ -181,6 +181,7 @@
         _:storageDescriptionServiceIdsAreUris ,
         _:storageDescriptionCapabilityIdsAreUris ,
         _:authorizationServerMetadataIssuerIsAuthorizationServer ,
+        _:authorizationServerMetadataNamesTokenEndpointAndJwksUri ,
         _:authorizationServerMetadataGrantTypesIncludeTokenExchange ,
         _:authorizationServerMetadataSubjectTokenTypesAreUris ;
 ] .
@@ -2685,6 +2686,36 @@ _:authorizationServerMetadataIssuerIsAuthorizationServer
     ] ;
 .
 
+_:authorizationServerMetadataNamesTokenEndpointAndJwksUri
+    :testName "Authorization server metadata names token endpoint and JWKS URI" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "required": [
+                    "token_endpoint",
+                    "jwks_uri"
+                ],
+                "properties": {
+                    "token_endpoint": {
+                        "type": "string"
+                    },
+                    "jwks_uri": {
+                        "type": "string"
+                    }
+                }
+            }
+        """ ] ;
+    ] ;
+.
+
 _:authorizationServerMetadataGrantTypesIncludeTokenExchange
     :testName "Authorization server metadata grant types include token exchange" ;
     :steps (
@@ -4164,6 +4195,14 @@ _:getAuthorizationServerMetadataIssuer
             :path "$.issuer" ;
             :to "issuer" ;
         ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataBody
+    :stepName "Get authorization server metadata body" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        _:body
     ) ;
 .
 
