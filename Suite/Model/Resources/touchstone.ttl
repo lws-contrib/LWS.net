@@ -299,11 +299,9 @@ _:containerResponseVariesByAccept
     ) ;
     :assert [
         :that [
-            :single [
-                :variable "vary" ;
-            ] ;
+            :variable "vary" ;
         ] ;
-        :matches [ :constant "(?i)(^|[\\s,])accept($|[\\s,])" ] ;
+        :contains [ :constant "Accept" ] ;
     ] ;
 .
 
