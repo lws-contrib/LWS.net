@@ -172,7 +172,8 @@
         _:containedResourceTextPlainRepresentationSizeIsTen ,
         _:containedResourceModifiedIsIso8601 ,
         _:containerGetContentTypeNamesLwsProfile ,
-        _:createBeneathDataResourceLeavesContainerUnchanged ;
+        _:createBeneathDataResourceLeavesContainerUnchanged ,
+        _:createWithForgedLinksetLinkOmitsForgedLinkset ;
 ] .
 
 # Tests
@@ -2549,6 +2550,16 @@ _:createBeneathDataResourceLeavesContainerUnchanged
     :assert _:oneItem ;
 .
 
+_:createWithForgedLinksetLinkOmitsForgedLinkset
+    :testName "Create with forged linkset Link omits forged linkset" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createResourceWithForgedLinkset
+    ) ;
+    :assert _:forgedLinksetLinkAbsent ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -4917,4 +4928,13 @@ _:textPlainTenByteRepresentation
         ] ;
     ] ;
     :greaterThan [ :constant 0 ] ;
+.
+
+_:forgedLinksetLinkAbsent
+    :not [
+        :that [
+            :variable "linksetLinks" ;
+        ] ;
+        :contains [ :constant "https://linkset.invalid/forged" ] ;
+    ] ;
 .
