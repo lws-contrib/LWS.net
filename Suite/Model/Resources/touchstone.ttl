@@ -162,7 +162,8 @@
         _:conditionalPatchStaleIfMatchReturns412 ,
         _:conditionalPatchStaleIfMatchKeepsResourceReturns200 ,
         _:conditionalPatchStaleIfMatchLeavesResourceUntouched ,
-        _:conditionalContainerDeleteStaleIfMatchReturns412 ;
+        _:conditionalContainerDeleteStaleIfMatchReturns412 ,
+        _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200 ;
 ] .
 
 # Tests
@@ -2411,6 +2412,17 @@ _:conditionalContainerDeleteStaleIfMatchReturns412
         _:conditionalDeleteContainerStaleIfMatchStatus
     ) ;
     :assert _:412 ;
+.
+
+_:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200
+    :testName "Container DELETE with a stale If-Match keeps the container readable" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:conditionalDeleteContainerStaleIfMatchStatus
+        _:getContainerStatus
+    ) ;
+    :assert _:200 ;
 .
 
 # Steps
