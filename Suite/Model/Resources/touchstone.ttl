@@ -180,7 +180,8 @@
         _:storageDescriptionServiceIdsAreUris ,
         _:storageDescriptionCapabilityIdsAreUris ,
         _:authorizationServerMetadataIssuerIsAuthorizationServer ,
-        _:authorizationServerMetadataGrantTypesIncludeTokenExchange ;
+        _:authorizationServerMetadataGrantTypesIncludeTokenExchange ,
+        _:authorizationServerMetadataSubjectTokenTypesAreUris ;
 ] .
 
 # Tests
@@ -2673,6 +2674,22 @@ _:authorizationServerMetadataGrantTypesIncludeTokenExchange
     ] ;
 .
 
+_:authorizationServerMetadataSubjectTokenTypesAreUris
+    :testName "Authorization server metadata subject token types are URIs" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataSubjectTokenTypesWithoutUri
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "subjectTokenTypesWithoutUri" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -4132,6 +4149,17 @@ _:getAuthorizationServerMetadataGrantTypes
         [
             :path "$.grant_types_supported[*]" ;
             :to "grantTypes" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataSubjectTokenTypesWithoutUri
+    :stepName "Get authorization server metadata subject token types without URI" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.subject_token_types_supported[?!search(@, '^[A-Za-z][A-Za-z0-9+.-]*:[^ \\t\\r\\n]+$')]" ;
+            :to "subjectTokenTypesWithoutUri" ;
         ]
     ) ;
 .
