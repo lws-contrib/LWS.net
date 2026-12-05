@@ -174,7 +174,8 @@
         _:containerGetContentTypeNamesLwsProfile ,
         _:createBeneathDataResourceLeavesContainerUnchanged ,
         _:createWithForgedLinksetLinkOmitsForgedLinkset ,
-        _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ;
+        _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset ,
+        _:containerHeadStorageLinkMatchesGet ;
 ] .
 
 # Tests
@@ -2572,6 +2573,26 @@ _:resourceCreatedWithForgedLinksetLinkGetOmitsForgedLinkset
     :assert _:forgedLinksetLinkAbsent ;
 .
 
+_:containerHeadStorageLinkMatchesGet
+    :testName "Container HEAD storage link matches GET" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerStorageLinks
+        _:headContainerStorageLinks
+    ) ;
+    :assert [
+        :that [
+            :variable "headStorageLinks" ;
+        ] ;
+        :contains [
+            :single [
+                :variable "storageLinks" ;
+            ] ;
+        ] ;
+    ] ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3963,6 +3984,20 @@ _:getContainerItemModified
     :request _:getContainer ;
     :extract (
         _:itemModified
+    ) ;
+.
+
+_:headContainerStorageLinks
+    :stepName "Head container storage links" ;
+    :request [
+        :method "HEAD" ;
+        :uri _:container ;
+    ] ;
+    :extract (
+        [
+            :link "https://www.w3.org/ns/lws#storage" ;
+            :to "headStorageLinks" ;
+        ]
     ) ;
 .
 
