@@ -97,6 +97,7 @@
         _:dataResourceGetLinksStorage ,
         _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
+        _:missingResourceProblemDetailsStatusAgreesWithResponse ,
         _:createContainerReturnsLocation ,
         _:createContainerLinksUp ,
         _:createDataResourceReturns201 ,
@@ -1430,6 +1431,30 @@ _:missingResourceProblemDetailsIsObject
             :variable "body" ;
         ] ;
         :matches [ :constant "^\\s*\\{" ] ;
+    ] ;
+.
+
+_:missingResourceProblemDetailsStatusAgreesWithResponse
+    :testName "Missing resource problem details status agrees with response" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getMissingResourceBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "const": 404
+                    }
+                }
+            }
+        """ ] ;
     ] ;
 .
 
