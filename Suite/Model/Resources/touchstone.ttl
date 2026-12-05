@@ -147,6 +147,7 @@
         _:linksetPatchLeavingOutServerLinksReturns2xxOr4xx ,
         _:resourceUpLinkSurvivesPatchLeavingOutServerLinks ,
         _:resourceTypeLinkSurvivesPatchLeavingOutServerLinks ,
+        _:resourceLinksetLinkSurvivesPatchLeavingOutServerLinks ,
         _:containerHeadLinksUp ,
         _:leafUpLinkNamesInnerContainer ,
         _:innerContainerListsLeaf ,
@@ -2184,6 +2185,22 @@ _:resourceTypeLinkSurvivesPatchLeavingOutServerLinks
     :assert _:dataResourceTypeLink ;
 .
 
+_:resourceLinksetLinkSurvivesPatchLeavingOutServerLinks
+    :testName "Resource linkset link survives a PATCH leaving out the server links" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+        _:getTextResourceLinksetLinksAfterPatch
+    ) ;
+    :assert [
+        :that [ :variable "linksetLinksAfterPatch" ] ;
+        :contains _:linkset ;
+    ] ;
+.
+
 _:containerHeadLinksUp
     :testName "Container HEAD links up" ;
     :steps (
@@ -3881,6 +3898,17 @@ _:patchLinksetLicenseOnlyStatus
     :request _:patchLinksetLicenseOnly ;
     :extract (
         _:status
+    ) ;
+.
+
+_:getTextResourceLinksetLinksAfterPatch
+    :stepName "Get text resource linkset links after patch" ;
+    :request _:getTextResource ;
+    :extract (
+        [
+            :link "linkset" ;
+            :to "linksetLinksAfterPatch" ;
+        ]
     ) ;
 .
 
