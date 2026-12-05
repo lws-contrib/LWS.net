@@ -34,13 +34,13 @@ test("root and counts", () => {
     assert.equal(schema.root, E + "Manifest")
     assert.equal(byType("lws_manifest").connection, "root")
     assert.equal(new Set(schema.blocks.map(b => b.type)).size, schema.blocks.length)
-    assert.equal(schema.blocks.length, 28)
+    assert.equal(schema.blocks.length, 29)
     assert.deepEqual(schema.abstracts.map(a => local(a.class)).sort(), ["Assertion", "Expression", "Extractor"])
 })
 
 test("abstract alternatives keep dispatch order", () => {
     const alternatives = (name: string) => schema.abstracts.find(a => a.class === E + name)!.alternatives.map(local)
-    assert.deepEqual(alternatives("Expression"), ["ConstantExpression", "VariableExpression", "ResolveExpression", "SingleExpression", "CountExpression", "FormExpression"])
+    assert.deepEqual(alternatives("Expression"), ["ConstantExpression", "VariableExpression", "ResolveExpression", "SingleExpression", "CountExpression", "FormExpression", "ReplaceExpression"])
     assert.deepEqual(alternatives("Extractor"), ["BodyExtractor", "GraphExtractor", "HeaderExtractor", "LinkExtractor", "JsonPathExtractor", "StatusCodeExtractor"])
     assert.deepEqual(alternatives("Assertion"), ["EqualityAssertion", "RegexAssertion", "JsonSchemaAssertion", "ContainsAssertion", "GreaterThanAssertion", "IsomorphicAssertion", "NotAssertion"])
 })
@@ -48,7 +48,7 @@ test("abstract alternatives keep dispatch order", () => {
 test("categories", () => {
     assert.deepEqual(schema.categories.map(c => c.name).sort(), ["Assertion", "Expression", "Extractor", "Structure"])
     const expression = schema.categories.find(c => c.name === "Expression")!
-    assert.deepEqual(expression.blocks, ["lws_constantexpression_string", "lws_constantexpression_integer", "lws_variableexpression", "lws_resolveexpression", "lws_singleexpression", "lws_countexpression", "lws_formexpression"])
+    assert.deepEqual(expression.blocks, ["lws_constantexpression_string", "lws_constantexpression_integer", "lws_variableexpression", "lws_resolveexpression", "lws_singleexpression", "lws_countexpression", "lws_formexpression", "lws_replaceexpression"])
     assert.equal(expression.hue, 120)
     const structure = schema.categories.find(c => c.name === "Structure")!
     assert.ok(structure.blocks.includes("lws_manifest"))
@@ -214,8 +214,8 @@ test("labels, tooltips, order", () => {
 
 test("block definitions", () => {
     const definitions = blockDefinitions(schema) as Record<string, any>[]
-    assert.equal(definitions.length, 28)
-    assert.equal(new Set(definitions.map(d => d.type)).size, 28)
+    assert.equal(definitions.length, 29)
+    assert.equal(new Set(definitions.map(d => d.type)).size, 29)
     defineBlocks(schema)
     for (const definition of definitions) {
         assert.ok(Blockly.Blocks[definition.type], definition.type)
@@ -238,7 +238,7 @@ test("block definitions", () => {
     const contents = toolbox(schema).contents
     const names = (kind: string) => contents.find(c => c.name === kind)!.contents.map(c => c.type)
     assert.ok(!names("Structure").includes("lws_manifest"))
-    assert.equal(contents.flatMap(c => c.contents).length, 27)
+    assert.equal(contents.flatMap(c => c.contents).length, 28)
 })
 
 test("add menu entries", () => {
