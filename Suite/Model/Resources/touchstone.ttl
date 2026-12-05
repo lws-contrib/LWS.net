@@ -164,7 +164,8 @@
         _:conditionalPatchStaleIfMatchLeavesResourceUntouched ,
         _:conditionalContainerDeleteStaleIfMatchReturns412 ,
         _:conditionalContainerDeleteStaleIfMatchKeepsContainerReturns200 ,
-        _:containerListingAfterCreateHasOneItem ;
+        _:containerListingAfterCreateHasOneItem ,
+        _:containerListingDescribesCreatedRepresentationFormat ;
 ] .
 
 # Tests
@@ -2437,6 +2438,17 @@ _:containerListingAfterCreateHasOneItem
     :assert _:oneItem ;
 .
 
+_:containerListingDescribesCreatedRepresentationFormat
+    :testName "Container listing describes the created resource representation format" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerTextPlainRepresentationFormats
+    ) ;
+    :assert _:textPlainRepresentationFormat ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3756,6 +3768,14 @@ _:getContainerItemEntries
     ) ;
 .
 
+_:getContainerTextPlainRepresentationFormats
+    :stepName "Get container text/plain representation formats" ;
+    :request _:getContainer ;
+    :extract (
+        _:textPlainRepresentationFormats
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4432,6 +4452,11 @@ _:itemEntries
     :to "itemEntries" ;
 .
 
+_:textPlainRepresentationFormats
+    :path "$.items[*].representations[?search(@.format, '^text/plain')].format" ;
+    :to "textPlainRepresentationFormats" ;
+.
+
 # Assertions
 _:200
     :that [
@@ -4635,4 +4660,13 @@ _:oneItem
         ] ;
     ] ;
     :equals [ :constant 1 ] ;
+.
+
+_:textPlainRepresentationFormat
+    :that [
+        :count [
+            :variable "textPlainRepresentationFormats" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
 .
