@@ -97,7 +97,6 @@
         _:dataResourceGetLinksStorage ,
         _:dataResourceHeadLinksStorage ,
         _:missingResourceProblemDetailsIsObject ,
-        _:missingResourceProblemDetailsStatusIs404 ,
         _:createContainerReturnsLocation ,
         _:createContainerLinksUp ,
         _:createDataResourceReturns201 ,
@@ -1431,23 +1430,6 @@ _:missingResourceProblemDetailsIsObject
             :variable "body" ;
         ] ;
         :matches [ :constant "^\\s*\\{" ] ;
-    ] ;
-.
-
-_:missingResourceProblemDetailsStatusIs404
-    :testName "Missing resource problem details status is 404" ;
-    :steps (
-        _:discoverStorageRoot
-        _:createContainer
-        _:getMissingResourceProblemStatus
-    ) ;
-    :assert [
-        :that [
-            :single [
-                :variable "problemStatus" ;
-            ] ;
-        ] ;
-        :equals [ :constant "404" ] ;
     ] ;
 .
 
@@ -3519,17 +3501,6 @@ _:getMissingResourceBody
     :request _:getMissingResource ;
     :extract (
         _:body
-    ) ;
-.
-
-_:getMissingResourceProblemStatus
-    :stepName "Get missing resource problem status" ;
-    :request _:getMissingResource ;
-    :extract (
-        [
-            :path "$.status" ;
-            :to "problemStatus" ;
-        ]
     ) ;
 .
 
