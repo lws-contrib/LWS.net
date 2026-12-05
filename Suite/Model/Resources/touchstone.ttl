@@ -168,7 +168,8 @@
         _:containerListingDescribesCreatedRepresentationFormat ,
         _:containedResourceRepresentationsIsArray ,
         _:containedResourceRepresentationFormatIsTextCsv ,
-        _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ;
+        _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ,
+        _:containedResourceTextPlainRepresentationSizeIsTen ;
 ] .
 
 # Tests
@@ -2487,6 +2488,17 @@ _:containedResourceRepresentationFormatAfterReplaceIsTextPlain
     :assert _:textPlainRepresentationFormat ;
 .
 
+_:containedResourceTextPlainRepresentationSizeIsTen
+    :testName "Contained resource text/plain representation size is ten" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getContainerTextPlainTenByteRepresentationSizes
+    ) ;
+    :assert _:textPlainTenByteRepresentation ;
+.
+
 # Steps
 _:discoverStorageRoot
     :stepName "Discover storage root" ;
@@ -3865,6 +3877,14 @@ _:replaceCsvResourceWithTextStatus
     ) ;
 .
 
+_:getContainerTextPlainTenByteRepresentationSizes
+    :stepName "Get container text/plain ten-byte representation sizes" ;
+    :request _:getContainer ;
+    :extract (
+        _:textPlainTenByteRepresentationSizes
+    ) ;
+.
+
 # Requests
 _:getContainer
     :method "GET" ;
@@ -4590,6 +4610,11 @@ _:textCsvRepresentationFormats
     :to "textCsvRepresentationFormats" ;
 .
 
+_:textPlainTenByteRepresentationSizes
+    :path "$.items[*].representations[?search(@.format, '^text/plain') && @.size == 10].size" ;
+    :to "textPlainTenByteRepresentationSizes" ;
+.
+
 # Assertions
 _:200
     :that [
@@ -4817,6 +4842,15 @@ _:textCsvRepresentationFormat
     :that [
         :count [
             :variable "textCsvRepresentationFormats" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
+.
+
+_:textPlainTenByteRepresentation
+    :that [
+        :count [
+            :variable "textPlainTenByteRepresentationSizes" ;
         ] ;
     ] ;
     :greaterThan [ :constant 0 ] ;
