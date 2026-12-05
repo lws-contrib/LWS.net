@@ -68,6 +68,18 @@ internal static class HttpClientExtensions
         response.Headers.GetValues("Link").Should().Contain($"<{storage}>; rel=\"https://www.w3.org/ns/lws#storage\"");
     }
 
+    internal static async Task<IReadOnlyList<string>> LinkTargetsAsync(this HttpClient client, HttpMethod method, string uri, string rel, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, uri);
+        var response = await client.SendAsync(request, cancellationToken);
+        response.Should().Be200Ok();
+
+        return response.Headers.GetValues("Link")
+            .Where(value => value.EndsWith($"; rel=\"{rel}\"") || value.Contains($"; rel=\"{rel}\";"))
+            .Select(value => value[1..value.IndexOf('>')])
+            .ToList();
+    }
+
     internal static string LinksetPath(this HttpResponseMessage response)
     {
         var link = response.Headers.GetValues("Link").Single(value => value.Contains("rel=\"linkset\""));
