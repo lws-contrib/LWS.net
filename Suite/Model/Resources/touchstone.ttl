@@ -144,6 +144,7 @@
         _:linksetAfterArrayReplacePatchHasLinksetArray ,
         _:linksetJsonPatchReturns200Or204 ,
         _:linksetJsonPatchAddsLicense ,
+        _:linksetPatchLeavingOutServerLinksReturns2xxOr4xx ,
         _:containerHeadLinksUp ,
         _:leafUpLinkNamesInnerContainer ,
         _:innerContainerListsLeaf ,
@@ -2137,6 +2138,21 @@ _:linksetJsonPatchAddsLicense
     ] ;
 .
 
+_:linksetPatchLeavingOutServerLinksReturns2xxOr4xx
+    :testName "Linkset PATCH leaving out the server links returns 2xx or 4xx" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^[24]\\d\\d$" ] ;
+    ] ;
+.
+
 _:containerHeadLinksUp
     :testName "Container HEAD links up" ;
     :steps (
@@ -3829,6 +3845,14 @@ _:patchLinksetLicenseIfMatchStatus
     ) ;
 .
 
+_:patchLinksetLicenseOnlyStatus
+    :stepName "Patch linkset license only status" ;
+    :request _:patchLinksetLicenseOnly ;
+    :extract (
+        _:status
+    ) ;
+.
+
 _:getLinksetLicenseHrefs
     :stepName "Get linkset license hrefs" ;
     :request _:getLinkset ;
@@ -4324,6 +4348,42 @@ _:patchLinksetLicenseIfMatch
         ] ;
     ] ;
     :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ] ;
+.
+
+_:patchLinksetLicenseOnly
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [
+        :replace [ :constant "${created}" ] ;
+        :with _:textResource ;
+        :in [
+            :constant """[
+  {
+    "op": "replace",
+    "path": "/linkset",
+    "value": [
+      {
+        "anchor": "${created}",
+        "license": [
+          {
+            "href": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      }
+    ]
+  }
+]""" ;
+        ] ;
+    ] ;
 .
 
 _:getJsonResource
