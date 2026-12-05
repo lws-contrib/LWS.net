@@ -146,6 +146,7 @@
         _:linksetJsonPatchAddsLicense ,
         _:linksetPatchLeavingOutServerLinksReturns2xxOr4xx ,
         _:resourceUpLinkSurvivesPatchLeavingOutServerLinks ,
+        _:resourceTypeLinkSurvivesPatchLeavingOutServerLinks ,
         _:containerHeadLinksUp ,
         _:leafUpLinkNamesInnerContainer ,
         _:innerContainerListsLeaf ,
@@ -2168,6 +2169,19 @@ _:resourceUpLinkSurvivesPatchLeavingOutServerLinks
         :that [ :variable "upLinks" ] ;
         :contains _:container ;
     ] ;
+.
+
+_:resourceTypeLinkSurvivesPatchLeavingOutServerLinks
+    :testName "Resource type link survives a PATCH leaving out the server links" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+        _:getTextResourceTypeLinks
+    ) ;
+    :assert _:dataResourceTypeLink ;
 .
 
 _:containerHeadLinksUp
