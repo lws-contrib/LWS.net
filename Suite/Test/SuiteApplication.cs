@@ -2,7 +2,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Testing.Platform.Services;
 using Model;
-using Model.NewModel;
+using Model.Manifest;
 using OpenTelemetry.Trace;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
