@@ -1,4 +1,3 @@
-﻿using Model.TestManifest;
 using System.Reflection;
 using VDS.RDF.JsonLd;
 using VDS.RDF.Parsing;
@@ -10,50 +9,6 @@ public class Resources
     public static readonly Uri Base = new("http://lws.example.com/");
 
     public static readonly Uri LwsContext = new("https://www.w3.org/ns/lws/v1");
-
-    public static ManifestGraph ManifestGraph
-    {
-        get
-        {
-            var parser = JsonLdParser(Base);
-
-            var store = new TripleStore();
-            Load(parser, store, "manifest.jsonld");
-
-            var manifestG = new ManifestGraph(store);
-
-            foreach (var manifest in manifestG.Manifests.ToArray())
-            {
-                foreach (var include in manifest.Include)
-                {
-                    var c = Base.MakeRelativeUri(include);
-                    var d = c.ToString();
-
-                    Load(parser, store, d);
-                }
-            }
-
-            foreach (var manifest in manifestG.Manifests)
-            {
-                foreach (var entry in manifest.Entries)
-                {
-                    if (entry.Request.BodyUrl is { } requestBodyUrl)
-                    {
-                        var c = Base.MakeRelativeUri(requestBodyUrl);
-                        entry.Request.Body = String(c.ToString());
-                    }
-
-                    if (entry.Response.BodyUrl is { } responseBodyUrl)
-                    {
-                        var c = Base.MakeRelativeUri(responseBodyUrl);
-                        entry.Response.Body = String(c.ToString());
-                    }
-                }
-            }
-
-            return manifestG;
-        }
-    }
 
     public static NewModel.Graph Graph => Parse(new(Base, "new.ttl"));
 
@@ -99,20 +54,5 @@ public class Resources
         new TurtleParser().Load(g, Reader(Base.MakeRelativeUri(uri).ToString()));
 
         return new NewModel.Graph(g);
-    }
-
-    // Workaround for https://github.com/dotnetrdf/dotnetrdf/issues/893: the JSON-LD parser
-    // numbers blank nodes from scratch per document, so loading one document after another
-    // straight into the same store conflates their blank nodes. Parsing into a throwaway store
-    // keeps each document's identifiers to itself, and merging relabels them on the way in.
-    private static void Load(IStoreReader parser, ITripleStore store, string name)
-    {
-        var document = new TripleStore();
-        parser.Load(document, Reader(name));
-
-        foreach (var graph in document.Graphs)
-        {
-            store.Add(graph, true);
-        }
     }
 }
