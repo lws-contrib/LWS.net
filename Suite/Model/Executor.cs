@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Model.EARL;
-using Model.NewModel;
+using Model.Manifest;
 using System.Diagnostics;
 
 namespace Model;
@@ -10,7 +10,7 @@ public class Executor(ILoggerFactory loggerFactory, IOptions<SuiteOptions> optio
 {
     internal static readonly ActivitySource ActivitySource = new(typeof(Executor).FullName!);
 
-    public static IEnumerable<NewModel.TestCase> Tests => Resources.Graph.Manifest.Test;
+    public static IEnumerable<Manifest.TestCase> Tests => Resources.Graph.Manifest.Test;
 
     public async Task<EarlGraph> Execute()
     {
@@ -27,7 +27,7 @@ public class Executor(ILoggerFactory loggerFactory, IOptions<SuiteOptions> optio
         return graph;
     }
 
-    private async Task Execute(Manifest manifest, EarlGraph graph, Assertor assertor, TestRequirement suiteRequirement)
+    private async Task Execute(Manifest.Node manifest, EarlGraph graph, Assertor assertor, TestRequirement suiteRequirement)
     {
         using var activity = ActivitySource.StartActivity(manifest.ManifestName)?.SetTag("test.suite.name", manifest.ManifestName);
 
@@ -62,7 +62,7 @@ public class Executor(ILoggerFactory loggerFactory, IOptions<SuiteOptions> optio
         }
     }
 
-    public async Task<Result> Execute(NewModel.TestCase test, ActivityContext parentContext = default)
+    public async Task<Result> Execute(Manifest.TestCase test, ActivityContext parentContext = default)
     {
         using var activity = ActivitySource.StartActivity(test.TestName, ActivityKind.Internal, parentContext)?.SetTag("test.case.name", test.TestName);
 

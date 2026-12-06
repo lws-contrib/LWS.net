@@ -10,7 +10,7 @@ public class Resources
 
     public static readonly Uri LwsContext = new("https://www.w3.org/ns/lws/v1");
 
-    public static NewModel.Graph Graph => Parse(new(Base, "new.ttl"));
+    public static Manifest.Graph Graph => Parse(new(Base, "new.ttl"));
 
     private static Type ThisClass => typeof(Resources);
 
@@ -48,11 +48,11 @@ public class Resources
         return new RemoteDocument { Document = String(Base.MakeRelativeUri(uri).ToString()) };
     }
 
-    public static NewModel.Graph Parse(Uri uri)
+    public static Manifest.Graph Parse(Uri uri)
     {
         var g = new Graph { BaseUri = uri };
         new TurtleParser().Load(g, Reader(Base.MakeRelativeUri(uri).ToString()));
 
-        return new NewModel.Graph(g);
+        return new Manifest.Graph(g);
     }
 }

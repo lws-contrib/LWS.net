@@ -1,5 +1,5 @@
 using Model;
-using Model.NewModel;
+using Model.Manifest;
 
 namespace Test;
 
@@ -8,7 +8,7 @@ public sealed class TestSuite
 {
     private static IEnumerable<TestDataRow<TestCase>> TestCases => Rows(Resources.Graph.Manifest);
 
-    private static IEnumerable<TestDataRow<TestCase>> Rows(Manifest manifest)
+    private static IEnumerable<TestDataRow<TestCase>> Rows(Node manifest)
     {
         foreach (var test in manifest.Test)
         {

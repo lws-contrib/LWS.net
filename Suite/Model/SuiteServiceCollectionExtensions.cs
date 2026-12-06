@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Model.NewModel;
+using Model.Manifest;
 using OpenTelemetry;
 using OpenTelemetry.Trace;
 

@@ -1,0 +1,13 @@
+﻿namespace Model.Manifest.Extractors;
+
+public partial class BodyExtractor
+{
+    protected override async Task<object> Extract(Context context, HttpResponseMessage response)
+    {
+        var value = await response.Content.ReadAsStringAsync();
+
+        context.Log<BodyExtractor>("Extract: body = [{Value}]", value);
+
+        return value;
+    }
+}
