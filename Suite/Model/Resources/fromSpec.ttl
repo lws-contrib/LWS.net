@@ -920,9 +920,11 @@ _:allowHeaderOfLinksetAdvertisesGet
     ) ;
     :assert [
         :that [
-            :variable "allow" ;
+            :single [
+                :variable "allow" ;
+            ] ;
         ] ;
-        :contains [ :constant "GET" ] ;
+        :matches [ :constant "(^|,)\\s*GET\\s*(,|$)" ] ;
     ] ;
 .
 
@@ -938,9 +940,11 @@ _:allowHeaderOfLinksetAdvertisesPatch
     ) ;
     :assert [
         :that [
-            :variable "allow" ;
+            :single [
+                :variable "allow" ;
+            ] ;
         ] ;
-        :contains [ :constant "PATCH" ] ;
+        :matches [ :constant "(^|,)\\s*PATCH\\s*(,|$)" ] ;
     ] ;
 .
 
