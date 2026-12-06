@@ -1,3 +1,5 @@
+using Json.Patch;
+
 namespace Server.Controllers;
 
 [ApiController]
@@ -43,4 +45,15 @@ public class DataResource
     [Respond412(Order = 2)]
     [ReplaceDataResource(Order = 3)]
     public void Put(Guid id) { }
+
+    [HttpPatch]
+    [Consumes(JsonPatchRequest.MediaType)]
+    [PopulateDataResource(Order = 0)]
+    [Respond404(Order = 1)]
+    [Respond412(Order = 2)]
+    [Respond415IfNotJson(Order = 3)]
+    [PopulateContent(Order = 4)]
+    [Respond409IfInvalidJson(Order = 5)]
+    [PatchDataResource(Order = 6)]
+    public void Patch(Guid id, [FromBody] JsonPatch patch) { }
 }
