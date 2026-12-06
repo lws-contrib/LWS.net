@@ -26,7 +26,7 @@ public class Root
     [AddLinksetLink(Order = 5)]
     [Respond304(Order = 6)]
     [SetValidators(Order = 7)]
-    [SetContentType(SetContainerResultAttribute.MediaType, Order = 8)]
+    [SetContentType(SetContainerResultAttribute.HeadContentType, Order = 8)]
     public void Head() { }
 
     [HttpPost]

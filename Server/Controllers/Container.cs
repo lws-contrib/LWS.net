@@ -28,7 +28,7 @@ public class Container
     [AddLinksetLink(Order = 6)]
     [Respond304(Order = 7)]
     [SetValidators(Order = 8)]
-    [SetContentType(SetContainerResultAttribute.MediaType, Order = 9)]
+    [SetContentType(SetContainerResultAttribute.HeadContentType, Order = 9)]
     public void Head(Guid id) { }
 
     [HttpPost]
