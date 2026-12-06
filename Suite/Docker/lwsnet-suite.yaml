@@ -1,0 +1,4 @@
+name: lws-lwsnet
+include:
+  - compose.common.yaml
+  - lwsnet.yaml
