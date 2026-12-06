@@ -35,6 +35,10 @@ public class Container
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
     [CreateChild(Order = 2)]
+    [AddTypeLink(Order = 3)]
+    [AddUpLink(Order = 4)]
+    [AddLinksetLink(Order = 5)]
+    [SetCreatedResult(Order = 6)]
     public void Post(Guid id) { }
 
     [HttpDelete]

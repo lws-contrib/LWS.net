@@ -8,7 +8,7 @@ internal partial class CreateChildAttribute : TypeFilterAttribute<Filter>
     [GeneratedRegex("""<https://www\.w3\.org/ns/lws#Container>\s*;\s*rel="?type"?""", RegexOptions.IgnoreCase)]
     private static partial Regex ContainerLink();
 
-    internal class Filter(ILwsStorage storage, LinkGenerator links) : IAsyncActionFilter
+    internal class Filter(ILwsStorage storage) : IAsyncActionFilter
     {
         public async Task OnActionExecutionAsync(ActionExecutingContext action, ActionExecutionDelegate next)
         {
@@ -17,18 +17,15 @@ internal partial class CreateChildAttribute : TypeFilterAttribute<Filter>
 
             var parentId = http.Metadata!.Id;
 
-            var (route, createdId) = request.Headers.Link.Any(link => link is not null && ContainerLink().IsMatch(link))
-                ? (RouteNames.Container, (await storage.CreateContainerAsync(parentId, http.RequestAborted)).Id)
-                : (RouteNames.Data, (await storage.CreateDataResourceAsync(
+            http.Metadata = request.Headers.Link.Any(link => link is not null && ContainerLink().IsMatch(link))
+                ? await storage.CreateContainerAsync(parentId, http.RequestAborted)
+                : await storage.CreateDataResourceAsync(
                     parentId,
                     request.ContentType ?? "application/octet-stream",
                     request.Body,
-                    http.RequestAborted)).Id);
+                    http.RequestAborted);
 
-            var location = links.GetPathByName(http, route, new { id = createdId.ToString("N") })
-                ?? throw new InvalidOperationException($"No route named {route}");
-
-            action.Result = new CreatedResult(location, null);
+            await next.Invoke();
         }
     }
 }
