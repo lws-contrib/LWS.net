@@ -2,6 +2,7 @@ namespace Server.Controllers;
 
 [ApiController]
 [Route("container/{id:guid}")]
+[Produces(SetContainerResultAttribute.MediaType)]
 public class Container
 {
     [HttpGet(Name = RouteNames.Container)]
@@ -28,7 +29,7 @@ public class Container
     [AddLinksetLink(Order = 6)]
     [Respond304(Order = 7)]
     [SetValidators(Order = 8)]
-    [SetContentType(SetContainerResultAttribute.HeadContentType, Order = 9)]
+    [SetPlaceholderResult(Order = 9)]
     public void Head(Guid id) { }
 
     [HttpPost]

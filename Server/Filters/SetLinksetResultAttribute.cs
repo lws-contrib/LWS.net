@@ -24,10 +24,7 @@ internal class SetLinksetResultAttribute : TypeFilterAttribute<Filter>
                 Up = metadata.ParentId is { } parentId ? [new() { Href = new(links.GetContainerUri(http, parentId, rootId)) }] : null
             };
 
-            action.Result = new ObjectResult(new LinksetDocument { Linkset = [context] })
-            {
-                ContentTypes = { "application/linkset+json" }
-            };
+            action.Result = new ObjectResult(new LinksetDocument { Linkset = [context] });
         }
     }
 }

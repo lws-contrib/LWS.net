@@ -6,15 +6,15 @@ internal class SetActionResultFromContextAttribute : ActionFilterAttribute
     {
         var http = context.HttpContext;
 
-        var metadata = (DataResourceMetadata)http.Metadata!;
-        var content = http.Content!;
+        context.Result = Describe(http.Content!, (DataResourceMetadata)http.Metadata!);
+    }
 
-        // FileStreamResult supports range requests & conditional requests.
-        context.Result = new FileStreamResult(content, metadata.ContentType)
+    // FileStreamResult supports range requests & conditional requests, and skips the body for HEAD.
+    internal static FileStreamResult Describe(Stream content, DataResourceMetadata metadata) =>
+        new(content, metadata.ContentType)
         {
             EntityTag = metadata.ETag,
             LastModified = metadata.LastModified,
             EnableRangeProcessing = true
         };
-    }
 }

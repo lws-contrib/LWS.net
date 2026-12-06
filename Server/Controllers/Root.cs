@@ -2,6 +2,7 @@ namespace Server.Controllers;
 
 [ApiController]
 [Route("root")]
+[Produces(SetContainerResultAttribute.MediaType)]
 public class Root
 {
     [HttpGet(Name = RouteNames.Root)]
@@ -26,7 +27,7 @@ public class Root
     [AddLinksetLink(Order = 5)]
     [Respond304(Order = 6)]
     [SetValidators(Order = 7)]
-    [SetContentType(SetContainerResultAttribute.HeadContentType, Order = 8)]
+    [SetPlaceholderResult(Order = 8)]
     public void Head() { }
 
     [HttpPost]

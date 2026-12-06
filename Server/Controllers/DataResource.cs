@@ -29,7 +29,8 @@ public class DataResource
     [AddStorageLink(Order = 5)]
     [AddLinksetLink(Order = 6)]
     [Respond304(Order = 7)]
-    [SetHeadersFromContext(Order = 8)]
+    [ClearPreconditionHeaders(Order = 8)]
+    [SetHeadResultFromMetadata(Order = 9)]
     public void Head(Guid id) { }
 
     [HttpDelete]

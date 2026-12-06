@@ -22,7 +22,7 @@ internal class SetStorageDescriptionResultAttribute : TypeFilterAttribute<Filter
                 Service = [new() { Type = "StorageRoot", ServiceEndpoint = new(root) }]
             };
 
-            context.Result = new ObjectResult(description) { ContentTypes = { "application/cid" } };
+            context.Result = new ObjectResult(description);
         }
 
         public void OnActionExecuted(ActionExecutedContext context)

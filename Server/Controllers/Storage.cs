@@ -2,6 +2,7 @@ namespace Server.Controllers;
 
 [ApiController]
 [Route("storage")]
+[Produces("application/cid")]
 public class Storage
 {
     [HttpGet(Name = RouteNames.Storage)]
@@ -11,6 +12,6 @@ public class Storage
 
     [HttpHead]
     [AddStorageLink(Order = 0)]
-    [SetContentType("application/cid", Order = 1)]
+    [SetPlaceholderResult(Order = 1)]
     public void Head() { }
 }
