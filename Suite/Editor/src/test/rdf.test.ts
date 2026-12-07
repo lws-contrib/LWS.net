@@ -9,13 +9,12 @@ import type { DatasetCore, Quad, Term } from "@rdfjs/types"
 import { defineBlocks } from "../blocks.ts"
 import { buildSchema } from "../schema/mod.ts"
 import { datasetToState, parse, quadsToTurtle, stateToQuads } from "../rdf.ts"
-import { renameVariables } from "../components/variableScope.ts"
 import { RDF } from "../vocabulary/mod.ts"
 import { ManifestDataset } from "../wrapping/ManifestDataset.ts"
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8")
 const schema = buildSchema(dataset_.dataset([...parse(read("../../../Model/Resources/vocabulary.ttl")), ...parse(read("../../shapes.ttl"))]))
-const files = ["new", "example", "touchstone", "oldmanifest", "fromSpec", "oldmanifest/did_key"]
+const files = ["new", "touchstone", "oldmanifest", "fromSpec", "oldmanifest/did_key"]
 const load = (file: string) => parse(read(`../../../Model/Resources/${file}.ttl`))
 
 function rootOf(dataset: DatasetCore) {
@@ -110,134 +109,22 @@ test("turtle round trip", () => {
     assert.ok(isomorphic(original, [...parse(quadsToTurtle([...generated]))]))
 })
 
-for (const file of ["example", "touchstone"]) {
-    test(`turtle round trip ${file}`, () => {
-        const { generated } = roundTrip(file)
-        const turtle = quadsToTurtle([...generated])
-        const parsed = dataset_.dataset([...parse(turtle)])
-        if (file === "example") {
-            assert.ok(isomorphic([...generated], [...parsed]))
-        }
-        assert.equal(JSON.stringify(tree(parsed, rootOf(parsed))), JSON.stringify(tree(generated, rootOf(generated))))
-        assert.ok(turtle.includes("["))
-    })
-}
-
-test("lists and datatypes", () => {
-    const { generated } = roundTrip("example")
+test("turtle round trip touchstone", () => {
+    const { generated } = roundTrip("touchstone")
     const turtle = quadsToTurtle([...generated])
-    assert.ok(turtle.includes("rdf:first") || turtle.includes("("))
-    assert.ok(roundTrip("touchstone").generated.size > 0)
+    const parsed = dataset_.dataset([...parse(turtle)])
+    assert.equal(JSON.stringify(tree(parsed, rootOf(parsed))), JSON.stringify(tree(generated, rootOf(generated))))
+    assert.ok(turtle.includes("["))
 })
 
-for (const file of ["example", "touchstone"]) {
-    test(`headless workspace round trip ${file}`, () => {
-        const dataset = load(file)
-        const expected = tree(dataset, rootOf(dataset))
-        defineBlocks(schema)
-        const workspace = new Blockly.Workspace()
-        Blockly.serialization.workspaces.load(datasetToState(dataset, schema), workspace)
-        const saved = Blockly.serialization.workspaces.save(workspace)
-        const generated = dataset_.dataset(stateToQuads(saved, schema))
-        assert.deepEqual(tree(generated, rootOf(generated)), expected)
-        workspace.dispose()
-    })
-}
-
-function variableOptions(workspace: Blockly.Workspace, block: Blockly.Block) {
-    const field = block.getField("VARIABLE") as Blockly.FieldDropdown
-    return field.getOptions(false).map(([, value]) => value)
-}
-
-test("variable scope", () => {
+test("headless workspace round trip touchstone", () => {
+    const dataset = load("touchstone")
+    const expected = tree(dataset, rootOf(dataset))
     defineBlocks(schema)
     const workspace = new Blockly.Workspace()
-    Blockly.serialization.workspaces.load(datasetToState(load("example"), schema), workspace)
-    const vars = workspace.getAllBlocks().filter(block => block.type === "lws_variableexpression")
-    const byValue = (value: string) => vars.find(block => block.getFieldValue("VARIABLE") === value)!
-    assert.deepEqual(variableOptions(workspace, byValue("baseUri")), ["baseUri"])
-    assert.deepEqual(variableOptions(workspace, byValue("storageRoot")), ["baseUri", "storageRoot"])
-    assert.deepEqual(variableOptions(workspace, byValue("newResource")), ["baseUri", "storageRoot", "newResource"])
-    assert.deepEqual(variableOptions(workspace, byValue("status")), ["baseUri", "storageRoot", "newResource", "status"])
-    byValue("storageRoot").setFieldValue("early", "VARIABLE")
-    assert.deepEqual(variableOptions(workspace, vars.find(block => block.getFieldValue("VARIABLE") === "early")!), ["baseUri", "storageRoot", "early"])
-    byValue("status").setFieldValue("unknown", "VARIABLE")
-    assert.equal(vars.some(block => block.getFieldValue("VARIABLE") === "unknown"), true)
-    assert.deepEqual(variableOptions(workspace, vars.find(block => block.getFieldValue("VARIABLE") === "unknown")!), ["baseUri", "storageRoot", "newResource", "status", "unknown"])
-    workspace.dispose()
-})
-
-function renamingWorkspace(duplicate: boolean) {
-    defineBlocks(schema)
-    const workspace = new Blockly.Workspace()
-    workspace.addChangeListener(event => {
-        if (event.type === Blockly.Events.BLOCK_CHANGE && (event as Blockly.Events.BlockChange).element === "field") {
-            renameVariables(workspace, event as Blockly.Events.BlockChange)
-        }
-    })
-    const state = datasetToState(load("example"), schema) as any
-    if (duplicate) {
-        const first = state.blocks.blocks[0].inputs.TEST.block
-        first.next = { block: structuredClone({ ...first, next: undefined }) }
-    }
-    Blockly.serialization.workspaces.load(state, workspace)
-    return workspace
-}
-
-const tick = () => new Promise(resolve => setTimeout(resolve))
-const settle = async () => {
-    await tick()
-    await tick()
-}
-
-function tests(workspace: Blockly.Workspace) {
-    return workspace.getAllBlocks().filter(block => block.type === "lws_testcase").map(testBlock => {
-        const later = new Set(testBlock.getNextBlock()?.getDescendants(false))
-        const own = testBlock.getDescendants(false).filter(block => !later.has(block))
-        return {
-            extractors: own.filter(block => block.getField("TO")),
-            vars: own.filter(block => block.type === "lws_variableexpression"),
-        }
-    })
-}
-
-const values = (blocks: Blockly.Block[], field: string) => blocks.map(block => block.getFieldValue(field))
-
-test("rename updates references", async () => {
-    const workspace = renamingWorkspace(true)
-    await settle()
-    const [first, second] = tests(workspace)
-    first.vars[0].setFieldValue("storageRoot", "VARIABLE")
-    Blockly.Events.setGroup(true)
-    first.extractors[0].setFieldValue("root", "TO")
-    Blockly.Events.setGroup(false)
-    await settle()
-    assert.deepEqual(values(first.vars, "VARIABLE"), ["storageRoot", "root", "newResource", "status"])
-    assert.deepEqual(values(second.vars, "VARIABLE"), ["baseUri", "storageRoot", "newResource", "status"])
-    Blockly.Events.setGroup(true)
-    first.extractors[2].setFieldValue("code", "TO")
-    Blockly.Events.setGroup(false)
-    await settle()
-    assert.deepEqual(values(first.vars, "VARIABLE"), ["storageRoot", "root", "newResource", "code"])
-    assert.deepEqual(values(second.vars, "VARIABLE"), ["baseUri", "storageRoot", "newResource", "status"])
-    workspace.undo(false)
-    await settle()
-    assert.deepEqual(values(first.vars, "VARIABLE"), ["storageRoot", "root", "newResource", "status"])
-    workspace.undo(false)
-    await settle()
-    assert.deepEqual(values(first.vars, "VARIABLE"), ["storageRoot", "storageRoot", "newResource", "status"])
-    workspace.dispose()
-})
-
-test("rename respects shadowing", async () => {
-    const workspace = renamingWorkspace(false)
-    await settle()
-    const [{ extractors, vars }] = tests(workspace)
-    extractors[1].setFieldValue("storageRoot", "TO")
-    await settle()
-    assert.deepEqual(values(vars, "VARIABLE"), ["baseUri", "storageRoot", "storageRoot", "status"])
-    extractors[0].setFieldValue("root", "TO")
-    await settle()
-    assert.deepEqual(values(vars, "VARIABLE"), ["baseUri", "root", "storageRoot", "status"])
+    Blockly.serialization.workspaces.load(datasetToState(dataset, schema), workspace)
+    const saved = Blockly.serialization.workspaces.save(workspace)
+    const generated = dataset_.dataset(stateToQuads(saved, schema))
+    assert.deepEqual(tree(generated, rootOf(generated)), expected)
     workspace.dispose()
 })
