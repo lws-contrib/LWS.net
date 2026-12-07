@@ -10,15 +10,15 @@ internal class Respond412IfPreconditionFailedAttribute : ActionFilterAttribute
         var metadata = http.Metadata!;
         var headers = http.Request.GetTypedHeaders();
 
-        var failed = headers.IfMatch.Count > 0
+        var ifMatchOrUnmodifiedSinceFailed = headers.IfMatch.Count > 0
             ? !headers.IfMatch.Any(tag => tag.Equals(EntityTagHeaderValue.Any) || tag.Compare(metadata.ETag, useStrongComparison: true))
             : headers.IfUnmodifiedSince is { } since && metadata.LastModified.TruncateToSecond() > since;
 
-        failed |= !HttpMethods.IsGet(http.Request.Method)
+        var ifNoneMatchFailed = !HttpMethods.IsGet(http.Request.Method)
             && !HttpMethods.IsHead(http.Request.Method)
             && headers.IfNoneMatchMatches(metadata.ETag);
 
-        if (failed)
+        if (ifMatchOrUnmodifiedSinceFailed || ifNoneMatchFailed)
         {
             context.Result = new StatusCodeResult(StatusCodes.Status412PreconditionFailed);
         }
