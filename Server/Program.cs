@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Formatters;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,11 @@ builder.Services.AddControllers(options =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<ILwsStorage, InMemoryLwsStorage>();
+builder.Services
+    .AddOpenTelemetry()
+    .WithTracing(tracing => tracing.AddAspNetCoreInstrumentation())
+    .WithLogging(configureBuilder: null, configureOptions: options => options.IncludeFormattedMessage = true)
+    .UseOtlpExporter();
 
 var app = builder.Build();
 
