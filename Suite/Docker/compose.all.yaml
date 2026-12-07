@@ -5,4 +5,5 @@ include:
   - ebremer.yaml
   - halcyon.yaml
   - lwsd.yaml
+  - lwsnet.yaml
   - sparq.yaml

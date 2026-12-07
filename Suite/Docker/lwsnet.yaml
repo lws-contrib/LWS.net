@@ -1,0 +1,18 @@
+services:
+  lwsnet:
+    build:
+      context: ../..
+      dockerfile: Suite/Docker/lwsnet.Dockerfile
+
+  suite-lwsnet:
+    extends:
+      file: compose.common.yaml
+      service: suite-base
+    profiles: !reset []
+    environment:
+      Suite__BaseUri: http://lwsnet:8080/storage
+      OTEL_SERVICE_NAME: test-lwsnet
+      OTEL_RESOURCE_ATTRIBUTES: lws.target=lwsnet
+    depends_on:
+      lwsnet:
+        condition: service_started

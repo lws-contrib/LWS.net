@@ -30,11 +30,17 @@ docker compose -f Suite/Docker/halcyon-suite.yaml up
 ```
 Runs the pinned commit `c9b24d7`. Halcyon has no open mode, so `Suite/Docker/halcyon/open-mode.patch` adds the setting `:LWSOpenMode`. This setting gives the public agent full access. It is for development only and is enabled in `Suite/Docker/halcyon/settings.ttl`. The storage root is `/W3Clws/`, so the base URI is `http://halcyon:8888/W3Clws/`. The build caches and retries Maven downloads, because the Stony Brook Nexus repository can return 403. Server traces come from the OpenTelemetry Java agent.
 
+# Run suite console against LWS.net
+```bash
+docker compose -f Suite/Docker/lwsnet-suite.yaml up
+```
+Builds the server in `Server/` from this repository. The base URI is the storage description at `http://lwsnet:8080/storage`, as in the local run below. The server has no OpenTelemetry exporter, so the dashboard only shows the suite's spans.
+
 # Run suite console against all servers in parallel
 ```bash
 docker compose -f Suite/Docker/compose.all.yaml up --build
 ```
-This command starts the five servers, one suite container for each server, and one shared Aspire dashboard at http://localhost:18888. Each resource has its own name and the attribute `lws.target`:
+This command starts the six servers, one suite container for each server, and one shared Aspire dashboard at http://localhost:18888. Each resource has its own name and the attribute `lws.target`:
 
 | Server | Server resource | Suite resource | `lws.target` |
 | --- | --- | --- | --- |
@@ -42,6 +48,7 @@ This command starts the five servers, one suite container for each server, and o
 | ebremer/lws-server | `server-ebremer` | `test-ebremer` | `ebremer` |
 | Halcyon | `server-halcyon` | `test-halcyon` | `halcyon` |
 | lwsd | `server-lwsd` | `test-lwsd` | `lwsd` |
+| LWS.net | none | `test-lwsnet` | `lwsnet` |
 | sparq | `server-sparq` (from OBI) | `test-sparq` | `sparq` |
 
 The `include` element needs Docker Compose 2.20 or later. The joint stack and a single-server stack use the same dashboard ports, so they cannot run at the same time. Stop one stack before you start the other. The sparq OBI sidecar is privileged and needs a Linux kernel with eBPF. On Docker Desktop it can fail to attach, and the sparq server then has no server spans.
