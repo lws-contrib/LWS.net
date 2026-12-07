@@ -32,7 +32,7 @@ internal class PatchDataResourceAttribute : TypeFilterAttribute<Filter>
                             throw new JsonPatchException(JsonPatchError.Conflict, "The resource is not valid JSON");
                         }
 
-                        return Encoding.UTF8.GetBytes(JsonPatchRequest.Apply(target, patch)?.ToJsonString() ?? "null");
+                        return Encoding.UTF8.GetBytes(JsonPatchApplier.Apply(target, patch)?.ToJsonString() ?? "null");
                     },
                     http.RequestAborted);
 
