@@ -6,7 +6,7 @@ internal class SetHeadResultFromMetadataAttribute : ActionFilterAttribute
     {
         var metadata = (DataResourceMetadata)context.HttpContext.Metadata!;
 
-        context.Result = SetActionResultFromContextAttribute.Describe(new MetadataOnlyStream(metadata.Size), metadata);
+        context.Result = DataResourceResults.Describe(new MetadataOnlyStream(metadata.Size), metadata);
     }
 
     private sealed class MetadataOnlyStream(long length) : Stream
