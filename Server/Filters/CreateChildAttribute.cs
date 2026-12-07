@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using System.Text.RegularExpressions;
 using static Server.Filters.CreateChildAttribute;
 
@@ -21,7 +22,7 @@ internal partial class CreateChildAttribute : TypeFilterAttribute<Filter>
                 ? await storage.CreateContainerAsync(parentId, http.RequestAborted)
                 : await storage.CreateDataResourceAsync(
                     parentId,
-                    request.ContentType ?? "application/octet-stream",
+                    request.ContentType ?? MediaTypeNames.Application.Octet,
                     request.Body,
                     http.RequestAborted);
 
