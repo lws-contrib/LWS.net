@@ -6,7 +6,6 @@ internal class SetHeadResultFromMetadataAttribute : ActionFilterAttribute
     {
         var metadata = (DataResourceMetadata)context.HttpContext.Metadata!;
 
-        // The stream is never read for HEAD; only its length is used for Content-Length.
         context.Result = SetActionResultFromContextAttribute.Describe(new MetadataOnlyStream(metadata.Size), metadata);
     }
 
