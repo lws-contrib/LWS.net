@@ -1,4 +1,4 @@
-namespace Server.Filters;
+namespace Server.Services;
 
 internal static class DateTimeOffsetExtensions
 {
