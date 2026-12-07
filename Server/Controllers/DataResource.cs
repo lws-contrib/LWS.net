@@ -17,7 +17,7 @@ public class DataResource
     [Respond304IfNotModified(Order = 7)]
     [ClearPreconditionHeaders(Order = 8)]
     [PopulateContent(Order = 9)]
-    [SetActionResultFromContext(Order = 10)]
+    [SetDataResourceResult(Order = 10)]
     public void Get(Guid id) { }
 
     [HttpHead]

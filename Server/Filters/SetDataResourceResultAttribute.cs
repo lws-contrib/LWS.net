@@ -1,6 +1,6 @@
 namespace Server.Filters;
 
-internal class SetActionResultFromContextAttribute : ActionFilterAttribute
+internal class SetDataResourceResultAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
