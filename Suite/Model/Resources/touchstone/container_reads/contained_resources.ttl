@@ -1,0 +1,425 @@
+﻿@prefix : <http://example.com/> .
+
+[
+    :manifestName "Touchstone: Container reads: Contained resources" ;
+    :test
+        _:containerListingAfterCreateHasOneItem ,
+        _:containerListingDescribesCreatedRepresentationFormat ,
+        _:containedResourceRepresentationsIsArray ,
+        _:containedResourceRepresentationFormatIsTextCsv ,
+        _:containedResourceRepresentationFormatAfterReplaceIsTextPlain ,
+        _:containedResourceTextPlainRepresentationSizeIsTen ,
+        _:containedResourceModifiedIsIso8601 ;
+] .
+
+# Tests
+
+_:containerListingAfterCreateHasOneItem
+    :testName "Container listing after create has one item" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerItemEntries
+    ) ;
+    :assert _:oneItem ;
+.
+
+_:containerListingDescribesCreatedRepresentationFormat
+    :testName "Container listing describes the created resource representation format" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getContainerTextPlainRepresentationFormats
+    ) ;
+    :assert _:textPlainRepresentationFormat ;
+.
+
+_:containedResourceRepresentationsIsArray
+    :testName "Contained resource representations is array" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createCsvResource
+        _:getContainerRepresentations
+    ) ;
+    :assert _:representationsArray ;
+.
+
+_:containedResourceRepresentationFormatIsTextCsv
+    :testName "Contained resource representation format is text/csv" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createCsvResource
+        _:getContainerTextCsvRepresentationFormats
+    ) ;
+    :assert _:textCsvRepresentationFormat ;
+.
+
+_:containedResourceRepresentationFormatAfterReplaceIsTextPlain
+    :testName "Contained resource representation format after replace is text/plain" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createCsvResource
+        _:getCsvResourceETag
+        _:replaceCsvResourceWithTextStatus
+        _:getContainerTextPlainRepresentationFormats
+    ) ;
+    :assert _:textPlainRepresentationFormat ;
+.
+
+_:containedResourceTextPlainRepresentationSizeIsTen
+    :testName "Contained resource text/plain representation size is ten" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getContainerTextPlainTenByteRepresentationSizes
+    ) ;
+    :assert _:textPlainTenByteRepresentation ;
+.
+
+_:containedResourceModifiedIsIso8601
+    :testName "Contained resource modified is ISO 8601" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createDigitsResource
+        _:getContainerItemModified
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "itemModified" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$" ] ;
+    ] ;
+.
+
+# Steps
+
+_:discoverStorageRoot
+    :stepName "Discover storage root" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :variable "baseUri" ;
+        ] ;
+    ] ;
+    :extract (
+        [
+            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+            :to "storageRoot" ;
+        ]
+    ) ;
+.
+
+_:createContainer
+    :stepName "Create container" ;
+    :request [
+        :method "POST" ;
+        :uri _:storageRoot ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        _:containerLocation
+        _:upLinks
+    ) ;
+.
+
+_:createTextResource
+    :stepName "Create text resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "textResourceLocation" ;
+        ]
+        _:status
+        _:linksetLinks
+        _:upLinks
+    ) ;
+.
+
+_:createDigitsResource
+    :stepName "Create digits resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body [ :constant "0123456789" ] ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "digitsResourceLocation" ;
+        ]
+    ) ;
+.
+
+_:getContainerItemEntries
+    :stepName "Get container item entries" ;
+    :request _:getContainer ;
+    :extract (
+        _:itemEntries
+    ) ;
+.
+
+_:getContainerTextPlainRepresentationFormats
+    :stepName "Get container text/plain representation formats" ;
+    :request _:getContainer ;
+    :extract (
+        _:textPlainRepresentationFormats
+    ) ;
+.
+
+_:createCsvResource
+    :stepName "Create CSV resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextCsv ;
+        :body [ :constant "a,b\n1,2\n" ] ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "csvResourceLocation" ;
+        ]
+    ) ;
+.
+
+_:getContainerRepresentations
+    :stepName "Get container representations" ;
+    :request _:getContainer ;
+    :extract (
+        _:representations
+    ) ;
+.
+
+_:getContainerTextCsvRepresentationFormats
+    :stepName "Get container text/csv representation formats" ;
+    :request _:getContainer ;
+    :extract (
+        _:textCsvRepresentationFormats
+    ) ;
+.
+
+_:getCsvResourceETag
+    :stepName "Get CSV resource ETag" ;
+    :request _:getCsvResource ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "etag" ;
+        ]
+    ) ;
+.
+
+_:replaceCsvResourceWithTextStatus
+    :stepName "Replace CSV resource with text status" ;
+    :request _:replaceCsvResourceWithText ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getContainerTextPlainTenByteRepresentationSizes
+    :stepName "Get container text/plain ten-byte representation sizes" ;
+    :request _:getContainer ;
+    :extract (
+        _:textPlainTenByteRepresentationSizes
+    ) ;
+.
+
+_:getContainerItemModified
+    :stepName "Get container item modified" ;
+    :request _:getContainer ;
+    :extract (
+        _:itemModified
+    ) ;
+.
+
+# Requests
+
+_:getContainer
+    :method "GET" ;
+    :uri _:container ;
+    :headers _:acceptLwsProfile ;
+.
+
+_:getCsvResource
+    :method "GET" ;
+    :uri _:csvResource ;
+.
+
+_:replaceCsvResourceWithText
+    :method "PUT" ;
+    :uri _:csvResource ;
+    :headers _:contentTypeTextPlain ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [ :constant "now plain text" ] ;
+.
+
+# URIs
+
+_:storageRoot
+    :single [
+        :variable "storageRoot" ;
+    ] ;
+.
+
+_:container
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "containerLocation" ;
+        ] ;
+    ] ;
+.
+
+_:csvResource
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "csvResourceLocation" ;
+        ] ;
+    ] ;
+.
+
+# Headers
+
+_:linkTypeContainer
+    :key "Link" ;
+    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
+.
+
+_:acceptLwsProfile
+    :key "Accept" ;
+    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
+.
+
+_:contentTypeTextPlain
+    :key "Content-Type" ;
+    :value [ :constant "text/plain" ] ;
+.
+
+_:contentTypeTextCsv
+    :key "Content-Type" ;
+    :value [ :constant "text/csv" ] ;
+.
+
+# Extractors
+
+_:status
+    a :StatusCodeExtractor ;
+    :to "status" ;
+.
+
+_:containerLocation
+    :header "Location" ;
+    :to "containerLocation" ;
+.
+
+_:linksetLinks
+    :link "linkset" ;
+    :to "linksetLinks" ;
+.
+
+_:upLinks
+    :link "up" ;
+    :to "upLinks" ;
+.
+
+_:itemEntries
+    :path "$.items[*]" ;
+    :to "itemEntries" ;
+.
+
+_:textPlainRepresentationFormats
+    :path "$.items[*].representations[?search(@.format, '^text/plain')].format" ;
+    :to "textPlainRepresentationFormats" ;
+.
+
+_:representations
+    :path "$.items[*].representations" ;
+    :to "representations" ;
+.
+
+_:textCsvRepresentationFormats
+    :path "$.items[*].representations[?search(@.format, '^text/csv')].format" ;
+    :to "textCsvRepresentationFormats" ;
+.
+
+_:textPlainTenByteRepresentationSizes
+    :path "$.items[*].representations[?search(@.format, '^text/plain') && @.size == 10].size" ;
+    :to "textPlainTenByteRepresentationSizes" ;
+.
+
+_:itemModified
+    :path "$.items[*].modified" ;
+    :to "itemModified" ;
+.
+
+# Assertions
+
+_:oneItem
+    :that [
+        :count [
+            :variable "itemEntries" ;
+        ] ;
+    ] ;
+    :equals [ :constant 1 ] ;
+.
+
+_:textPlainRepresentationFormat
+    :that [
+        :count [
+            :variable "textPlainRepresentationFormats" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
+.
+
+_:representationsArray
+    :that [
+        :single [
+            :variable "representations" ;
+        ] ;
+    ] ;
+    :matches [ :constant "^\\[" ] ;
+.
+
+_:textCsvRepresentationFormat
+    :that [
+        :count [
+            :variable "textCsvRepresentationFormats" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
+.
+
+_:textPlainTenByteRepresentation
+    :that [
+        :count [
+            :variable "textPlainTenByteRepresentationSizes" ;
+        ] ;
+    ] ;
+    :greaterThan [ :constant 0 ] ;
+.
