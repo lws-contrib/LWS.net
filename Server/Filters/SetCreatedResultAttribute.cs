@@ -9,11 +9,8 @@ internal class SetCreatedResultAttribute : TypeFilterAttribute<Filter>
         public void OnActionExecuting(ActionExecutingContext action)
         {
             var http = action.HttpContext;
-            var created = http.Metadata!;
 
-            var route = created is DataResourceMetadata ? RouteNames.Data : RouteNames.Container;
-            var location = links.GetPathByName(http, route, new { id = created.Id.ToString("N") })
-                ?? throw new InvalidOperationException($"No route named {route}");
+            var location = links.GetResourcePath(http, http.Metadata!);
 
             action.Result = new CreatedResult(location, null);
         }
