@@ -8,9 +8,12 @@ builder.Services.AddControllers(options =>
     json.SupportedMediaTypes.Add("application/cid");
     json.SupportedMediaTypes.Add(SetContainerResultAttribute.MediaType);
 });
+builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<ILwsStorage, InMemoryLwsStorage>();
 
 var app = builder.Build();
+
+app.UseStatusCodePages();
 
 app.MapControllers();
 

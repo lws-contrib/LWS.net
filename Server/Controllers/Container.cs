@@ -28,13 +28,17 @@ public class Container
     [AddLinksetLink(Order = 6)]
     [Respond304(Order = 7)]
     [SetValidators(Order = 8)]
-    [SetContentType(SetContainerResultAttribute.MediaType, Order = 9)]
+    [SetContentType(SetContainerResultAttribute.HeadContentType, Order = 9)]
     public void Head(Guid id) { }
 
     [HttpPost]
     [PopulateContainer(Order = 0)]
     [Respond404(Order = 1)]
     [CreateChild(Order = 2)]
+    [AddTypeLink(Order = 3)]
+    [AddUpLink(Order = 4)]
+    [AddLinksetLink(Order = 5)]
+    [SetCreatedResult(Order = 6)]
     public void Post(Guid id) { }
 
     [HttpDelete]
