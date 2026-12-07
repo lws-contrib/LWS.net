@@ -43,7 +43,7 @@ internal sealed class InMemoryLwsStorage : ILwsStorage
     Task<Stream?> ILwsStorage.GetContentAsync(Guid id, CancellationToken ct)
     {
         contents.TryGetValue(id, out var content);
-        return Task.FromResult(content is not null ? new MemoryStream(content) : null as Stream);
+        return Task.FromResult<Stream?>(content is null ? null : new MemoryStream(content));
     }
 
     Task<ContainerMetadata> ILwsStorage.CreateContainerAsync(Guid? parentId, CancellationToken ct)
