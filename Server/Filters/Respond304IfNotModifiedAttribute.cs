@@ -2,7 +2,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace Server.Filters;
 
-internal class Respond304Attribute : ActionFilterAttribute
+internal class Respond304IfNotModifiedAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {

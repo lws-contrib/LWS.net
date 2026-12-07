@@ -1,6 +1,6 @@
 namespace Server.Filters;
 
-internal class Respond404Attribute : ActionFilterAttribute
+internal class Respond404IfNoResourceAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
