@@ -95,7 +95,7 @@ internal static class HttpClientExtensions
         var head = await client.SendAsync(request, cancellationToken);
 
         head.StatusCode.Should().Be(get.StatusCode);
-        head.Content.Headers.ContentType?.MediaType.Should().Be(get.Content.Headers.ContentType?.MediaType);
+        head.Content.Headers.ContentType.Should().Be(get.Content.Headers.ContentType);
         head.Content.Headers.LastModified.Should().Be(get.Content.Headers.LastModified);
         Links(head).Should().BeEquivalentTo(Links(get));
         head.Headers.ETag.Should().Be(get.Headers.ETag);
@@ -117,7 +117,7 @@ internal static class HttpClientExtensions
         using var request = new HttpRequestMessage(HttpMethod.Head, uri);
         var head = await client.SendAsync(request, cancellationToken);
 
-        head.Content.Headers.ContentType?.MediaType.Should().Be(get.Content.Headers.ContentType?.MediaType);
+        head.Content.Headers.ContentType.Should().Be(get.Content.Headers.ContentType);
         Profile(head).Should().Be(Profile(get));
         (await head.Content.ReadAsStringAsync(cancellationToken)).Should().BeEmpty();
     }

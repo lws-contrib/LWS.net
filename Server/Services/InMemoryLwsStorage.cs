@@ -129,6 +129,33 @@ public class InMemoryLwsStorage : ILwsStorage
         }
     }
 
+    Task<DataResourceMetadata?> ILwsStorage.UpdateDataResourceAsync(Guid id, Func<DataResourceMetadata, byte[], byte[]> update, CancellationToken ct)
+    {
+        lock (gate)
+        {
+            if (!dataResources.TryGetValue(id, out var existing))
+            {
+                return Task.FromResult<DataResourceMetadata?>(null);
+            }
+
+            var bytes = update(existing, contents[id]);
+
+            var replacement = existing with
+            {
+                Size = bytes.Length,
+                ETag = ETagOf(bytes),
+                LastModified = DateTimeOffset.UtcNow
+            };
+
+            contents[id] = bytes;
+            dataResources[id] = replacement;
+
+            Touch(existing.ParentId);
+
+            return Task.FromResult<DataResourceMetadata?>(replacement);
+        }
+    }
+
     Task<IReadOnlyList<ResourceMetadata>> ILwsStorage.GetMembersAsync(Guid id, CancellationToken ct)
     {
         lock (gate)

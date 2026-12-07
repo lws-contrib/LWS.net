@@ -4,8 +4,6 @@ namespace Server.Filters;
 
 internal class SetContainerResultAttribute : TypeFilterAttribute<Filter>
 {
-    internal const string HeadContentType = MediaType + "; charset=utf-8";
-
     internal const string MediaType = "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"";
 
     internal class Filter(ILwsStorage storage, LinkGenerator links) : IAsyncActionFilter
@@ -30,7 +28,7 @@ internal class SetContainerResultAttribute : TypeFilterAttribute<Filter>
                 })]
             };
 
-            action.Result = new ObjectResult(representation) { ContentTypes = { MediaType } };
+            action.Result = new ObjectResult(representation);
         }
     }
 }

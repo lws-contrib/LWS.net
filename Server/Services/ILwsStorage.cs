@@ -16,6 +16,9 @@ public interface ILwsStorage
 
     Task<DataResourceMetadata?> ReplaceDataResourceAsync(Guid id, string contentType, Stream body, CancellationToken ct);
 
+    /// <summary>Atomically replaces a data resource's content with <paramref name="update"/> applied to its current content.</summary>
+    Task<DataResourceMetadata?> UpdateDataResourceAsync(Guid id, Func<DataResourceMetadata, byte[], byte[]> update, CancellationToken ct);
+
     Task<IReadOnlyList<ResourceMetadata>> GetMembersAsync(Guid id, CancellationToken ct);
 
     Task<bool> HasMembersAsync(Guid id, CancellationToken ct);

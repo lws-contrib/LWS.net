@@ -2,6 +2,7 @@ namespace Server.Controllers;
 
 [ApiController]
 [Route("linkset/{id:guid}")]
+[Produces("application/linkset+json")]
 public class Linkset
 {
     [HttpGet(Name = RouteNames.Linkset)]
@@ -15,6 +16,6 @@ public class Linkset
     [PopulateResource(Order = 0)]
     [Respond404(Order = 1)]
     [AddStorageLink(Order = 2)]
-    [SetContentType("application/linkset+json", Order = 3)]
+    [SetPlaceholderResult(Order = 3)]
     public void Head(Guid id) { }
 }
