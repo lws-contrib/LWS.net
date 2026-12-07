@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Server.Models;
 
-public sealed record LinkContext
+internal sealed record LinkContext
 {
     public required Uri Anchor { get; init; }
 

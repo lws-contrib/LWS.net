@@ -1,6 +1,6 @@
 namespace Server.Services;
 
-public sealed class JsonPatchException(JsonPatchError error, string message) : Exception(message)
+internal sealed class JsonPatchException(JsonPatchError error, string message) : Exception(message)
 {
     public JsonPatchError Error { get; } = error;
 

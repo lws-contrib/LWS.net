@@ -1,6 +1,6 @@
 namespace Server.Models;
 
-public sealed record RepresentationDescription
+internal sealed record RepresentationDescription
 {
     public required string Format { get; init; }
 

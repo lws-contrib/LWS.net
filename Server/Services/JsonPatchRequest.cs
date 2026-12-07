@@ -4,7 +4,7 @@ using Json.Patch;
 namespace Server.Services;
 
 /// <summary>Applies RFC 6902 JSON Patch documents with JsonPatch.Net.</summary>
-public static class JsonPatchRequest
+internal static class JsonPatchRequest
 {
     public const string MediaType = "application/json-patch+json";
 

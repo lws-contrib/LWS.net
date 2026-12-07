@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Server.Models;
 
-public sealed record ContainerRepresentation
+internal sealed record ContainerRepresentation
 {
     [JsonPropertyName("@context")]
     public string Context { get; } = LwsConstants.ContextUri;
