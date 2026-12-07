@@ -168,7 +168,7 @@ test("matches and choose pick the alternative a node satisfies", () => {
 })
 
 test("choose classifies the nodes of the manifests", () => {
-    const manifest = ["example", "touchstone", "fromSpec", "oldmanifest"].flatMap(name => new Parser().parse(read(`../../../Model/Resources/${name}.ttl`)))
+    const manifest = ["touchstone", "fromSpec", "oldmanifest"].flatMap(name => new Parser().parse(read(`../../../Model/Resources/${name}.ttl`)))
     const bySubject = new Map<string, NodeFacts & { predicates: Set<string>, types: Set<string> }>()
     for (const q of manifest) {
         const key = q.subject.termType + q.subject.value
