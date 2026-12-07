@@ -14,7 +14,7 @@ internal class AddLinksetLinkAttribute : TypeFilterAttribute<Filter>
             if (http.Metadata is { } metadata)
             {
                 var linkset = links.GetLinksetPath(http, metadata.Id);
-                http.Response.Headers.Append(HeaderNames.Link, $"<{linkset}>; rel=\"linkset\"; type=\"application/linkset+json\"");
+                http.Response.Headers.Append(HeaderNames.Link, $"<{linkset}>; rel=\"linkset\"; type=\"{LwsConstants.LinksetMediaType}\"");
             }
         }
 
