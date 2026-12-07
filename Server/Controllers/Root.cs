@@ -6,7 +6,7 @@ namespace Server.Controllers;
 public class Root
 {
     [HttpGet(Name = RouteNames.Root)]
-    [PopulateContainer(Order = 0)]
+    [PopulateRoot(Order = 0)]
     [Respond404(Order = 1)]
     [Respond412(Order = 2)]
     [AddTypeLink(Order = 3)]
@@ -19,7 +19,7 @@ public class Root
     public void Get() { }
 
     [HttpHead]
-    [PopulateContainer(Order = 0)]
+    [PopulateRoot(Order = 0)]
     [Respond404(Order = 1)]
     [Respond412(Order = 2)]
     [AddTypeLink(Order = 3)]
@@ -31,7 +31,7 @@ public class Root
     public void Head() { }
 
     [HttpPost]
-    [PopulateContainer(Order = 0)]
+    [PopulateRoot(Order = 0)]
     [Respond404(Order = 1)]
     [CreateChild(Order = 2)]
     [AddTypeLink(Order = 3)]
