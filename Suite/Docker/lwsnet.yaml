@@ -3,6 +3,13 @@ services:
     build:
       context: ../..
       dockerfile: Suite/Docker/lwsnet.Dockerfile
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      OTEL_SERVICE_NAME: server-lwsnet
+      OTEL_METRICS_EXPORTER: none
+    depends_on:
+      aspire-dashboard:
+        condition: service_started
 
   suite-lwsnet:
     extends:
