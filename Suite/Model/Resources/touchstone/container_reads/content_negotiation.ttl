@@ -1,0 +1,222 @@
+﻿@prefix : <http://example.com/> .
+
+[
+    :manifestName "Touchstone: Container reads: Content negotiation" ;
+    :test
+        _:containerGetWithWeightedAcceptReturns200 ,
+        _:containerGetWithWeightedAcceptReturnsLwsMediaType ,
+        _:containerGetWithWeightedAcceptReturnsContainerType ,
+        _:containerGetContentTypeNamesLwsProfile ;
+] .
+
+# Tests
+
+_:containerGetWithWeightedAcceptReturns200
+    :testName "Container GET with weighted Accept returns 200" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerWithWeightedAcceptStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:containerGetWithWeightedAcceptReturnsLwsMediaType
+    :testName "Container GET with weighted Accept returns LWS media type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerWithWeightedAcceptContentType
+    ) ;
+    :assert _:lwsProfileContentType ;
+.
+
+_:containerGetWithWeightedAcceptReturnsContainerType
+    :testName "Container GET with weighted Accept returns Container type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerWithWeightedAcceptType
+    ) ;
+    :assert _:containerType ;
+.
+
+_:containerGetContentTypeNamesLwsProfile
+    :testName "Container GET Content-Type names the LWS profile" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerContentType
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "contentType" ;
+            ] ;
+        ] ;
+        :matches [ :constant "(?i);\\s*profile\\s*=\\s*\"?([^\";]*\\s)?https://www\\.w3\\.org/ns/lws/v1(\\s[^\";]*)?\"?\\s*(;|$)" ] ;
+    ] ;
+.
+
+# Steps
+
+_:discoverStorageRoot
+    :stepName "Discover storage root" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :variable "baseUri" ;
+        ] ;
+    ] ;
+    :extract (
+        [
+            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+            :to "storageRoot" ;
+        ]
+    ) ;
+.
+
+_:createContainer
+    :stepName "Create container" ;
+    :request [
+        :method "POST" ;
+        :uri _:storageRoot ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        _:containerLocation
+        _:upLinks
+    ) ;
+.
+
+_:getContainerWithWeightedAcceptStatus
+    :stepName "Get container with weighted Accept status" ;
+    :request _:getContainerWithWeightedAccept ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getContainerContentType
+    :stepName "Get container Content-Type" ;
+    :request _:getContainer ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:getContainerWithWeightedAcceptContentType
+    :stepName "Get container with weighted Accept Content-Type" ;
+    :request _:getContainerWithWeightedAccept ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:getContainerWithWeightedAcceptType
+    :stepName "Get container with weighted Accept type" ;
+    :request _:getContainerWithWeightedAccept ;
+    :extract (
+        _:type
+    ) ;
+.
+
+# Requests
+
+_:getContainer
+    :method "GET" ;
+    :uri _:container ;
+    :headers _:acceptLwsProfile ;
+.
+
+_:getContainerWithWeightedAccept
+    :method "GET" ;
+    :uri _:container ;
+    :headers [
+        :key "Accept" ;
+        :value [ :constant "application/x-touchstone-unservable;q=0.9, application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\";q=0.5" ] ;
+    ] ;
+.
+
+# URIs
+
+_:storageRoot
+    :single [
+        :variable "storageRoot" ;
+    ] ;
+.
+
+_:container
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "containerLocation" ;
+        ] ;
+    ] ;
+.
+
+# Headers
+
+_:linkTypeContainer
+    :key "Link" ;
+    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
+.
+
+_:acceptLwsProfile
+    :key "Accept" ;
+    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
+.
+
+# Extractors
+
+_:status
+    a :StatusCodeExtractor ;
+    :to "status" ;
+.
+
+_:containerLocation
+    :header "Location" ;
+    :to "containerLocation" ;
+.
+
+_:contentType
+    :header "Content-Type" ;
+    :to "contentType" ;
+.
+
+_:type
+    :path "$.type" ;
+    :to "type" ;
+.
+
+_:upLinks
+    :link "up" ;
+    :to "upLinks" ;
+.
+
+# Assertions
+
+_:200
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "200" ] ;
+.
+
+_:lwsProfileContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :matches [ :constant "(?i)^application/ld\\+json\\s*(;|$)" ] ;
+.
+
+_:containerType
+    :that [
+        :single [
+            :variable "type" ;
+        ] ;
+    ] ;
+    :matches [ :constant "^Container$|\"Container\"" ] ;
+.

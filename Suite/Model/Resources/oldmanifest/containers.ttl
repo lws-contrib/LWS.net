@@ -1,0 +1,227 @@
+﻿@prefix : <http://example.com/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+[
+    :manifestName "Ported from manifest.jsonld: LWS Protocol 1.0 Test Suite: Containers" ;
+    :test
+        _:getContainerReturns200 ,
+        _:getContainerReturnsLwsProfileMediaType ,
+        _:getContainerLinksContainerType ,
+        _:containerWithMemberReturns200 ,
+        _:containerWithMemberReturnsLwsProfileMediaType ;
+] .
+
+# Tests
+
+_:getContainerReturns200
+    :testName "getContainer-status" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerAsLwsProfileStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:getContainerReturnsLwsProfileMediaType
+    :testName "getContainer-content-type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerAsLwsProfileContentType
+    ) ;
+    :assert _:lwsProfileContentType ;
+.
+
+_:getContainerLinksContainerType
+    :testName "getContainer-type-link" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:getContainerAsLwsProfileTypeLinks
+    ) ;
+    :assert _:containerTypeLink ;
+.
+
+_:containerWithMemberReturns200
+    :testName "getContainer-containmentIntegrity-status" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createShoppingList
+        _:getContainerAsLwsProfileStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:containerWithMemberReturnsLwsProfileMediaType
+    :testName "getContainer-containmentIntegrity-content-type" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createShoppingList
+        _:getContainerAsLwsProfileContentType
+    ) ;
+    :assert _:lwsProfileContentType ;
+.
+
+# Steps
+
+_:discoverStorageRoot
+    :stepName "Discover storage root" ;
+    :request _:getStorage ;
+    :extract (
+        [
+            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+            :to "storageRoot" ;
+        ]
+    ) ;
+.
+
+_:createContainer
+    :stepName "Create container" ;
+    :request [
+        :method "POST" ;
+        :uri _:storageRoot ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "containerLocation" ;
+        ]
+    ) ;
+.
+
+_:getContainerAsLwsProfileStatus
+    :stepName "Get container as LWS JSON status" ;
+    :request _:getContainerAsLwsProfile ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getContainerAsLwsProfileContentType
+    :stepName "Get container as LWS JSON Content-Type" ;
+    :request _:getContainerAsLwsProfile ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:getContainerAsLwsProfileTypeLinks
+    :stepName "Get container as LWS JSON type links" ;
+    :request _:getContainerAsLwsProfile ;
+    :extract (
+        _:typeLinks
+    ) ;
+.
+
+_:createShoppingList
+    :stepName "Create shopping list" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "shoppingListLocation" ;
+        ]
+    ) ;
+.
+
+# Requests
+
+_:getStorage
+    :method "GET" ;
+    :uri _:storage ;
+.
+
+_:getContainerAsLwsProfile
+    :method "GET" ;
+    :uri _:container ;
+    :headers _:acceptLwsProfile ;
+.
+
+# URIs
+
+_:storage
+    :variable "baseUri" ;
+.
+
+_:storageRoot
+    :single [
+        :variable "storageRoot" ;
+    ] ;
+.
+
+_:container
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "containerLocation" ;
+        ] ;
+    ] ;
+.
+
+# Headers
+
+_:acceptLwsProfile
+    :key "Accept" ;
+    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
+.
+
+_:linkTypeContainer
+    :key "Link" ;
+    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
+.
+
+_:contentTypeTextPlain
+    :key "Content-Type" ;
+    :value [ :constant "text/plain" ] ;
+.
+
+# Extractors
+
+_:contentType
+    :header "Content-Type" ;
+    :to "contentType" ;
+.
+
+_:typeLinks
+    :link "type" ;
+    :to "typeLinks" ;
+.
+
+_:status
+    a :StatusCodeExtractor ;
+    :to "status" ;
+.
+
+# Assertions
+
+_:containerTypeLink
+    :that [
+        :variable "typeLinks" ;
+    ] ;
+    :contains [ :constant "https://www.w3.org/ns/lws#Container" ] ;
+.
+
+_:200
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "200" ] ;
+.
+
+_:lwsProfileContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :matches [ :constant "(?i)^application/ld\\+json\\s*(;|$)" ] ;
+.

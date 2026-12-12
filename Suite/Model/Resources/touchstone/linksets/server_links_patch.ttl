@@ -1,0 +1,307 @@
+﻿@prefix : <http://example.com/> .
+
+[
+    :manifestName "Touchstone: Linksets: Server links and PATCH" ;
+    :test
+        _:linksetPatchLeavingOutServerLinksReturns2xxOr4xx ,
+        _:resourceUpLinkSurvivesPatchLeavingOutServerLinks ,
+        _:resourceTypeLinkSurvivesPatchLeavingOutServerLinks ,
+        _:resourceLinksetLinkSurvivesPatchLeavingOutServerLinks ;
+] .
+
+# Tests
+
+_:linksetPatchLeavingOutServerLinksReturns2xxOr4xx
+    :testName "Linkset PATCH leaving out the server links returns 2xx or 4xx" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+    ) ;
+    :assert [
+        :that [ :variable "status" ] ;
+        :matches [ :constant "^[24]\\d\\d$" ] ;
+    ] ;
+.
+
+_:resourceUpLinkSurvivesPatchLeavingOutServerLinks
+    :testName "Resource up link survives a PATCH leaving out the server links" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+        _:getTextResourceUpLinks
+    ) ;
+    :assert [
+        :that [ :variable "upLinks" ] ;
+        :contains _:container ;
+    ] ;
+.
+
+_:resourceTypeLinkSurvivesPatchLeavingOutServerLinks
+    :testName "Resource type link survives a PATCH leaving out the server links" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+        _:getTextResourceTypeLinks
+    ) ;
+    :assert _:dataResourceTypeLink ;
+.
+
+_:resourceLinksetLinkSurvivesPatchLeavingOutServerLinks
+    :testName "Resource linkset link survives a PATCH leaving out the server links" ;
+    :steps (
+        _:discoverStorageRoot
+        _:createContainer
+        _:createTextResource
+        _:getLinksetETag
+        _:patchLinksetLicenseOnlyStatus
+        _:getTextResourceLinksetLinksAfterPatch
+    ) ;
+    :assert [
+        :that [ :variable "linksetLinksAfterPatch" ] ;
+        :contains _:linkset ;
+    ] ;
+.
+
+# Steps
+
+_:discoverStorageRoot
+    :stepName "Discover storage root" ;
+    :request [
+        :method "GET" ;
+        :uri [
+            :variable "baseUri" ;
+        ] ;
+    ] ;
+    :extract (
+        [
+            :path "$.service[?@.type == 'StorageRoot'].serviceEndpoint" ;
+            :to "storageRoot" ;
+        ]
+    ) ;
+.
+
+_:createContainer
+    :stepName "Create container" ;
+    :request [
+        :method "POST" ;
+        :uri _:storageRoot ;
+        :headers _:linkTypeContainer ;
+    ] ;
+    :extract (
+        _:containerLocation
+        _:upLinks
+    ) ;
+.
+
+_:createTextResource
+    :stepName "Create text resource" ;
+    :request [
+        :method "POST" ;
+        :uri _:container ;
+        :headers _:contentTypeTextPlain ;
+        :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    ] ;
+    :extract (
+        [
+            :header "Location" ;
+            :to "textResourceLocation" ;
+        ]
+        _:status
+        _:linksetLinks
+        _:upLinks
+    ) ;
+.
+
+_:getTextResourceTypeLinks
+    :stepName "Get text resource type links" ;
+    :request _:getTextResource ;
+    :extract (
+        _:typeLinks
+    ) ;
+.
+
+_:getLinksetETag
+    :stepName "Get linkset ETag" ;
+    :request _:getLinkset ;
+    :extract (
+        [
+            :header "ETag" ;
+            :to "etag" ;
+        ]
+    ) ;
+.
+
+_:getTextResourceUpLinks
+    :stepName "Get text resource up links" ;
+    :request _:getTextResource ;
+    :extract (
+        _:upLinks
+    ) ;
+.
+
+_:patchLinksetLicenseOnlyStatus
+    :stepName "Patch linkset license only status" ;
+    :request _:patchLinksetLicenseOnly ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getTextResourceLinksetLinksAfterPatch
+    :stepName "Get text resource linkset links after patch" ;
+    :request _:getTextResource ;
+    :extract (
+        [
+            :link "linkset" ;
+            :to "linksetLinksAfterPatch" ;
+        ]
+    ) ;
+.
+
+# Requests
+
+_:getLinkset
+    :method "GET" ;
+    :uri _:linkset ;
+    :headers _:acceptLinksetJson ;
+.
+
+_:patchLinksetLicenseOnly
+    :method "PATCH" ;
+    :uri _:linkset ;
+    :headers _:contentTypeJsonPatch ;
+    :headers [
+        :key "If-Match" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
+    :body [
+        :replace [ :constant "${created}" ] ;
+        :with _:textResource ;
+        :in [
+            :constant """[
+  {
+    "op": "replace",
+    "path": "/linkset",
+    "value": [
+      {
+        "anchor": "${created}",
+        "license": [
+          {
+            "href": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      }
+    ]
+  }
+]""" ;
+        ] ;
+    ] ;
+.
+
+_:getTextResource
+    :method "GET" ;
+    :uri _:textResource ;
+.
+
+# URIs
+
+_:storageRoot
+    :single [
+        :variable "storageRoot" ;
+    ] ;
+.
+
+_:linkset
+    :single [
+        :variable "linksetLinks" ;
+    ] ;
+.
+
+_:container
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "containerLocation" ;
+        ] ;
+    ] ;
+.
+
+_:textResource
+    :base _:storageRoot ;
+    :relative [
+        :single [
+            :variable "textResourceLocation" ;
+        ] ;
+    ] ;
+.
+
+# Headers
+
+_:linkTypeContainer
+    :key "Link" ;
+    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
+.
+
+_:acceptLinksetJson
+    :key "Accept" ;
+    :value [ :constant "application/linkset+json" ] ;
+.
+
+_:contentTypeTextPlain
+    :key "Content-Type" ;
+    :value [ :constant "text/plain" ] ;
+.
+
+_:contentTypeJsonPatch
+    :key "Content-Type" ;
+    :value [ :constant "application/json-patch+json" ] ;
+.
+
+# Extractors
+
+_:status
+    a :StatusCodeExtractor ;
+    :to "status" ;
+.
+
+_:containerLocation
+    :header "Location" ;
+    :to "containerLocation" ;
+.
+
+_:typeLinks
+    :link "type" ;
+    :to "typeLinks" ;
+.
+
+_:linksetLinks
+    :link "linkset" ;
+    :to "linksetLinks" ;
+.
+
+_:upLinks
+    :link "up" ;
+    :to "upLinks" ;
+.
+
+# Assertions
+
+_:dataResourceTypeLink
+    :that [
+        :variable "typeLinks" ;
+    ] ;
+    :contains [ :constant "https://www.w3.org/ns/lws#DataResource" ] ;
+.

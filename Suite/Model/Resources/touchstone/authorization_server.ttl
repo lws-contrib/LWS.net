@@ -1,0 +1,398 @@
+﻿@prefix : <http://example.com/> .
+
+[
+    :manifestName "Touchstone: Authorization server" ;
+    :test
+        _:authorizationServerMetadataReturns200 ,
+        _:subjectTokenTypesMetadataIsArray ,
+        _:subjectIdentifierTypesMetadataIsArray ,
+        _:tokenExchangeWithoutSubjectTokenReturns400 ,
+        _:tokenExchangeWithoutSubjectTokenReturnsJson ,
+        _:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest ,
+        _:authorizationServerMetadataIssuerIsAuthorizationServer ,
+        _:authorizationServerMetadataNamesTokenEndpointAndJwksUri ,
+        _:authorizationServerMetadataGrantTypesIncludeTokenExchange ,
+        _:authorizationServerMetadataSubjectTokenTypesAreUris ;
+] .
+
+# Tests
+
+_:authorizationServerMetadataReturns200
+    :testName "Authorization server metadata returns 200" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataStatus
+    ) ;
+    :assert _:200 ;
+.
+
+_:subjectTokenTypesMetadataIsArray
+    :testName "Subject token types metadata is array" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getSubjectTokenTypes
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "subjectTokenTypes" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\[" ] ;
+    ] ;
+.
+
+_:subjectIdentifierTypesMetadataIsArray
+    :testName "Subject identifier types metadata is array" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getSubjectIdentifierTypes
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "subjectIdentifierTypes" ;
+            ] ;
+        ] ;
+        :matches [ :constant "^\\[" ] ;
+    ] ;
+.
+
+_:tokenExchangeWithoutSubjectTokenReturns400
+    :testName "Token exchange without subject token returns 400" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
+        _:exchangeTokenWithoutSubjectTokenStatus
+    ) ;
+    :assert _:400 ;
+.
+
+_:tokenExchangeWithoutSubjectTokenReturnsJson
+    :testName "Token exchange without subject token returns JSON" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
+        _:exchangeTokenWithoutSubjectTokenContentType
+    ) ;
+    :assert _:jsonContentType ;
+.
+
+_:tokenExchangeWithoutSubjectTokenReturnsInvalidRequest
+    :testName "Token exchange without subject token returns invalid_request" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:discoverTokenEndpoint
+        _:exchangeTokenWithoutSubjectTokenError
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "error" ;
+            ] ;
+        ] ;
+        :equals [ :constant "invalid_request" ] ;
+    ] ;
+.
+
+_:authorizationServerMetadataIssuerIsAuthorizationServer
+    :testName "Authorization server metadata issuer is the authorization server" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataIssuer
+    ) ;
+    :assert [
+        :that [
+            :single [
+                :variable "issuer" ;
+            ] ;
+        ] ;
+        :equals _:authorizationServer ;
+    ] ;
+.
+
+_:authorizationServerMetadataNamesTokenEndpointAndJwksUri
+    :testName "Authorization server metadata names token endpoint and JWKS URI" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataBody
+    ) ;
+    :assert [
+        :that [
+            :variable "body" ;
+        ] ;
+        :schema [ :constant """
+            {
+                "type": "object",
+                "required": [
+                    "token_endpoint",
+                    "jwks_uri"
+                ],
+                "properties": {
+                    "token_endpoint": {
+                        "type": "string"
+                    },
+                    "jwks_uri": {
+                        "type": "string"
+                    }
+                }
+            }
+        """ ] ;
+    ] ;
+.
+
+_:authorizationServerMetadataGrantTypesIncludeTokenExchange
+    :testName "Authorization server metadata grant types include token exchange" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataGrantTypes
+    ) ;
+    :assert [
+        :that [
+            :variable "grantTypes" ;
+        ] ;
+        :contains [ :constant "urn:ietf:params:oauth:grant-type:token-exchange" ] ;
+    ] ;
+.
+
+_:authorizationServerMetadataSubjectTokenTypesAreUris
+    :testName "Authorization server metadata subject token types are URIs" ;
+    :steps (
+        _:discoverAuthorizationServer
+        _:getAuthorizationServerMetadataSubjectTokenTypesWithoutUri
+    ) ;
+    :assert [
+        :that [
+            :count [
+                :variable "subjectTokenTypesWithoutUri" ;
+            ] ;
+        ] ;
+        :equals [ :constant 0 ] ;
+    ] ;
+.
+
+# Steps
+
+_:discoverAuthorizationServer
+    :stepName "Discover authorization server" ;
+    :request _:getStorageDescription ;
+    :extract (
+        [
+            :path "$.service[?@.type == 'AuthorizationServer'].serviceEndpoint" ;
+            :to "authorizationServer" ;
+        ]
+    ) ;
+.
+
+_:discoverTokenEndpoint
+    :stepName "Discover token endpoint" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.token_endpoint" ;
+            :to "tokenEndpoint" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataStatus
+    :stepName "Get authorization server metadata status" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:getSubjectTokenTypes
+    :stepName "Get subject token types" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.subject_token_types_supported" ;
+            :to "subjectTokenTypes" ;
+        ]
+    ) ;
+.
+
+_:getSubjectIdentifierTypes
+    :stepName "Get subject identifier types" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.subject_identifier_types_supported" ;
+            :to "subjectIdentifierTypes" ;
+        ]
+    ) ;
+.
+
+_:exchangeTokenWithoutSubjectTokenStatus
+    :stepName "Exchange token without subject token status" ;
+    :request _:exchangeTokenWithoutSubjectToken ;
+    :extract (
+        _:status
+    ) ;
+.
+
+_:exchangeTokenWithoutSubjectTokenContentType
+    :stepName "Exchange token without subject token Content-Type" ;
+    :request _:exchangeTokenWithoutSubjectToken ;
+    :extract (
+        _:contentType
+    ) ;
+.
+
+_:exchangeTokenWithoutSubjectTokenError
+    :stepName "Exchange token without subject token error" ;
+    :request _:exchangeTokenWithoutSubjectToken ;
+    :extract (
+        [
+            :path "$.error" ;
+            :to "error" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataIssuer
+    :stepName "Get authorization server metadata issuer" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.issuer" ;
+            :to "issuer" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataBody
+    :stepName "Get authorization server metadata body" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        _:body
+    ) ;
+.
+
+_:getAuthorizationServerMetadataGrantTypes
+    :stepName "Get authorization server metadata grant types" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.grant_types_supported[*]" ;
+            :to "grantTypes" ;
+        ]
+    ) ;
+.
+
+_:getAuthorizationServerMetadataSubjectTokenTypesWithoutUri
+    :stepName "Get authorization server metadata subject token types without URI" ;
+    :request _:getAuthorizationServerMetadata ;
+    :extract (
+        [
+            :path "$.subject_token_types_supported[?!search(@, '^[A-Za-z][A-Za-z0-9+.-]*:[^ \\t\\r\\n]+$')]" ;
+            :to "subjectTokenTypesWithoutUri" ;
+        ]
+    ) ;
+.
+
+# Requests
+
+_:getStorageDescription
+    :method "GET" ;
+    :uri _:storage ;
+.
+
+_:getAuthorizationServerMetadata
+    :method "GET" ;
+    :uri _:authorizationServerMetadata ;
+    :headers [
+        :key "Accept" ;
+        :value [ :constant "application/json" ] ;
+    ] ;
+.
+
+_:exchangeTokenWithoutSubjectToken
+    :method "POST" ;
+    :uri _:tokenEndpoint ;
+    :body [
+        :form (
+            [
+                :formKey "grant_type" ;
+                :formValue [ :constant "urn:ietf:params:oauth:grant-type:token-exchange" ] ;
+            ]
+            [
+                :formKey "resource" ;
+                :formValue _:storage ;
+            ]
+            [
+                :formKey "subject_token_type" ;
+                :formValue [ :constant "urn:ietf:params:oauth:token-type:jwt" ] ;
+            ]
+        ) ;
+    ] ;
+.
+
+# URIs
+
+_:storage
+    :variable "baseUri" ;
+.
+
+_:authorizationServer
+    :single [
+        :variable "authorizationServer" ;
+    ] ;
+.
+
+_:authorizationServerMetadata
+    :base _:authorizationServer ;
+    :relative [
+        :constant "/.well-known/lws-configuration" ;
+    ] ;
+.
+
+_:tokenEndpoint
+    :single [
+        :variable "tokenEndpoint" ;
+    ] ;
+.
+
+# Extractors
+
+_:status
+    a :StatusCodeExtractor ;
+    :to "status" ;
+.
+
+_:body
+    a :BodyExtractor ;
+    :to "body" ;
+.
+
+_:contentType
+    :header "Content-Type" ;
+    :to "contentType" ;
+.
+
+# Assertions
+
+_:200
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "200" ] ;
+.
+
+_:400
+    :that [
+        :variable "status" ;
+    ] ;
+    :equals [ :constant "400" ] ;
+.
+
+_:jsonContentType
+    :that [
+        :single [
+            :variable "contentType" ;
+        ] ;
+    ] ;
+    :matches [ :constant "(?i)^application/json\\s*(;|$)" ] ;
+.
