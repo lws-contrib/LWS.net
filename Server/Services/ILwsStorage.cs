@@ -1,6 +1,6 @@
 namespace Server.Services;
 
-public interface ILwsStorage
+internal interface ILwsStorage
 {
     Task<ContainerMetadata> GetRootAsync(CancellationToken ct);
 

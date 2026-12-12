@@ -2,7 +2,7 @@ namespace Server.Controllers;
 
 [ApiController]
 [Route("storage")]
-[Produces("application/cid")]
+[Produces(LwsConstants.CidMediaType)]
 public class Storage
 {
     [HttpGet(Name = RouteNames.Storage)]

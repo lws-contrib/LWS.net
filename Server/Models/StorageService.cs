@@ -1,6 +1,6 @@
 namespace Server.Models;
 
-public sealed record StorageService
+internal sealed record StorageService
 {
     public required string Type { get; init; }
 

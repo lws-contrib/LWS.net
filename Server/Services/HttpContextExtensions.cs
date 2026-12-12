@@ -1,6 +1,6 @@
 namespace Server.Services;
 
-public static class HttpContextExtensions
+internal static class HttpContextExtensions
 {
     private static readonly object metadataKey = new();
 

@@ -1,6 +1,6 @@
 namespace Server.Services;
 
-public enum JsonPatchError
+internal enum JsonPatchError
 {
     /// <summary>The patch document is malformed (400).</summary>
     Invalid,

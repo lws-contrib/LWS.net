@@ -1,3 +1,3 @@
 namespace Server.Models;
 
-public sealed record ContainerMetadata : ResourceMetadata;
+internal sealed record ContainerMetadata : ResourceMetadata;

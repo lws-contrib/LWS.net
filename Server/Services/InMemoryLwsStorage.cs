@@ -4,7 +4,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace Server.Services;
 
-public class InMemoryLwsStorage : ILwsStorage
+internal sealed class InMemoryLwsStorage : ILwsStorage
 {
     private readonly ConcurrentDictionary<Guid, ContainerMetadata> containers = [];
     private readonly ConcurrentDictionary<Guid, DataResourceMetadata> dataResources = [];

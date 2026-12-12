@@ -2,7 +2,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace Server.Models;
 
-public abstract record ResourceMetadata
+internal abstract record ResourceMetadata
 {
     public required Guid Id { get; init; }
 

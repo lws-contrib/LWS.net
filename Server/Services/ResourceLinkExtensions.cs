@@ -1,6 +1,6 @@
 namespace Server.Services;
 
-public static class ResourceLinkExtensions
+internal static class ResourceLinkExtensions
 {
     extension(LinkGenerator links)
     {

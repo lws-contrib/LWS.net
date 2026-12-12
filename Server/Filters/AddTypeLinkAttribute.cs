@@ -10,6 +10,6 @@ internal class AddTypeLinkAttribute : ActionFilterAttribute
 
         var type = http.Metadata is DataResourceMetadata ? "DataResource" : "Container";
 
-        http.Response.Headers.Append(HeaderNames.Link, $"<https://www.w3.org/ns/lws#{type}>; rel=\"type\"");
+        http.Response.Headers.Append(HeaderNames.Link, $"<{LwsConstants.Namespace}{type}>; rel=\"type\"");
     }
 }

@@ -4,7 +4,7 @@ namespace Server.Filters;
 
 internal class SetContainerResultAttribute : TypeFilterAttribute<Filter>
 {
-    internal const string MediaType = "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"";
+    internal const string MediaType = $"application/ld+json; profile=\"{LwsConstants.ContextUri}\"";
 
     internal class Filter(ILwsStorage storage, LinkGenerator links) : IAsyncActionFilter
     {

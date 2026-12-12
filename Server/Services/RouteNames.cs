@@ -1,6 +1,6 @@
 namespace Server.Services;
 
-public static class RouteNames
+internal static class RouteNames
 {
     public const string Root = "root";
     public const string Container = "container";

@@ -4,8 +4,8 @@ namespace Server.Filters;
 
 internal class SetLinksetResultAttribute : TypeFilterAttribute<Filter>
 {
-    private static readonly Uri ContainerType = new("https://www.w3.org/ns/lws#Container");
-    private static readonly Uri DataResourceType = new("https://www.w3.org/ns/lws#DataResource");
+    private static readonly Uri ContainerType = new($"{LwsConstants.Namespace}Container");
+    private static readonly Uri DataResourceType = new($"{LwsConstants.Namespace}DataResource");
 
     internal class Filter(ILwsStorage storage, LinkGenerator links) : IAsyncActionFilter
     {

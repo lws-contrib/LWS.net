@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Server.Models;
 
-public sealed record ContainedResource
+internal sealed record ContainedResource
 {
     public required Uri Id { get; init; }
 

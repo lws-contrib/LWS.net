@@ -2,7 +2,7 @@ namespace Server.Controllers;
 
 [ApiController]
 [Route("linkset/{id:guid}")]
-[Produces("application/linkset+json")]
+[Produces(LwsConstants.LinksetMediaType)]
 public class Linkset
 {
     [HttpGet(Name = RouteNames.Linkset)]
