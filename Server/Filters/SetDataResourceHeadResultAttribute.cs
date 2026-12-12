@@ -1,12 +1,12 @@
 namespace Server.Filters;
 
-internal class SetHeadResultFromMetadataAttribute : ActionFilterAttribute
+internal class SetDataResourceHeadResultAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
         var metadata = (DataResourceMetadata)context.HttpContext.Metadata!;
 
-        context.Result = SetActionResultFromContextAttribute.Describe(new MetadataOnlyStream(metadata.Size), metadata);
+        context.Result = DataResourceResults.Describe(new MetadataOnlyStream(metadata.Size), metadata);
     }
 
     private sealed class MetadataOnlyStream(long length) : Stream

@@ -17,7 +17,7 @@ public class DataResource
     [Respond304IfNotModified(Order = 7)]
     [ClearPreconditionHeaders(Order = 8)]
     [PopulateContent(Order = 9)]
-    [SetActionResultFromContext(Order = 10)]
+    [SetDataResourceResult(Order = 10)]
     public void Get(Guid id) { }
 
     [HttpHead]
@@ -30,7 +30,7 @@ public class DataResource
     [AddLinksetLink(Order = 6)]
     [Respond304IfNotModified(Order = 7)]
     [ClearPreconditionHeaders(Order = 8)]
-    [SetHeadResultFromMetadata(Order = 9)]
+    [SetDataResourceHeadResult(Order = 9)]
     public void Head(Guid id) { }
 
     [HttpDelete]
