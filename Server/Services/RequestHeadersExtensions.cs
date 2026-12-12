@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http.Headers;
 using Microsoft.Net.Http.Headers;
 
-namespace Server.Filters;
+namespace Server.Services;
 
 internal static class RequestHeadersExtensions
 {

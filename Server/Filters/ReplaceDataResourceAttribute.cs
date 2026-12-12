@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using static Server.Filters.ReplaceDataResourceAttribute;
 
 namespace Server.Filters;
@@ -15,7 +16,7 @@ internal class ReplaceDataResourceAttribute : TypeFilterAttribute<Filter>
 
             await storage.ReplaceDataResourceAsync(
                 metadata.Id,
-                request.ContentType ?? "application/octet-stream",
+                request.ContentType ?? MediaTypeNames.Application.Octet,
                 request.Body,
                 http.RequestAborted);
 
