@@ -10,7 +10,7 @@ internal sealed class InMemoryLwsStorage : ILwsStorage
     private readonly ConcurrentDictionary<Guid, DataResourceMetadata> dataResources = [];
     private readonly ConcurrentDictionary<Guid, byte[]> contents = [];
 
-    private readonly object gate = new();
+    private readonly Lock gate = new();
 
     private long version;
 
