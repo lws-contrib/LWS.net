@@ -2,7 +2,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace Server.Filters;
 
-internal class Respond412Attribute : ActionFilterAttribute
+internal class Respond412IfPreconditionFailedAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
