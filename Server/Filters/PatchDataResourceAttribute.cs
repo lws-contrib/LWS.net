@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Json.Patch;
 using static Server.Filters.PatchDataResourceAttribute;
 
 namespace Server.Filters;
@@ -14,7 +15,7 @@ internal class PatchDataResourceAttribute : TypeFilterAttribute<Filter>
             var http = action.HttpContext;
             var metadata = (DataResourceMetadata)http.Metadata!;
 
-            var patch = (Json.Patch.JsonPatch)action.ActionArguments["patch"]!;
+            var patch = (JsonPatch)action.ActionArguments["patch"]!;
 
             try
             {

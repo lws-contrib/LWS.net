@@ -11,8 +11,7 @@ internal class AddStorageLinkAttribute : TypeFilterAttribute<Filter>
         {
             var http = context.HttpContext;
 
-            var storage = links.GetUriByName(http, RouteNames.Storage, null)
-                ?? throw new InvalidOperationException($"No route named {RouteNames.Storage}");
+            var storage = links.GetStorageUri(http);
 
             http.Response.Headers.Append(HeaderNames.Link, $"<{storage}>; rel=\"{LwsConstants.Namespace}storage\"");
         }

@@ -10,16 +10,10 @@ internal class SetStorageDescriptionResultAttribute : TypeFilterAttribute<Filter
         {
             var http = context.HttpContext;
 
-            var storage = links.GetUriByName(http, RouteNames.Storage, null)
-                ?? throw new InvalidOperationException($"No route named {RouteNames.Storage}");
-
-            var root = links.GetUriByName(http, RouteNames.Root, null)
-                ?? throw new InvalidOperationException($"No route named {RouteNames.Root}");
-
             var description = new StorageDescription
             {
-                Id = new(storage),
-                Service = [new() { Type = "StorageRoot", ServiceEndpoint = new(root) }]
+                Id = new(links.GetStorageUri(http)),
+                Service = [new() { Type = "StorageRoot", ServiceEndpoint = new(links.GetRootUri(http)) }]
             };
 
             context.Result = new ObjectResult(description);
