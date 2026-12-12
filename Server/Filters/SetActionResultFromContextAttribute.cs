@@ -9,7 +9,6 @@ internal class SetActionResultFromContextAttribute : ActionFilterAttribute
         context.Result = Describe(http.Content!, (DataResourceMetadata)http.Metadata!);
     }
 
-    // FileStreamResult supports range requests & conditional requests, and skips the body for HEAD.
     internal static FileStreamResult Describe(Stream content, DataResourceMetadata metadata) =>
         new(content, metadata.ContentType)
         {
