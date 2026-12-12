@@ -3,7 +3,7 @@ using Json.Patch;
 
 namespace Server.Services;
 
-internal static class JsonPatchRequest
+internal static class JsonPatchApplier
 {
     public const string MediaType = "application/json-patch+json";
 

@@ -48,7 +48,7 @@ public class DataResource
     public void Put(Guid id) { }
 
     [HttpPatch]
-    [Consumes(JsonPatchRequest.MediaType)]
+    [Consumes(JsonPatchApplier.MediaType)]
     [PopulateDataResource(Order = 0)]
     [Respond404IfNoResource(Order = 1)]
     [Respond412IfPreconditionFailed(Order = 2)]

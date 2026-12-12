@@ -10,7 +10,14 @@ internal class PopulateContentAttribute : TypeFilterAttribute<Filter>
         {
             var http = action.HttpContext;
 
-            http.Content = await storage.GetContentAsync(http.Metadata!.Id, http.RequestAborted);
+            var content = await storage.GetContentAsync(http.Metadata!.Id, http.RequestAborted);
+
+            if (content is not null)
+            {
+                http.Response.RegisterForDispose(content);
+            }
+
+            http.Content = content;
 
             await next.Invoke();
         }
