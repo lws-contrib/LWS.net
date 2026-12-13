@@ -83,19 +83,24 @@ _:createContainer
 .
 
 _:createDataResource
+    a :CreateResource ;
     :stepName "Create data resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "not a container" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "notAContainerLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "not a container" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "notAContainerLocation" ;
+    ] ;
 .
 
 _:createResourceBeneathDataResourceStatus
@@ -118,20 +123,23 @@ _:createResourceBeneathDataResourceAllow
 .
 
 _:getContainerItemEntries
+    a :ReadContainer ;
     :stepName "Get container item entries" ;
-    :request _:getContainer ;
-    :extract (
-        _:itemEntries
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemEntries" ;
+    ] ;
 .
 
 # Requests
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
-.
 
 _:createResourceBeneathDataResource
     :method "POST" ;
@@ -171,11 +179,6 @@ _:linkTypeContainer
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
-
 _:contentTypeTextPlain
     :key "Content-Type" ;
     :value [ :constant "text/plain" ] ;
@@ -196,11 +199,6 @@ _:containerLocation
 _:upLinks
     :link "up" ;
     :to "upLinks" ;
-.
-
-_:itemEntries
-    :path "$.items[*]" ;
-    :to "itemEntries" ;
 .
 
 # Assertions

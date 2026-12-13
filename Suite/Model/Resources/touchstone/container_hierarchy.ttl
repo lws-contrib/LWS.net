@@ -174,49 +174,50 @@ _:createContainer
 .
 
 _:createOuterContainer
+    a :CreateContainer ;
     :stepName "Create outer container" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:linkTypeContainer ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "outerLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "as" ;
+        :value "outerLocation" ;
+    ] ;
 .
 
 _:createInnerContainer
+    a :CreateContainer ;
     :stepName "Create inner container" ;
-    :request [
-        :method "POST" ;
-        :uri _:outer ;
-        :headers _:linkTypeContainer ;
+    :argument [
+        :parameterName "in" ;
+        :value _:outer ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "innerLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "as" ;
+        :value "innerLocation" ;
+    ] ;
 .
 
 _:createLeafResource
+    a :CreateResource ;
     :stepName "Create leaf resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:inner ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "two containers deep" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:inner ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "leafLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "two containers deep" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "leafLocation" ;
+    ] ;
 .
 
 _:headLeafUpLinks
@@ -228,11 +229,20 @@ _:headLeafUpLinks
 .
 
 _:getInnerContainerItemIds
+    a :ReadContainer ;
     :stepName "Get inner container item ids" ;
-    :request _:getInnerContainer ;
-    :extract (
-        _:itemIds
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:inner ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemIds" ;
+    ] ;
 .
 
 _:getInnerContainerUpLinks
@@ -244,11 +254,20 @@ _:getInnerContainerUpLinks
 .
 
 _:getOuterContainerItemIds
+    a :ReadContainer ;
     :stepName "Get outer container item ids" ;
-    :request _:getOuterContainer ;
-    :extract (
-        _:itemIds
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:outer ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemIds" ;
+    ] ;
 .
 
 _:getOuterContainerUpLinks
@@ -260,20 +279,23 @@ _:getOuterContainerUpLinks
 .
 
 _:getContainerItemIds
+    a :ReadContainer ;
     :stepName "Get container item ids" ;
-    :request _:getContainer ;
-    :extract (
-        _:itemIds
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemIds" ;
+    ] ;
 .
 
 # Requests
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
-.
 
 _:headLeaf
     :method "HEAD" ;
@@ -348,21 +370,11 @@ _:acceptLwsProfile
     :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
-_:contentTypeTextPlain
-    :key "Content-Type" ;
-    :value [ :constant "text/plain" ] ;
-.
-
 # Extractors
 
 _:containerLocation
     :header "Location" ;
     :to "containerLocation" ;
-.
-
-_:itemIds
-    :path "$.items[*].id" ;
-    :to "itemIds" ;
 .
 
 _:upLinks

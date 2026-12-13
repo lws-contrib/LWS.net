@@ -151,67 +151,113 @@ _:createTextResource
 .
 
 _:createDigitsResource
+    a :CreateResource ;
     :stepName "Create digits resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "0123456789" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "digitsResourceLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "0123456789" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "digitsResourceLocation" ;
+    ] ;
 .
 
 _:getContainerItemEntries
+    a :ReadContainer ;
     :stepName "Get container item entries" ;
-    :request _:getContainer ;
-    :extract (
-        _:itemEntries
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemEntries" ;
+    ] ;
 .
 
 _:getContainerTextPlainRepresentationFormats
+    a :ReadContainer ;
     :stepName "Get container text/plain representation formats" ;
-    :request _:getContainer ;
-    :extract (
-        _:textPlainRepresentationFormats
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].representations[?search(@.format, '^text/plain')].format" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "textPlainRepresentationFormats" ;
+    ] ;
 .
 
 _:createCsvResource
+    a :CreateResource ;
     :stepName "Create CSV resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextCsv ;
-        :body [ :constant "a,b\n1,2\n" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "csvResourceLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/csv" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "a,b\n1,2\n" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "csvResourceLocation" ;
+    ] ;
 .
 
 _:getContainerRepresentations
+    a :ReadContainer ;
     :stepName "Get container representations" ;
-    :request _:getContainer ;
-    :extract (
-        _:representations
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].representations" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "representations" ;
+    ] ;
 .
 
 _:getContainerTextCsvRepresentationFormats
+    a :ReadContainer ;
     :stepName "Get container text/csv representation formats" ;
-    :request _:getContainer ;
-    :extract (
-        _:textCsvRepresentationFormats
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].representations[?search(@.format, '^text/csv')].format" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "textCsvRepresentationFormats" ;
+    ] ;
 .
 
 _:getCsvResourceETag
@@ -234,28 +280,40 @@ _:replaceCsvResourceWithTextStatus
 .
 
 _:getContainerTextPlainTenByteRepresentationSizes
+    a :ReadContainer ;
     :stepName "Get container text/plain ten-byte representation sizes" ;
-    :request _:getContainer ;
-    :extract (
-        _:textPlainTenByteRepresentationSizes
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].representations[?search(@.format, '^text/plain') && @.size == 10].size" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "textPlainTenByteRepresentationSizes" ;
+    ] ;
 .
 
 _:getContainerItemModified
+    a :ReadContainer ;
     :stepName "Get container item modified" ;
-    :request _:getContainer ;
-    :extract (
-        _:itemModified
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].modified" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemModified" ;
+    ] ;
 .
 
 # Requests
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
-.
 
 _:getCsvResource
     :method "GET" ;
@@ -310,19 +368,9 @@ _:linkTypeContainer
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
-
 _:contentTypeTextPlain
     :key "Content-Type" ;
     :value [ :constant "text/plain" ] ;
-.
-
-_:contentTypeTextCsv
-    :key "Content-Type" ;
-    :value [ :constant "text/csv" ] ;
 .
 
 # Extractors
@@ -345,36 +393,6 @@ _:linksetLinks
 _:upLinks
     :link "up" ;
     :to "upLinks" ;
-.
-
-_:itemEntries
-    :path "$.items[*]" ;
-    :to "itemEntries" ;
-.
-
-_:textPlainRepresentationFormats
-    :path "$.items[*].representations[?search(@.format, '^text/plain')].format" ;
-    :to "textPlainRepresentationFormats" ;
-.
-
-_:representations
-    :path "$.items[*].representations" ;
-    :to "representations" ;
-.
-
-_:textCsvRepresentationFormats
-    :path "$.items[*].representations[?search(@.format, '^text/csv')].format" ;
-    :to "textCsvRepresentationFormats" ;
-.
-
-_:textPlainTenByteRepresentationSizes
-    :path "$.items[*].representations[?search(@.format, '^text/plain') && @.size == 10].size" ;
-    :to "textPlainTenByteRepresentationSizes" ;
-.
-
-_:itemModified
-    :path "$.items[*].modified" ;
-    :to "itemModified" ;
 .
 
 # Assertions

@@ -128,19 +128,24 @@ _:createContainer
 .
 
 _:createDigitsResource
+    a :CreateResource ;
     :stepName "Create digits resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "0123456789" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "digitsResourceLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "0123456789" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "digitsResourceLocation" ;
+    ] ;
 .
 
 _:getDigitsResourceBeyondEndStatus
@@ -252,11 +257,6 @@ _:digitsResource
 _:linkTypeContainer
     :key "Link" ;
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
-.
-
-_:contentTypeTextPlain
-    :key "Content-Type" ;
-    :value [ :constant "text/plain" ] ;
 .
 
 # Extractors

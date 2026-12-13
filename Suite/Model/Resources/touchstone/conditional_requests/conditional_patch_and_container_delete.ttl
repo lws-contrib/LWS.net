@@ -121,19 +121,24 @@ _:getContainerStatus
 .
 
 _:createJsonResource
+    a :CreateResource ;
     :stepName "Create JSON resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeJson ;
-        :body [ :constant "{\"title\":\"first\",\"keep\":true,\"drop\":\"gone\",\"tags\":[\"a\",\"b\"]}" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "jsonResourceLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "{\"title\":\"first\",\"keep\":true,\"drop\":\"gone\",\"tags\":[\"a\",\"b\"]}" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "jsonResourceLocation" ;
+    ] ;
 .
 
 _:getJsonResourceETag

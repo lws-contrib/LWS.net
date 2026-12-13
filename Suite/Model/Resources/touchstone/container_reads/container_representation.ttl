@@ -161,19 +161,24 @@ _:createTextResource
 .
 
 _:createSecondTextResource
+    a :CreateResource ;
     :stepName "Create second text resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "secondTextResourceLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "secondTextResourceLocation" ;
+    ] ;
 .
 
 _:createNestedContainer
@@ -191,58 +196,91 @@ _:createNestedContainer
 .
 
 _:getContainerItems
+    a :ReadContainer ;
     :stepName "Get container items" ;
-    :request _:getContainer ;
-    :extract (
-        _:items
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "items" ;
+    ] ;
 .
 
 _:getContainerId
+    a :ReadContainer ;
     :stepName "Get container id" ;
-    :request _:getContainer ;
-    :extract (
-        _:id
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "id" ;
+    ] ;
 .
 
 _:getContainerTotalItems
+    a :ReadContainer ;
     :stepName "Get container total items" ;
-    :request _:getContainer ;
-    :extract (
-        _:totalItems
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.totalItems" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "totalItems" ;
+    ] ;
 .
 
 _:getContainerType
+    a :ReadContainer ;
     :stepName "Get container type" ;
-    :request _:getContainer ;
-    :extract (
-        _:type
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "type" ;
+    ] ;
 .
 
 _:getStorageRootType
+    a :ReadContainer ;
     :stepName "Get storage root type" ;
-    :request _:getStorageRoot ;
-    :extract (
-        _:type
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storageRoot ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "type" ;
+    ] ;
 .
 
 # Requests
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
-.
-
-_:getStorageRoot
-    :method "GET" ;
-    :uri _:storageRoot ;
-    :headers _:acceptLwsProfile ;
-.
 
 # URIs
 
@@ -268,11 +306,6 @@ _:linkTypeContainer
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
-
 _:contentTypeTextPlain
     :key "Content-Type" ;
     :value [ :constant "text/plain" ] ;
@@ -288,26 +321,6 @@ _:status
 _:containerLocation
     :header "Location" ;
     :to "containerLocation" ;
-.
-
-_:type
-    :path "$.type" ;
-    :to "type" ;
-.
-
-_:items
-    :path "$.items" ;
-    :to "items" ;
-.
-
-_:id
-    :path "$.id" ;
-    :to "id" ;
-.
-
-_:totalItems
-    :path "$.totalItems" ;
-    :to "totalItems" ;
 .
 
 _:typeLinks

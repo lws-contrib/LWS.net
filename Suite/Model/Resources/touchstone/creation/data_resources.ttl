@@ -164,14 +164,24 @@ _:getTextResourceBody
 .
 
 _:createFirstSameBytesResource
+    a :CreateResource ;
     :stepName "Create first same-bytes resource" ;
-    :request _:createSameBytesResource ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "firstSameBytesLocation" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "same bytes" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "firstSameBytesLocation" ;
+    ] ;
 .
 
 _:createSecondSameBytesResource

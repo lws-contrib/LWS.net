@@ -104,20 +104,23 @@ _:createNestedContainer
 .
 
 _:getContainerItems
+    a :ReadContainer ;
     :stepName "Get container items" ;
-    :request _:getContainer ;
-    :extract (
-        _:items
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "items" ;
+    ] ;
 .
 
 # Requests
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
-.
 
 # URIs
 
@@ -143,11 +146,6 @@ _:linkTypeContainer
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
-
 # Extractors
 
 _:status
@@ -158,11 +156,6 @@ _:status
 _:containerLocation
     :header "Location" ;
     :to "containerLocation" ;
-.
-
-_:items
-    :path "$.items" ;
-    :to "items" ;
 .
 
 _:typeLinks
