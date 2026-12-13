@@ -281,11 +281,20 @@ _:getLinksetETag
 .
 
 _:patchLinksetForgedUpStatus
+    a :PatchResource ;
     :stepName "Patch linkset forged up status" ;
-    :request _:patchLinksetForgedUp ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"add\",\"path\":\"/linkset/0/up\",\"value\":[{\"href\":\"https://linkset.invalid/forged-parent/\"}]}]" ;
+    ] ;
 .
 
 _:getTextResourceUpLinks
@@ -297,11 +306,20 @@ _:getTextResourceUpLinks
 .
 
 _:patchLinksetReplaceArrayStatus
+    a :PatchResource ;
     :stepName "Patch linkset replace array status" ;
-    :request _:patchLinksetReplaceArray ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"replace\",\"path\":\"/linkset\",\"value\":\"not a linkset\"}]" ;
+    ] ;
 .
 
 _:patchLinksetLicenseIfMatchStatus
@@ -348,20 +366,6 @@ _:getLinkset
     :method "GET" ;
     :uri _:linkset ;
     :headers _:acceptLinksetJson ;
-.
-
-_:patchLinksetForgedUp
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/up\",\"value\":[{\"href\":\"https://linkset.invalid/forged-parent/\"}]}]" ] ;
-.
-
-_:patchLinksetReplaceArray
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/linkset\",\"value\":\"not a linkset\"}]" ] ;
 .
 
 _:getTextResource
@@ -416,11 +420,6 @@ _:acceptLinksetJson
 _:contentTypeTextPlain
     :key "Content-Type" ;
     :value [ :constant "text/plain" ] ;
-.
-
-_:contentTypeJsonPatch
-    :key "Content-Type" ;
-    :value [ :constant "application/json-patch+json" ] ;
 .
 
 # Extractors

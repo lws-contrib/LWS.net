@@ -289,11 +289,20 @@ _:patchJsonResourceIfMatchStatus
 .
 
 _:patchJsonResourceFailingTestStatus
+    a :PatchResource ;
     :stepName "Patch JSON resource failing test status" ;
-    :request _:patchJsonResourceFailingTest ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:jsonResource ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"second\"},{\"op\":\"test\",\"path\":\"/keep\",\"value\":false}]" ;
+    ] ;
 .
 
 _:getJsonResourceTitle
@@ -352,13 +361,6 @@ _:getJsonResource
     :headers _:acceptJson ;
 .
 
-_:patchJsonResourceFailingTest
-    :method "PATCH" ;
-    :uri _:jsonResource ;
-    :headers _:contentTypeJsonPatch ;
-    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"second\"},{\"op\":\"test\",\"path\":\"/keep\",\"value\":false}]" ] ;
-.
-
 # URIs
 
 _:storageRoot
@@ -397,17 +399,7 @@ _:acceptJson
     :value [ :constant "application/json" ] ;
 .
 
-_:contentTypeJsonPatch
-    :key "Content-Type" ;
-    :value [ :constant "application/json-patch+json" ] ;
-.
-
 # Extractors
-
-_:status
-    a :StatusCodeExtractor ;
-    :to "status" ;
-.
 
 _:containerLocation
     :header "Location" ;
