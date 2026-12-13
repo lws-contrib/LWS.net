@@ -163,16 +163,21 @@ _:createContainer
 .
 
 _:createTextResource
+    a :CreateResource ;
     :stepName "Create text resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
+    ], [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ], [
+        :parameterName "body" ;
+        :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
+    ], [
+        :parameterName "as" ;
+        :value "textResourceLocation" ;
     ] ;
-    :extract (
-        _:textResourceLocation
-    ) ;
 .
 
 _:getTextResourceLinksetLinks
@@ -208,11 +213,21 @@ _:putTextResourceReplacingContentWithLinkHeader
 .
 
 _:createJsonResource
+    a :CreateResource ;
     :stepName "Create JSON resource" ;
-    :request _:postJsonResource ;
-    :extract (
-        _:jsonResourceLocation
-    ) ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
+    ], [
+        :parameterName "contentType" ;
+        :value "application/json" ;
+    ], [
+        :parameterName "body" ;
+        :value "{\"a\":1}" ;
+    ], [
+        :parameterName "as" ;
+        :value "jsonResourceLocation" ;
+    ] ;
 .
 
 _:putTextResourceReplacingContent
@@ -282,13 +297,6 @@ _:putTextResourceReplaceContentWithLinkHeader
     :headers _:contentTypeTextPlain ;
     :headers _:linkDescribedBy ;
     :body [ :constant "new content" ] ;
-.
-
-_:postJsonResource
-    :method "POST" ;
-    :uri _:container ;
-    :headers _:contentTypeApplicationJson ;
-    :body [ :constant "{\"a\":1}" ] ;
 .
 
 _:getJsonResource
@@ -405,11 +413,6 @@ _:ifMatchBogus
 
 # Extractors
 
-_:textResourceLocation
-    :header "Location" ;
-    :to "textResourceLocation" ;
-.
-
 _:status
     a :StatusCodeExtractor ;
     :to "status" ;
@@ -428,11 +431,6 @@ _:etag
 _:body
     a :BodyExtractor ;
     :to "body" ;
-.
-
-_:jsonResourceLocation
-    :header "Location" ;
-    :to "jsonResourceLocation" ;
 .
 
 # Assertions

@@ -150,16 +150,21 @@ _:createContainer
 .
 
 _:createTextResource
+    a :CreateResource ;
     :stepName "Create text resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "milk\neggs\nbread\nbutter\napples\norange juice\n" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
+    ], [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ], [
+        :parameterName "body" ;
+        :value "milk\neggs\nbread\nbutter\napples\norange juice\n" ;
+    ], [
+        :parameterName "as" ;
+        :value "textResourceLocation" ;
     ] ;
-    :extract (
-        _:textResourceLocation
-    ) ;
 .
 
 _:getTextResourceContentType
@@ -179,16 +184,21 @@ _:getTextResourceTypeLinks
 .
 
 _:createDigitsResource
+    a :CreateResource ;
     :stepName "Create digits resource" ;
-    :request [
-        :method "POST" ;
-        :uri _:container ;
-        :headers _:contentTypeTextPlain ;
-        :body [ :constant "0123456789" ] ;
+    :argument [
+        :parameterName "in" ;
+        :value _:container ;
+    ], [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ], [
+        :parameterName "body" ;
+        :value "0123456789" ;
+    ], [
+        :parameterName "as" ;
+        :value "digitsResourceLocation" ;
     ] ;
-    :extract (
-        _:digitsResourceLocation
-    ) ;
 .
 
 _:getDigitsResourceFirstFourBytesStatus
@@ -307,11 +317,6 @@ _:digitsResource
 
 # Headers
 
-_:contentTypeTextPlain
-    :key "Content-Type" ;
-    :value [ :constant "text/plain" ] ;
-.
-
 _:acceptLwsProfile
     :key "Accept" ;
     :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
@@ -323,11 +328,6 @@ _:rangeFirstFourBytes
 .
 
 # Extractors
-
-_:textResourceLocation
-    :header "Location" ;
-    :to "textResourceLocation" ;
-.
 
 _:status
     a :StatusCodeExtractor ;
@@ -352,11 +352,6 @@ _:body
 _:typeLinks
     :link "type" ;
     :to "typeLinks" ;
-.
-
-_:digitsResourceLocation
-    :header "Location" ;
-    :to "digitsResourceLocation" ;
 .
 
 _:contentRange
