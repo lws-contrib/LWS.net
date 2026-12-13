@@ -73,25 +73,37 @@ _:getStorageDescriptionBody
 .
 
 _:getStorageDescriptionCapabilitiesWithoutType
+    a :ReadStorageDescription ;
     :stepName "Get storage description capabilities without type" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$.capability[?!@.type]" ;
-            :to "capabilitiesWithoutType" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.capability[?!@.type]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "capabilitiesWithoutType" ;
+    ] ;
 .
 
 _:getStorageDescriptionCapabilitiesWithoutUriId
+    a :ReadStorageDescription ;
     :stepName "Get storage description capabilities without URI id" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$.capability[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
-            :to "capabilitiesWithoutUriId" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.capability[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "capabilitiesWithoutUriId" ;
+    ] ;
 .
 
 # Requests

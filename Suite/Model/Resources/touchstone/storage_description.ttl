@@ -174,66 +174,105 @@ _:getStorageDescriptionAsCidContentType
 .
 
 _:getStorageDescriptionFirstContext
+    a :ReadStorageDescription ;
     :stepName "Get storage description first context" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$['@context'][0]" ;
-            :to "context" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$['@context'][0]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "context" ;
+    ] ;
 .
 
 _:getStorageDescriptionSecondContext
+    a :ReadStorageDescription ;
     :stepName "Get storage description second context" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$['@context'][1]" ;
-            :to "context" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$['@context'][1]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "context" ;
+    ] ;
 .
 
 _:getStorageDescriptionAsCidType
+    a :ReadStorageDescription ;
     :stepName "Get storage description as CID type" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        _:type
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "type" ;
+    ] ;
 .
 
 _:getStorageDescriptionContext
+    a :ReadStorageDescription ;
     :stepName "Get storage description context" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$['@context']" ;
-            :to "context" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$['@context']" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "context" ;
+    ] ;
 .
 
 _:getStorageDescriptionService
+    a :ReadStorageDescription ;
     :stepName "Get storage description service" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$.service" ;
-            :to "service" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.service" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "service" ;
+    ] ;
 .
 
 _:getStorageDescriptionServicesWithoutUriId
+    a :ReadStorageDescription ;
     :stepName "Get storage description services without URI id" ;
-    :request _:getStorageDescriptionAsCid ;
-    :extract (
-        [
-            :path "$.service[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
-            :to "servicesWithoutUriId" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storage ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.service[?@.id && !search(@.id, '^[A-Za-z][A-Za-z0-9+.-]*:')]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "servicesWithoutUriId" ;
+    ] ;
 .
 
 # Requests
@@ -268,11 +307,6 @@ _:status
 _:contentType
     :header "Content-Type" ;
     :to "contentType" ;
-.
-
-_:type
-    :path "$.type" ;
-    :to "type" ;
 .
 
 # Assertions
