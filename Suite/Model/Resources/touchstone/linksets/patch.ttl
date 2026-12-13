@@ -224,11 +224,24 @@ _:getLinksetStatus
 .
 
 _:patchLinksetStaleIfMatchStatus
+    a :PatchResourceIfMatch ;
     :stepName "Patch linkset stale If-Match status" ;
-    :request _:patchLinksetStaleIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :constant "\"touchstone-stale-etag\"" ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ;
+    ] ;
 .
 
 _:getLinksetContentType
@@ -283,11 +296,24 @@ _:patchLinksetReplaceArrayStatus
 .
 
 _:patchLinksetLicenseIfMatchStatus
+    a :PatchResourceIfMatch ;
     :stepName "Patch linkset license If-Match status" ;
-    :request _:patchLinksetLicenseIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ;
+    ] ;
 .
 
 _:getLinksetLicenseHrefs
@@ -306,17 +332,6 @@ _:getLinkset
     :headers _:acceptLinksetJson ;
 .
 
-_:patchLinksetStaleIfMatch
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :headers [
-        :key "If-Match" ;
-        :value [ :constant "\"touchstone-stale-etag\"" ] ;
-    ] ;
-    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ] ;
-.
-
 _:patchLinksetForgedUp
     :method "PATCH" ;
     :uri _:linkset ;
@@ -329,21 +344,6 @@ _:patchLinksetReplaceArray
     :uri _:linkset ;
     :headers _:contentTypeJsonPatch ;
     :body [ :constant "[{\"op\":\"replace\",\"path\":\"/linkset\",\"value\":\"not a linkset\"}]" ] ;
-.
-
-_:patchLinksetLicenseIfMatch
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/license\",\"value\":[{\"href\":\"https://creativecommons.org/licenses/by/4.0/\"}]}]" ] ;
 .
 
 _:getTextResource

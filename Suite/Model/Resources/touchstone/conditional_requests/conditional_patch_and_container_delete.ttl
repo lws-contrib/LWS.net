@@ -161,19 +161,45 @@ _:getJsonResourceTitle
 .
 
 _:conditionalPutJsonResourceIfMatchChangedTitleStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put JSON resource If-Match changed title status" ;
-    :request _:conditionalPutJsonResourceIfMatchChangedTitle ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:jsonResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "{\"title\":\"changed\"}" ;
+    ] ;
 .
 
 _:patchJsonResourceStaleIfMatchStatus
+    a :PatchResourceIfMatch ;
     :stepName "Patch JSON resource stale If-Match status" ;
-    :request _:patchJsonResourceStaleIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:jsonResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"patched\"}]" ;
+    ] ;
 .
 
 _:getJsonResourceStatus
@@ -211,36 +237,6 @@ _:getJsonResource
     :method "GET" ;
     :uri _:jsonResource ;
     :headers _:acceptJson ;
-.
-
-_:conditionalPutJsonResourceIfMatchChangedTitle
-    :method "PUT" ;
-    :uri _:jsonResource ;
-    :headers _:contentTypeJson ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "{\"title\":\"changed\"}" ] ;
-.
-
-_:patchJsonResourceStaleIfMatch
-    :method "PATCH" ;
-    :uri _:jsonResource ;
-    :headers _:contentTypeJsonPatch ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"patched\"}]" ] ;
 .
 
 # URIs
@@ -281,19 +277,9 @@ _:acceptLwsProfile
     :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
-_:contentTypeJson
-    :key "Content-Type" ;
-    :value [ :constant "application/json" ] ;
-.
-
 _:acceptJson
     :key "Accept" ;
     :value [ :constant "application/json" ] ;
-.
-
-_:contentTypeJsonPatch
-    :key "Content-Type" ;
-    :value [ :constant "application/json-patch+json" ] ;
 .
 
 # Extractors

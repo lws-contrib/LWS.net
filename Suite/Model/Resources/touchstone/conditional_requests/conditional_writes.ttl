@@ -183,27 +183,66 @@ _:getTextResourceETag
 .
 
 _:conditionalPutTextResourceIfMatchStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put text resource If-Match status" ;
-    :request _:conditionalPutTextResourceIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "second content" ;
+    ] ;
 .
 
 _:conditionalPutTextResourceStaleIfMatchStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put text resource stale If-Match status" ;
-    :request _:conditionalPutTextResourceStaleIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "third content, must not land" ;
+    ] ;
 .
 
 _:conditionalPutTextResourceIfMatchChangedContentStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put text resource If-Match changed content status" ;
-    :request _:conditionalPutTextResourceIfMatchChangedContent ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "changed content" ;
+    ] ;
 .
 
 _:conditionalDeleteTextResourceStaleIfMatchStatus
@@ -228,51 +267,6 @@ _:conditionalDeleteTextResourceStaleIfMatchStatus
 _:getTextResource
     :method "GET" ;
     :uri _:textResource ;
-.
-
-_:conditionalPutTextResourceIfMatch
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "second content" ] ;
-.
-
-_:conditionalPutTextResourceStaleIfMatch
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "third content, must not land" ] ;
-.
-
-_:conditionalPutTextResourceIfMatchChangedContent
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "changed content" ] ;
 .
 
 # URIs

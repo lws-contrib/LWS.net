@@ -197,11 +197,24 @@ _:conditionalGetTextResourceBody
 .
 
 _:conditionalPutTextResourceIfMatchStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put text resource If-Match status" ;
-    :request _:conditionalPutTextResourceIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "second content" ;
+    ] ;
 .
 
 _:conditionalGetTextResourceNeverMatchingStatus
@@ -221,11 +234,24 @@ _:conditionalGetTextResourceNeverMatchingBody
 .
 
 _:conditionalPutTextResourceIfMatchChangedContentStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put text resource If-Match changed content status" ;
-    :request _:conditionalPutTextResourceIfMatchChangedContent ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "changed content" ;
+    ] ;
 .
 
 _:getContainerETag
@@ -295,21 +321,6 @@ _:conditionalGetTextResource
     ] ;
 .
 
-_:conditionalPutTextResourceIfMatch
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "second content" ] ;
-.
-
 _:conditionalGetTextResourceNeverMatching
     :method "GET" ;
     :uri _:textResource ;
@@ -317,21 +328,6 @@ _:conditionalGetTextResourceNeverMatching
         :key "If-None-Match" ;
         :value [ :constant "\"touchstone-never-a-real-etag\"" ] ;
     ] ;
-.
-
-_:conditionalPutTextResourceIfMatchChangedContent
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "changed content" ] ;
 .
 
 # URIs

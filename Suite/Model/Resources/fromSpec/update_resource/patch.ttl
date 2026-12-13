@@ -241,11 +241,24 @@ _:getJsonResourceAValue
 .
 
 _:patchLinksetAddingDescribedByWithBogusIfMatch
+    a :PatchResourceIfMatch ;
     :stepName "Patch linkset adding describedby with bogus If-Match" ;
-    :request _:patchLinksetAddDescribedByWithBogusIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :constant "\"bogus\"" ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"add\",\"path\":\"/linkset/0/describedby\",\"value\":[{\"href\":\"https://example.org/schema\"}]}]" ;
+    ] ;
 .
 
 # Requests
@@ -300,14 +313,6 @@ _:patchJsonResourceReplaceValue
     :uri _:jsonResource ;
     :headers _:contentTypeJsonPatch ;
     :body [ :constant "[{\"op\":\"replace\",\"path\":\"/a\",\"value\":2}]" ] ;
-.
-
-_:patchLinksetAddDescribedByWithBogusIfMatch
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :headers _:ifMatchBogus ;
-    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/describedby\",\"value\":[{\"href\":\"https://example.org/schema\"}]}]" ] ;
 .
 
 # URIs
@@ -383,11 +388,6 @@ _:linkDescribedBy
 _:preferSetLinkset
     :key "Prefer" ;
     :value [ :constant "set-linkset" ] ;
-.
-
-_:ifMatchBogus
-    :key "If-Match" ;
-    :value [ :constant "\"bogus\"" ] ;
 .
 
 # Extractors

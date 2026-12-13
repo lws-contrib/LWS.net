@@ -258,19 +258,45 @@ _:getJsonResourceCity
 .
 
 _:putJsonResourceReplacingContent
+    a :PutResourceIfMatch ;
     :stepName "Put JSON resource replacing content" ;
-    :request _:putJsonResourceReplaceContent ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:jsonResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "{\"name\":\"Alice\",\"age\":30,\"city\":\"New London\",\"state\":\"Connecticut\"}" ;
+    ] ;
 .
 
 _:putTextResourceReplacingContentWithBogusIfMatch
+    a :PutResourceIfMatch ;
     :stepName "Put text resource replacing content with bogus If-Match" ;
-    :request _:putTextResourceReplaceContentWithBogusIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :constant "\"bogus\"" ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "new content" ;
+    ] ;
 .
 
 # Requests
@@ -308,22 +334,6 @@ _:putTextResourceReplaceContent
     :method "PUT" ;
     :uri _:textResource ;
     :headers _:contentTypeTextPlain ;
-    :body [ :constant "new content" ] ;
-.
-
-_:putJsonResourceReplaceContent
-    :method "PUT" ;
-    :uri _:jsonResource ;
-    :headers _:contentTypeApplicationJson ;
-    :headers _:ifMatchEtag ;
-    :body [ :constant "{\"name\":\"Alice\",\"age\":30,\"city\":\"New London\",\"state\":\"Connecticut\"}" ] ;
-.
-
-_:putTextResourceReplaceContentWithBogusIfMatch
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers _:ifMatchBogus ;
     :body [ :constant "new content" ] ;
 .
 
@@ -387,28 +397,9 @@ _:acceptLinksetJson
     :value [ :constant "application/linkset+json" ] ;
 .
 
-_:ifMatchEtag
-    :key "If-Match" ;
-    :value [
-        :single [
-            :variable "etag" ;
-        ] ;
-    ] ;
-.
-
 _:linkDescribedBy
     :key "Link" ;
     :value [ :constant "<https://example.org/s>; rel=\"describedby\"" ] ;
-.
-
-_:contentTypeApplicationJson
-    :key "Content-Type" ;
-    :value [ :constant "application/json" ] ;
-.
-
-_:ifMatchBogus
-    :key "If-Match" ;
-    :value [ :constant "\"bogus\"" ] ;
 .
 
 # Extractors

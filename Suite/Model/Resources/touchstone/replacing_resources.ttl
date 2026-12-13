@@ -112,11 +112,24 @@ _:getTextResourceETag
 .
 
 _:conditionalPutTextResourceIfMatchStatus
+    a :PutResourceIfMatch ;
     :stepName "Conditional put text resource If-Match status" ;
-    :request _:conditionalPutTextResourceIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "second content" ;
+    ] ;
 .
 
 # Requests
@@ -124,21 +137,6 @@ _:conditionalPutTextResourceIfMatchStatus
 _:getTextResource
     :method "GET" ;
     :uri _:textResource ;
-.
-
-_:conditionalPutTextResourceIfMatch
-    :method "PUT" ;
-    :uri _:textResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "second content" ] ;
 .
 
 # URIs

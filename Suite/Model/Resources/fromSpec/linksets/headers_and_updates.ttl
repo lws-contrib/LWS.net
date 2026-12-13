@@ -263,11 +263,24 @@ _:headLinksetEtag
 .
 
 _:patchLinksetAddingDescribedBy
+    a :PatchResourceIfMatch ;
     :stepName "Patch linkset adding describedby" ;
-    :request _:patchLinksetAddDescribedBy ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"add\",\"path\":\"/linkset/0/describedby\",\"value\":[{\"href\":\"https://example.org/schema\"}]}]" ;
+    ] ;
 .
 
 _:getLinksetDescribedByHref
@@ -282,11 +295,24 @@ _:getLinksetDescribedByHref
 .
 
 _:patchLinksetRemovingType
+    a :PatchResourceIfMatch ;
     :stepName "Patch linkset removing type" ;
-    :request _:patchLinksetRemoveType ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"remove\",\"path\":\"/linkset/0/type\"}]" ;
+    ] ;
 .
 
 _:getLinksetTypeHrefs
@@ -322,22 +348,6 @@ _:headLinkset
     :method "HEAD" ;
     :uri _:linkset ;
     :headers _:acceptLinksetJson ;
-.
-
-_:patchLinksetAddDescribedBy
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :headers _:ifMatchEtag ;
-    :body [ :constant "[{\"op\":\"add\",\"path\":\"/linkset/0/describedby\",\"value\":[{\"href\":\"https://example.org/schema\"}]}]" ] ;
-.
-
-_:patchLinksetRemoveType
-    :method "PATCH" ;
-    :uri _:linkset ;
-    :headers _:contentTypeJsonPatch ;
-    :headers _:ifMatchEtag ;
-    :body [ :constant "[{\"op\":\"remove\",\"path\":\"/linkset/0/type\"}]" ] ;
 .
 
 # URIs
@@ -384,20 +394,6 @@ _:linkset
 _:acceptLinksetJson
     :key "Accept" ;
     :value [ :constant "application/linkset+json" ] ;
-.
-
-_:contentTypeJsonPatch
-    :key "Content-Type" ;
-    :value [ :constant "application/json-patch+json" ] ;
-.
-
-_:ifMatchEtag
-    :key "If-Match" ;
-    :value [
-        :single [
-            :variable "etag" ;
-        ] ;
-    ] ;
 .
 
 # Extractors

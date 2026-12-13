@@ -268,11 +268,24 @@ _:getJsonResourceETag
 .
 
 _:patchJsonResourceIfMatchStatus
+    a :PatchResourceIfMatch ;
     :stepName "Patch JSON resource If-Match status" ;
-    :request _:patchJsonResourceIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:jsonResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "application/json-patch+json" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "[{\"op\":\"test\",\"path\":\"/title\",\"value\":\"first\"},{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"second\"},{\"op\":\"add\",\"path\":\"/added\",\"value\":42},{\"op\":\"remove\",\"path\":\"/drop\"},{\"op\":\"add\",\"path\":\"/tags/-\",\"value\":\"c\"}]" ;
+    ] ;
 .
 
 _:patchJsonResourceFailingTestStatus
@@ -337,21 +350,6 @@ _:getJsonResource
     :method "GET" ;
     :uri _:jsonResource ;
     :headers _:acceptJson ;
-.
-
-_:patchJsonResourceIfMatch
-    :method "PATCH" ;
-    :uri _:jsonResource ;
-    :headers _:contentTypeJsonPatch ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "[{\"op\":\"test\",\"path\":\"/title\",\"value\":\"first\"},{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"second\"},{\"op\":\"add\",\"path\":\"/added\",\"value\":42},{\"op\":\"remove\",\"path\":\"/drop\"},{\"op\":\"add\",\"path\":\"/tags/-\",\"value\":\"c\"}]" ] ;
 .
 
 _:patchJsonResourceFailingTest

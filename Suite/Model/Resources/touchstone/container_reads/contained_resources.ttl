@@ -272,11 +272,24 @@ _:getCsvResourceETag
 .
 
 _:replaceCsvResourceWithTextStatus
+    a :PutResourceIfMatch ;
     :stepName "Replace CSV resource with text status" ;
-    :request _:replaceCsvResourceWithText ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:csvResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [ :single [ :variable "etag" ] ] ;
+    ] ;
+    :argument [
+        :parameterName "contentType" ;
+        :value "text/plain" ;
+    ] ;
+    :argument [
+        :parameterName "body" ;
+        :value "now plain text" ;
+    ] ;
 .
 
 _:getContainerTextPlainTenByteRepresentationSizes
@@ -318,21 +331,6 @@ _:getContainerItemModified
 _:getCsvResource
     :method "GET" ;
     :uri _:csvResource ;
-.
-
-_:replaceCsvResourceWithText
-    :method "PUT" ;
-    :uri _:csvResource ;
-    :headers _:contentTypeTextPlain ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
-    :body [ :constant "now plain text" ] ;
 .
 
 # URIs
