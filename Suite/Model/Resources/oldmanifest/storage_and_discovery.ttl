@@ -117,18 +117,12 @@ _:discoverStorageRoot
 .
 
 _:createContainer
+    a :CreateContainer ;
     :stepName "Create container" ;
-    :request [
-        :method "POST" ;
-        :uri _:storageRoot ;
-        :headers _:linkTypeContainer ;
+    :argument [
+        :parameterName "in" ;
+        :value _:storageRoot ;
     ] ;
-    :extract (
-        [
-            :header "Location" ;
-            :to "containerLocation" ;
-        ]
-    ) ;
 .
 
 _:getContainerStatus
@@ -183,11 +177,6 @@ _:container
 _:acceptLwsProfile
     :key "Accept" ;
     :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
-
-_:linkTypeContainer
-    :key "Link" ;
-    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
 .
 
 # Extractors
