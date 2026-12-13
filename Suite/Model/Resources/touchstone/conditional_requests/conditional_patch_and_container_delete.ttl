@@ -185,11 +185,18 @@ _:getJsonResourceStatus
 .
 
 _:conditionalDeleteContainerStaleIfMatchStatus
+    a :DeleteResourceIfMatch ;
     :stepName "Conditional delete container stale If-Match status" ;
-    :request _:conditionalDeleteContainerStaleIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [
+            :constant "\"touchstone-stale-etag\"" ;
+        ] ;
+    ] ;
 .
 
 # Requests
@@ -234,15 +241,6 @@ _:patchJsonResourceStaleIfMatch
         ] ;
     ] ;
     :body [ :constant "[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"patched\"}]" ] ;
-.
-
-_:conditionalDeleteContainerStaleIfMatch
-    :method "DELETE" ;
-    :uri _:container ;
-    :headers [
-        :key "If-Match" ;
-        :value [ :constant "\"touchstone-stale-etag\"" ] ;
-    ] ;
 .
 
 # URIs

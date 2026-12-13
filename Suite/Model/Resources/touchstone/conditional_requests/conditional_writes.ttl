@@ -207,11 +207,20 @@ _:conditionalPutTextResourceIfMatchChangedContentStatus
 .
 
 _:conditionalDeleteTextResourceStaleIfMatchStatus
+    a :DeleteResourceIfMatch ;
     :stepName "Conditional delete text resource stale If-Match status" ;
-    :request _:conditionalDeleteTextResourceStaleIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
 .
 
 # Requests
@@ -264,19 +273,6 @@ _:conditionalPutTextResourceIfMatchChangedContent
         ] ;
     ] ;
     :body [ :constant "changed content" ] ;
-.
-
-_:conditionalDeleteTextResourceStaleIfMatch
-    :method "DELETE" ;
-    :uri _:textResource ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
 .
 
 # URIs

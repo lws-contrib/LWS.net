@@ -146,11 +146,20 @@ _:getTextResourceETag
 .
 
 _:deleteTextResourceIfMatchStatus
+    a :DeleteResourceIfMatch ;
     :stepName "Delete text resource If-Match status" ;
-    :request _:deleteTextResourceIfMatch ;
-    :extract (
-        _:status
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:textResource ;
+    ] ;
+    :argument [
+        :parameterName "etag" ;
+        :value [
+            :single [
+                :variable "etag" ;
+            ] ;
+        ] ;
+    ] ;
 .
 
 _:getTextResourceLinksetLinks
@@ -202,19 +211,6 @@ _:getLinkset
 _:getTextResource
     :method "GET" ;
     :uri _:textResource ;
-.
-
-_:deleteTextResourceIfMatch
-    :method "DELETE" ;
-    :uri _:textResource ;
-    :headers [
-        :key "If-Match" ;
-        :value [
-            :single [
-                :variable "etag" ;
-            ] ;
-        ] ;
-    ] ;
 .
 
 # URIs
