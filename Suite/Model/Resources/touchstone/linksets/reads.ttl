@@ -194,11 +194,20 @@ _:getLinksetContentType
 .
 
 _:getLinksetMembers
+    a :ReadLinkset ;
     :stepName "Get linkset members" ;
-    :request _:getLinkset ;
-    :extract (
-        _:linksetMembers
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.linkset" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "linksetMembers" ;
+    ] ;
 .
 
 _:getLinksetETag
@@ -305,11 +314,6 @@ _:contentType
 _:linksetLinks
     :link "linkset" ;
     :to "linksetLinks" ;
-.
-
-_:linksetMembers
-    :path "$.linkset" ;
-    :to "linksetMembers" ;
 .
 
 _:upLinks

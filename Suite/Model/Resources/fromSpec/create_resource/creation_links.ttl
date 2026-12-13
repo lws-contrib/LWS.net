@@ -162,14 +162,20 @@ _:createTextResourceLinksetLinks
 .
 
 _:getLinksetUpHrefs
+    a :ReadLinkset ;
     :stepName "Get linkset up hrefs" ;
-    :request _:getLinkset ;
-    :extract (
-        [
-            :path "$.linkset[*].up[*].href" ;
-            :to "upHrefs" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.linkset[*].up[*].href" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "upHrefs" ;
+    ] ;
 .
 
 _:createTextResourceWithForgedUpLink

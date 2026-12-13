@@ -284,14 +284,20 @@ _:patchLinksetAddingDescribedBy
 .
 
 _:getLinksetDescribedByHref
+    a :ReadLinkset ;
     :stepName "Get linkset describedby href" ;
-    :request _:getLinkset ;
-    :extract (
-        [
-            :path "$.linkset[?(@.describedby)].describedby[0].href" ;
-            :to "describedByHref" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.linkset[?(@.describedby)].describedby[0].href" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "describedByHref" ;
+    ] ;
 .
 
 _:patchLinksetRemovingType
@@ -316,14 +322,20 @@ _:patchLinksetRemovingType
 .
 
 _:getLinksetTypeHrefs
+    a :ReadLinkset ;
     :stepName "Get linkset type hrefs" ;
-    :request _:getLinkset ;
-    :extract (
-        [
-            :path "$.linkset[*].type[*].href" ;
-            :to "typeHrefs" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.linkset[*].type[*].href" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "typeHrefs" ;
+    ] ;
 .
 
 # Requests

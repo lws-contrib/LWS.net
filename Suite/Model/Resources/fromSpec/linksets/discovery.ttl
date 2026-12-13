@@ -170,14 +170,20 @@ _:getLinksetContentType
 .
 
 _:getLinksetMembers
+    a :ReadLinkset ;
     :stepName "Get linkset members" ;
-    :request _:getLinkset ;
-    :extract (
-        [
-            :path "$.linkset[*]" ;
-            :to "linksetMembers" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:linkset ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.linkset[*]" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "linksetMembers" ;
+    ] ;
 .
 
 # Requests
