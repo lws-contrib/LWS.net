@@ -117,15 +117,12 @@ _:discoverStorageRoot
 .
 
 _:createContainer
+    a :CreateContainer ;
     :stepName "Create container" ;
-    :request [
-        :method "POST" ;
-        :uri _:storageRoot ;
-        :headers _:linkTypeContainer ;
+    :argument [
+        :parameterName "in" ;
+        :value _:storageRoot ;
     ] ;
-    :extract (
-        _:containerLocation
-    ) ;
 .
 
 _:createTextResource
@@ -269,11 +266,6 @@ _:linkset
 
 # Headers
 
-_:linkTypeContainer
-    :key "Link" ;
-    :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
-.
-
 _:contentTypeTextPlain
     :key "Content-Type" ;
     :value [ :constant "text/plain" ] ;
@@ -285,11 +277,6 @@ _:acceptLinksetJson
 .
 
 # Extractors
-
-_:containerLocation
-    :header "Location" ;
-    :to "containerLocation" ;
-.
 
 _:textResourceLocation
     :header "Location" ;
