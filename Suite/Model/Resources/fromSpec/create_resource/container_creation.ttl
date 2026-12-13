@@ -77,14 +77,20 @@ _:createContainer
 .
 
 _:getContainerType
+    a :ReadContainer ;
     :stepName "Get container type" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.type" ;
-            :to "containerType" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "containerType" ;
+    ] ;
 .
 
 _:createContainerUpLinks
@@ -108,12 +114,6 @@ _:createContainerLinksetLinks
 _:getStorageDescription
     :method "GET" ;
     :uri _:storage ;
-.
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
 .
 
 _:postContainer
@@ -151,11 +151,6 @@ _:container
 _:linkTypeContainer
     :key "Link" ;
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
-.
-
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
 # Extractors

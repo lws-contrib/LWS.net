@@ -157,14 +157,20 @@ _:createTextResource
 .
 
 _:getContainerItemIds
+    a :ReadContainer ;
     :stepName "Get container item ids" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.items[*].id" ;
-            :to "itemIds" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemIds" ;
+    ] ;
 .
 
 _:createNestedContainer
@@ -180,25 +186,37 @@ _:createNestedContainer
 .
 
 _:getContainerItemTypes
+    a :ReadContainer ;
     :stepName "Get container item types" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.items[*].type" ;
-            :to "itemTypes" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemTypes" ;
+    ] ;
 .
 
 _:getContainerItemFormats
+    a :ReadContainer ;
     :stepName "Get container item formats" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.items[*].representations[*].format" ;
-            :to "itemFormats" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].representations[*].format" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemFormats" ;
+    ] ;
 .
 
 # Requests
@@ -206,12 +224,6 @@ _:getContainerItemFormats
 _:getStorageDescription
     :method "GET" ;
     :uri _:storage ;
-.
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
 .
 
 # URIs
@@ -252,11 +264,6 @@ _:textResource
 _:linkTypeContainer
     :key "Link" ;
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
-.
-
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
 # Extractors

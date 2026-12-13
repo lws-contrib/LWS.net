@@ -167,47 +167,71 @@ _:createTextResource
 .
 
 _:getContainerId
+    a :ReadContainer ;
     :stepName "Get container id" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.id" ;
-            :to "containerId" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "containerId" ;
+    ] ;
 .
 
 _:getContainerType
+    a :ReadContainer ;
     :stepName "Get container type" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.type" ;
-            :to "containerType" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "containerType" ;
+    ] ;
 .
 
 _:getContainerTotalItems
+    a :ReadContainer ;
     :stepName "Get container totalItems" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.totalItems" ;
-            :to "totalItems" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.totalItems" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "totalItems" ;
+    ] ;
 .
 
 _:getContainerItemsArray
+    a :ReadContainer ;
     :stepName "Get container items array" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.items" ;
-            :to "itemsArray" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemsArray" ;
+    ] ;
 .
 
 # Requests
@@ -215,12 +239,6 @@ _:getContainerItemsArray
 _:getStorageDescription
     :method "GET" ;
     :uri _:storage ;
-.
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
 .
 
 # URIs
@@ -248,11 +266,6 @@ _:container
 .
 
 # Headers
-
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
 
 # Extractors
 

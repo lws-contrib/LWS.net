@@ -183,14 +183,20 @@ _:createTextResource
 .
 
 _:getContainerItemIds
+    a :ReadContainer ;
     :stepName "Get container item ids" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.items[*].id" ;
-            :to "itemIds" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items[*].id" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemIds" ;
+    ] ;
 .
 
 _:createSecondTextResource
@@ -242,14 +248,20 @@ _:createNestedContainer
 .
 
 _:getContainerItemsArray
+    a :ReadContainer ;
     :stepName "Get container items array" ;
-    :request _:getContainer ;
-    :extract (
-        [
-            :path "$.items" ;
-            :to "itemsArray" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:container ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.items" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "itemsArray" ;
+    ] ;
 .
 
 _:deleteNestedContainer
@@ -266,12 +278,6 @@ _:deleteNestedContainer
 _:getStorageDescription
     :method "GET" ;
     :uri _:storage ;
-.
-
-_:getContainer
-    :method "GET" ;
-    :uri _:container ;
-    :headers _:acceptLwsProfile ;
 .
 
 # URIs
@@ -330,11 +336,6 @@ _:nestedContainer
 _:linkTypeContainer
     :key "Link" ;
     :value [ :constant "<https://www.w3.org/ns/lws#Container>; rel=\"type\"" ] ;
-.
-
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
 .
 
 # Extractors

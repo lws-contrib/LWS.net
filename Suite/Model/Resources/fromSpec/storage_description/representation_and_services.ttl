@@ -75,14 +75,20 @@ _:getStorageDescriptionAsCidContentType
 .
 
 _:getStorageRootType
+    a :ReadContainer ;
     :stepName "Get storage root type" ;
-    :request _:getStorageRoot ;
-    :extract (
-        [
-            :path "$.type" ;
-            :to "type" ;
-        ]
-    ) ;
+    :argument [
+        :parameterName "target" ;
+        :value _:storageRoot ;
+    ] ;
+    :argument [
+        :parameterName "path" ;
+        :value "$.type" ;
+    ] ;
+    :argument [
+        :parameterName "as" ;
+        :value "type" ;
+    ] ;
 .
 
 _:getStorageDescriptionAsCidContext
@@ -112,12 +118,6 @@ _:getStorageDescriptionAsCid
     ] ;
 .
 
-_:getStorageRoot
-    :method "GET" ;
-    :uri _:storageRoot ;
-    :headers _:acceptLwsProfile ;
-.
-
 # URIs
 
 _:storage
@@ -134,11 +134,6 @@ _:storageRoot
 .
 
 # Headers
-
-_:acceptLwsProfile
-    :key "Accept" ;
-    :value [ :constant "application/ld+json; profile=\"https://www.w3.org/ns/lws/v1\"" ] ;
-.
 
 # Extractors
 
